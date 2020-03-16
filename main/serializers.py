@@ -23,4 +23,3 @@ class UserSerializer(BaseModelSerializer):
     class Meta:
         model = User
         fields = '__all__'
-

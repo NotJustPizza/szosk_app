@@ -24,7 +24,3 @@ class AuthBackend(object):
                 return user
         except User.DoesNotExist:
             return None
-
-
-
-
