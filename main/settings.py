@@ -33,6 +33,7 @@ ALLOWED_HOSTS = env('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 # Used for Django Debug Toolbar
 INTERNAL_IPS = env('INTERNAL_IPS', default=['127.0.0.1'])
 
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -97,10 +98,6 @@ DATABASES = {
     'default': env('DB', default={'ENGINE': 'django.db.backends.sqlite3', 'NAME': 'db.sqlite3'})
 }
 
-# Database model used for authorization
-
-AUTH_USER_MODEL = 'main.User'
-
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 
@@ -119,7 +116,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Auth backends
+# Database model used for authorization
+AUTH_USER_MODEL = 'main.User'
 
 AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
