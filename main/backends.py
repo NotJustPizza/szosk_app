@@ -1,0 +1,30 @@
+from main.models import User
+
+
+# TODO: Review this code
+class AuthBackend(object):
+    @staticmethod
+    def authenticate(username=None, password=None):
+        try:
+            user = User.objects.get(pesel=username)
+            if user.check_password(password):
+                return user
+        except User.DoesNotExist:
+            return None
+
+    @staticmethod
+    def get_user(user_id):
+        try:
+            user = User.objects.get(pk=user_id)
+            if user.is_instructor:
+                return user.instructorpofile
+            elif user.is_student:
+                return user.studentprofile
+            else:
+                return user
+        except User.DoesNotExist:
+            return None
+
+
+
+
