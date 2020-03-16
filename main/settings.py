@@ -30,6 +30,9 @@ DEBUG = env('DEBUG', default='False')
 
 ALLOWED_HOSTS = env('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 
+# Used for Django Debug Toolbar
+INTERNAL_IPS = env('INTERNAL_IPS', default=['127.0.0.1'])
+
 
 # Application definition
 
@@ -40,9 +43,24 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'rest_framework.authtoken',
+    'debug_toolbar',
+    'guardian',
+    'apps.panel',
+    'apps.portal',
+    'apps.message',
+    'apps.payment',
+    'apps.instructor',
+    'apps.student',
+    'apps.vehicle',
+    'apps.drive',
+    'apps.lecture',
+    'main',
 ]
 
 MIDDLEWARE = [
+    'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -80,7 +98,6 @@ DATABASES = {
     'default': env('DB', default={'ENGINE': 'django.db.backends.sqlite3', 'NAME': 'db.sqlite3'})
 }
 
-
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 
@@ -98,6 +115,14 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+# Database model used for authorization
+AUTH_USER_MODEL = 'main.User'
+
+AUTHENTICATION_BACKENDS = (
+    'django.contrib.auth.backends.ModelBackend',
+    'guardian.backends.ObjectPermissionBackend'
+)
 
 
 # Internationalization
@@ -117,4 +142,30 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
-STATIC_URL = '/static/'
+STATIC_URL = '/assets/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+
+STATICFILES_DIRS = (
+    # Temp fix for Debug Toolbar issues
+    #os.path.join(BASE_DIR, 'main/static'),
+)
+
+
+# Cache related settings
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': os.path.join(BASE_DIR, 'cache'),
+        'TIMEOUT': 60,
+    }
+}
+
+
+# REST framework settings
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework.authentication.TokenAuthentication',
+    ),
+}
