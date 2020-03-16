@@ -30,6 +30,8 @@ DEBUG = env('DEBUG', default='False')
 
 ALLOWED_HOSTS = env('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 
+# Used for Django Debug Toolbar
+INTERNAL_IPS = env('INTERNAL_IPS', default=['127.0.0.1'])
 
 # Application definition
 
