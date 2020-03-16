@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'debug_toolbar',
+    'guardian',
     'apps.panel',
     'apps.portal',
     'apps.message',
@@ -119,7 +120,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # Auth backends
 
 AUTHENTICATION_BACKENDS = (
-    'django.contrib.auth.backends.ModelBackend'
+    'django.contrib.auth.backends.ModelBackend',
+    'guardian.backends.ObjectPermissionBackend'
 )
 
 
