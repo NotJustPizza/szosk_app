@@ -18,18 +18,19 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from rest_framework import routers
-from rest_framework_simplejwt.views import TokenObtainSlidingView, TokenRefreshSlidingView
-from rest_framework_simplejwt.views import
-from .views import PermissionViewSet, ContentTypeViewSet, UserViewSet
+from knox.views import LoginView, LogoutAllView
+from .views import LoginView, PermissionViewSet, ContentTypeViewSet, UserViewSet
 
 router = routers.DefaultRouter()
 router.register(r'content_type', ContentTypeViewSet)
+router.register(r'permission', PermissionViewSet)
 router.register(r'user', UserViewSet)
 
 urlpatterns = [
-    path('api/v1', include(router.urls)),
-    path('api/v1/token/', TokenObtainSlidingView.as_view(), name='token_obtain'),
-    path('api/v1/token/refresh/', TokenRefreshSlidingView.as_view(), name='token_refresh'),
+    path('api/v1/login/', LoginView.as_view(), name='login'),
+    path('api/v1/logout/', LoginView.as_view(), name='logout'),
+    path('api/v1/logout/all', LogoutAllView.as_view(), name='logout_all'),
+    path('api/v1/', include(router.urls)),
     path('admin/', admin.site.urls),
 ] + staticfiles_urlpatterns()
 
