@@ -18,6 +18,8 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from rest_framework import routers
+from rest_framework_simplejwt.views import TokenObtainSlidingView, TokenRefreshSlidingView
+from rest_framework_simplejwt.views import
 from .views import PermissionViewSet, ContentTypeViewSet, UserViewSet
 
 router = routers.DefaultRouter()
@@ -25,7 +27,9 @@ router.register(r'content_type', ContentTypeViewSet)
 router.register(r'user', UserViewSet)
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path('api/v1', include(router.urls)),
+    path('api/v1/token/', TokenObtainSlidingView.as_view(), name='token_obtain'),
+    path('api/v1/token/refresh/', TokenRefreshSlidingView.as_view(), name='token_refresh'),
     path('admin/', admin.site.urls),
 ] + staticfiles_urlpatterns()
 
