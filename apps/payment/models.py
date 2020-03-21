@@ -1,4 +1,5 @@
-
 from main.models import BaseModel
 
-InstructorProfile(BaseModel):
+
+class InstructorProfile(BaseModel):
+    pass

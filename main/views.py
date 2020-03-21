@@ -2,7 +2,6 @@ from django.contrib.auth import login
 from django.contrib.auth.models import Permission, ContentType
 from rest_framework import viewsets, permissions
 from rest_framework.authtoken.serializers import AuthTokenSerializer
-from rest_framework_guardian import filters
 from knox.views import LoginView as KnoxLoginView
 from .models import User
 from .serializers import PermissionSerializer, ContentTypeSerializer, UserSerializer
@@ -22,7 +21,7 @@ class LoginView(KnoxLoginView):
 
 class BaseModelViewSet(viewsets.ModelViewSet):
     permission_classes = (CustomObjectPermissions,)
-    filter_backends = (filters.DjangoObjectPermissionsFilter,)
+    #filter_backends = (filters.DjangoObjectPermissionsFilter,)
 
 
 class PermissionViewSet(BaseModelViewSet):
