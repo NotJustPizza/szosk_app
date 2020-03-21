@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import PermissionsMixin
 from django.contrib.auth.base_user import AbstractBaseUser
 from uuid import uuid4
+from datetime import datetime, timedelta
 from .managers import UserManager
 
 
@@ -36,3 +37,24 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
 
     def get_short_name(self):
         return self.name
+
+
+class PasswordResetToken(BaseModel):
+    token = models.CharField(max_length=255, unique=True)
+    valid_by = models.DateTimeField(default=datetime.now() + timedelta(days=1))
+    user = models.ForeignKey(User, models.CASCADE, null=True, related_name='reset_tokens')
+
+
+class Organisation(BaseModel):
+    name = models.CharField(max_length=255, unique=True)
+    is_active = models.BooleanField(default=True)
+
+
+class Category(BaseModel):
+    name = models.CharField(max_length=4, unique=True)
+
+
+class OrganisationCategory(BaseModel):
+    organisation = models.ForeignKey(Organisation, models.CASCADE, null=True, related_name='categories')
+    category = models.ForeignKey(Category, models.CASCADE, null=True, related_name='organisations')
+    is_active = models.BooleanField(default=True)
