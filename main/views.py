@@ -1,8 +1,8 @@
-from django.contrib.auth import login
 from django.contrib.auth.models import Permission, ContentType
 from rest_framework import viewsets, permissions
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from knox.views import LoginView as KnoxLoginView
+from main.auth import custom_login
 from .models import User
 from .serializers import PermissionSerializer, ContentTypeSerializer, UserSerializer
 from .permissions import CustomObjectPermissions
@@ -15,7 +15,7 @@ class LoginView(KnoxLoginView):
         serializer = AuthTokenSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data['user']
-        login(request, user)
+        custom_login(request, user)
         return super(LoginView, self).post(request, format=None)
 
 
