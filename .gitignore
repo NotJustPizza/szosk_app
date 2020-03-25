@@ -25,3 +25,19 @@ cache/
 *.pot
 *.sqlite3
 
+# front compiled output
+/apps/portal/front/tmp
+/apps/portal/front/out-tsc
+
+# front dependencies
+/apps/portal/front/node_modules
+
+# front misc
+/apps/portal/front/.sass-cache
+/apps/portal/front/connect.lock
+/apps/portal/front/coverage
+/apps/portal/front/libpeerconnection.log
+/apps/portal/front/npm-debug.log
+/apps/portal/front/yarn-error.log
+/apps/portal/front/testem.log
+/apps/portal/front/typings
