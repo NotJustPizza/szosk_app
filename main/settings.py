@@ -7,7 +7,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
-import os, environ
+import os
+import environ
 from datetime import timedelta
 
 env = environ.Env(
@@ -43,30 +44,26 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.staticfiles',
     'rest_framework',
-    'rest_framework.authtoken',
     'debug_toolbar',
+    'rules',
     'knox',
-    'apps.panel',
     'apps.portal',
-    'apps.message',
-    'apps.payment',
-    'apps.instructor',
-    'apps.student',
-    'apps.vehicle',
-    'apps.drive',
-    'apps.lecture',
+    'apps.organisations',
+    'apps.categories',
+    'apps.messages',
+    'apps.payments',
+    'apps.instructors',
+    'apps.students',
+    'apps.vehicles',
+    'apps.drives',
+    'apps.lectures',
     'main',
 ]
 
 MIDDLEWARE = [
     'debug_toolbar.middleware.DebugToolbarMiddleware',
     'django.middleware.security.SecurityMiddleware',
-    # Replaced default sessions middleware
-    'main.sessions.middleware.CustomSessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    # Replaced default auth middleware
-    'main.auth.middleware.CustomAuthenticationMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -81,8 +78,6 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
             ],
         },
     },
@@ -120,7 +115,8 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = 'main.User'
 
 AUTHENTICATION_BACKENDS = (
-    'django.contrib.auth.backends.ModelBackend'
+    'rules.permissions.ObjectPermissionBackend',
+    'main.backends.CustomModelBackend',
 )
 
 
@@ -162,5 +158,11 @@ CACHES = {
 # REST framework settings
 
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': ('knox.auth.TokenAuthentication',)
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'knox.auth.TokenAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+        'main.permissions.CustomObjectPermissions',
+    )
 }

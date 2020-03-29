@@ -1,26 +1,9 @@
-from main.models import User
+from django.contrib.auth.backends import ModelBackend
 
 
-# TODO: Review this code
-class AuthBackend(object):
-    @staticmethod
-    def authenticate(username=None, password=None):
-        try:
-            user = User.objects.get(pesel=username)
-            if user.check_password(password):
-                return user
-        except User.DoesNotExist:
-            return None
+class CustomModelBackend(ModelBackend):
 
-    @staticmethod
-    def get_user(user_id):
-        try:
-            user = User.objects.get(pk=user_id)
-            if user.is_instructor:
-                return user.instructorpofile
-            elif user.is_student:
-                return user.studentprofile
-            else:
-                return user
-        except User.DoesNotExist:
-            return None
+    # Skip group permissions checking
+    def get_group_permissions(self, user_obj, obj=None):
+        return set()
+

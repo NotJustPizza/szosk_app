@@ -18,20 +18,28 @@ from django.urls import path, include
 from django.conf import settings
 from rest_framework import routers
 from knox.views import LogoutView, LogoutAllView
-from .views import LoginView, PermissionViewSet, ContentTypeViewSet, UserViewSet
+from .views import (
+    LoginView,
+    PermissionViewSet,
+    ContentTypeViewSet,
+    UserViewSet,
+    PasswordResetTokenViewSet
+)
 from apps.portal.views import home_view
+
 
 router = routers.DefaultRouter()
 router.register(r'content_type', ContentTypeViewSet)
 router.register(r'permission', PermissionViewSet)
+router.register(r'user/reset_token', PasswordResetTokenViewSet)
 router.register(r'user', UserViewSet)
 
 urlpatterns = [
     path('', home_view),
     path('api/v1/login/', LoginView.as_view(), name='login'),
     path('api/v1/logout/', LogoutView.as_view(), name='logout'),
-    path('api/v1/logout/all', LogoutAllView.as_view(), name='logout_all'),
-    path('api/v1/', include(router.urls)),
+    path('api/v1/logout/?devices=all', LogoutAllView.as_view(), name='logout_all'),
+    path('api/v1/', include(router.urls))
 ] + staticfiles_urlpatterns()
 
 

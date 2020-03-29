@@ -2,10 +2,15 @@ from django.contrib.auth.models import Permission, ContentType
 from rest_framework import viewsets, permissions
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from knox.views import LoginView as KnoxLoginView
-from main.auth import custom_login
-from .models import User
-from .serializers import PermissionSerializer, ContentTypeSerializer, UserSerializer
-from .permissions import CustomObjectPermissions
+from .auth import custom_login
+from .permissions import CustomAutoPermissionViewSetMixin
+from .models import User, PasswordResetToken
+from .serializers import (
+    PermissionSerializer,
+    ContentTypeSerializer,
+    UserSerializer,
+    PasswordResetTokenSerializer
+)
 
 
 class LoginView(KnoxLoginView):
@@ -19,17 +24,19 @@ class LoginView(KnoxLoginView):
         return super(LoginView, self).post(request, format=None)
 
 
-class BaseModelViewSet(viewsets.ModelViewSet):
-    permission_classes = (CustomObjectPermissions,)
+class BaseModelViewSet(CustomAutoPermissionViewSetMixin, viewsets.ModelViewSet):
+    pass
+    #permission_required = 'main.category_view'
+    #permission_classes = (CustomObjectPermissions,)
     #filter_backends = (filters.DjangoObjectPermissionsFilter,)
 
 
-class PermissionViewSet(BaseModelViewSet):
+class PermissionViewSet(viewsets.ModelViewSet):
     queryset = Permission.objects.all()
     serializer_class = PermissionSerializer
 
 
-class ContentTypeViewSet(BaseModelViewSet):
+class ContentTypeViewSet(viewsets.ModelViewSet):
     queryset = ContentType.objects.all()
     serializer_class = ContentTypeSerializer
 
@@ -37,3 +44,18 @@ class ContentTypeViewSet(BaseModelViewSet):
 class UserViewSet(BaseModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_superuser:
+            queryset = self.queryset
+        else:
+            queryset = User.objects.filter(pesel=user.pesel)
+
+        return queryset
+
+
+class PasswordResetTokenViewSet(BaseModelViewSet):
+    queryset = PasswordResetToken.objects.all()
+    serializer_class = PasswordResetTokenSerializer
+
