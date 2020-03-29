@@ -1,6 +1,9 @@
 from django.contrib.auth.models import PermissionsMixin, Permission
 from rest_framework import permissions
 from rules.contrib.rest_framework import AutoPermissionViewSetMixin
+import logging
+
+logger = logging.getLogger('main.permissions')
 
 
 class CustomObjectPermissions(permissions.DjangoObjectPermissions):
@@ -16,6 +19,25 @@ class CustomObjectPermissions(permissions.DjangoObjectPermissions):
         'DELETE': ['%(app_label)s.delete_%(model_name)s'],
     }
 
+    def has_permission(self, request, view):
+        logger.debug(f'Skipped checking permissions for user: {request.user} to view: {view} with result: True')
+
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        result = super().has_object_permission(request, view, obj)
+        logger.debug(f'Checking object permissions for user: {request.user} to view: {view} with object: {obj} and result: {result}')
+
+        return result
+
+
+class CustomModelPermissions(permissions.DjangoModelPermissions):
+    def has_permission(self, request, view):
+        result = super().has_permission(request, view)
+        logger.debug(f'Checking permissions for user: {request.user} to view: {view} with result: {result}')
+
+        return result
+
 
 class CustomPermissionsMixin(PermissionsMixin):
     # Disabled group permissions
@@ -27,12 +49,12 @@ class CustomPermissionsMixin(PermissionsMixin):
 
 class CustomAutoPermissionViewSetMixin(AutoPermissionViewSetMixin):
     permission_type_map = {
-        "list": None,
-        "retrieve": "view",
-        "metadata": 'view',
-        "create": "add",
-        "partial_update": "change",
-        "update": "change",
-        "destroy": "delete",
+        'list':  'view',
+        'retrieve': 'view',
+        'metadata': 'view',
+        'create': 'add',
+        'partial_update': 'change',
+        'update': 'change',
+        'destroy': 'delete',
     }
 

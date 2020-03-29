@@ -115,7 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = 'main.User'
 
 AUTHENTICATION_BACKENDS = (
-    'rules.permissions.ObjectPermissionBackend',
+    'main.backends.CustomObjectBackend',
     'main.backends.CustomModelBackend',
 )
 
@@ -155,6 +155,34 @@ CACHES = {
 }
 
 
+# Logger
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': env('ROOT_LOG_LEVEL', default='INFO')
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': env('DJANGO_LOG_LEVEL', default='INFO'),
+            'propagate': False,
+        },
+        'main': {
+            'handlers': ['console'],
+            'level': env('APP_LOG_LEVEL', default='INFO'),
+            'propagate': False,
+        }
+    },
+}
+
+
 # REST framework settings
 
 REST_FRAMEWORK = {
@@ -163,6 +191,6 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
-        'main.permissions.CustomObjectPermissions',
+        'main.permissions.CustomModelPermissions'
     )
 }

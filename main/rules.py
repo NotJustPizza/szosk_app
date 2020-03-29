@@ -21,4 +21,9 @@ def is_organisation_owner(user, obj):
     return obj.userorganisations.users.objects.get(user=user).is_owner
 
 
+@rules.predicate
+def is_false(user, obj):
+    return False
+
+
 has_user_perm = is_not_none & (is_self | is_admin | is_organisation_owner)

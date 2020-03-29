@@ -32,7 +32,7 @@ router = routers.DefaultRouter()
 router.register(r'content_type', ContentTypeViewSet)
 router.register(r'permission', PermissionViewSet)
 router.register(r'user/reset_token', PasswordResetTokenViewSet)
-router.register(r'user', UserViewSet)
+router.register(r'user', UserViewSet, basename='user')
 
 urlpatterns = [
     path('', home_view),
