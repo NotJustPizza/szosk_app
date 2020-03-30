@@ -12,7 +12,7 @@ class Category(BaseModel):
 
 
 class UserCategories(BaseModel):
-    user = models.ForeignKey(User, models.CASCADE)
+    users = models.ForeignKey(User, models.CASCADE)
     category = models.ForeignKey(Category, models.CASCADE)
     is_active = models.BooleanField(default=True)
 
