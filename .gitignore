@@ -21,6 +21,9 @@ cache/
 *.pot
 *.sqlite3
 
+# Ignored until beta version released
+**/migrations/*
+
 # Angluar stuff
 
 # front compiled output
