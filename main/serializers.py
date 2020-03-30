@@ -1,6 +1,6 @@
 from django.contrib.auth.models import Permission, ContentType
 from rest_framework import serializers
-from .models import User
+from .models import User, PasswordResetToken
 
 
 class BaseModelSerializer(serializers.HyperlinkedModelSerializer):
@@ -23,3 +23,11 @@ class UserSerializer(BaseModelSerializer):
     class Meta:
         model = User
         fields = '__all__'
+
+
+class PasswordResetTokenSerializer(BaseModelSerializer):
+    class Meta:
+        model = PasswordResetToken
+        fields = '__all__'
+
+

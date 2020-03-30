@@ -1,26 +1,26 @@
-from main.models import User
+from django.contrib.auth.backends import ModelBackend
+from rules.permissions import ObjectPermissionBackend
+import logging
+
+logger = logging.getLogger('main.permissions')
 
 
-# TODO: Review this code
-class AuthBackend(object):
-    @staticmethod
-    def authenticate(username=None, password=None):
-        try:
-            user = User.objects.get(pesel=username)
-            if user.check_password(password):
-                return user
-        except User.DoesNotExist:
-            return None
+class CustomModelBackend(ModelBackend):
+    # Skip group permissions checking
+    def get_group_permissions(self, user_obj, obj=None):
+        return set()
 
-    @staticmethod
-    def get_user(user_id):
-        try:
-            user = User.objects.get(pk=user_id)
-            if user.is_instructor:
-                return user.instructorpofile
-            elif user.is_student:
-                return user.studentprofile
-            else:
-                return user
-        except User.DoesNotExist:
-            return None
+    def has_perm(self, user_obj, perm, obj=None):
+        result = super().has_perm(user_obj, perm, obj)
+        logger.debug(f'Checking if user: {user_obj} has permission: {perm} with result: {result}')
+
+        return result
+
+
+class CustomObjectBackend(ObjectPermissionBackend):
+
+    def has_perm(self, user, perm, *args, **kwargs):
+        result = super().has_perm(user, perm, *args, **kwargs)
+        logger.debug(f'Checking if user: {user} has object permission: {perm} with result: {result}')
+
+        return result
