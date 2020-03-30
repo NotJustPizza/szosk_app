@@ -20,8 +20,6 @@ from rest_framework import routers
 from knox.views import LogoutView, LogoutAllView
 from .views import (
     LoginView,
-    PermissionViewSet,
-    ContentTypeViewSet,
     UserViewSet,
     PasswordResetTokenViewSet
 )
@@ -29,8 +27,6 @@ from apps.portal.views import home_view
 
 
 router = routers.DefaultRouter()
-router.register(r'content_type', ContentTypeViewSet)
-router.register(r'permission', PermissionViewSet)
 router.register(r'user/reset_token', PasswordResetTokenViewSet)
 router.register(r'user', UserViewSet, basename='user')
 

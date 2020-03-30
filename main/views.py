@@ -1,4 +1,3 @@
-from django.contrib.auth.models import Permission, ContentType
 from rest_framework import viewsets, permissions
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 from knox.views import LoginView as KnoxLoginView
@@ -6,8 +5,6 @@ from .auth import custom_login
 from .permissions import CustomAutoPermissionViewSetMixin, CustomObjectPermissions
 from .models import User, PasswordResetToken
 from .serializers import (
-    PermissionSerializer,
-    ContentTypeSerializer,
     UserSerializer,
     PasswordResetTokenSerializer
 )
@@ -32,16 +29,6 @@ class BaseModelViewSet(CustomAutoPermissionViewSetMixin, viewsets.ModelViewSet):
         if self.action != 'list':
             self.permission_classes = [IsAuthenticated, CustomObjectPermissions]
         return super().get_permissions()
-
-
-class PermissionViewSet(viewsets.ModelViewSet):
-    queryset = Permission.objects.all()
-    serializer_class = PermissionSerializer
-
-
-class ContentTypeViewSet(viewsets.ModelViewSet):
-    queryset = ContentType.objects.all()
-    serializer_class = ContentTypeSerializer
 
 
 class UserViewSet(BaseModelViewSet):

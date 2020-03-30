@@ -1,6 +1,5 @@
 from django.db import models
 from main.models import BaseModel, User
-from main import rules
 from apps.organisations.models import Organisation
 
 
