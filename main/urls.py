@@ -21,20 +21,20 @@ from knox.views import LogoutView, LogoutAllView
 from .views import (
     LoginView,
     UserViewSet,
-    PasswordResetTokenViewSet
+    UserResetTokenViewSet
 )
 from apps.portal.views import home_view
 
 
 router = routers.DefaultRouter()
-router.register(r'user/reset_token', PasswordResetTokenViewSet)
-router.register(r'user', UserViewSet, basename='user')
+router.register(r'users/<int:pk>/reset-token', UserResetTokenViewSet, basename='reset-token')
+router.register(r'users', UserViewSet, basename='user')
 
 urlpatterns = [
     path('', home_view),
-    path('api/v1/login/', LoginView.as_view(), name='login'),
-    path('api/v1/logout/', LogoutView.as_view(), name='logout'),
-    path('api/v1/logout/?devices=all', LogoutAllView.as_view(), name='logout_all'),
+    path('api/v1/actions/login/', LoginView.as_view(), name='login'),
+    path('api/v1/actions/logout/', LogoutView.as_view(), name='logout'),
+    path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
     path('api/v1/', include(router.urls))
 ] + staticfiles_urlpatterns()
 

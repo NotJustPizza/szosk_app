@@ -6,7 +6,7 @@ from .permissions import CustomAutoPermissionViewSetMixin, CustomObjectPermissio
 from .models import User, PasswordResetToken
 from .serializers import (
     UserSerializer,
-    PasswordResetTokenSerializer
+    ResetTokenSerializer
 )
 from rest_framework.permissions import IsAuthenticated
 
@@ -23,8 +23,10 @@ class LoginView(KnoxLoginView):
 
 
 class BaseModelViewSet(CustomAutoPermissionViewSetMixin, viewsets.ModelViewSet):
-    # Replace model perms by object only perms for all actions except "list"
+    # We want to expose uuid instead of id in URLs
+    lookup_field = 'uuid'
 
+    # Replace model perms by object only perms for all actions except "list"
     def get_permissions(self):
         if self.action != 'list':
             self.permission_classes = [IsAuthenticated, CustomObjectPermissions]
@@ -45,7 +47,10 @@ class UserViewSet(BaseModelViewSet):
         return queryset
 
 
-class PasswordResetTokenViewSet(BaseModelViewSet):
-    queryset = PasswordResetToken.objects.all()
-    serializer_class = PasswordResetTokenSerializer
+class UserResetTokenViewSet(BaseModelViewSet):
+    serializer_class = ResetTokenSerializer
+
+    def get_queryset(self):
+        return PasswordResetToken.objects.all()
+
 
