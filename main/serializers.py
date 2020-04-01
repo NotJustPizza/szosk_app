@@ -1,27 +1,32 @@
 from rest_framework import serializers
+from rest_framework_nested import serializers as nested_serializers
 from .models import User, PasswordResetToken
 
 
 class BaseModelSerializer(serializers.HyperlinkedModelSerializer):
-    __lookup_field = 'uuid'
-
     uuid = serializers.ReadOnlyField()
 
-    # We need to pass lookup_field to HyperlinkedRelatedField, but we can't use:
-    #   uuid = HyperlinkedRelatedField(lookup_field='uuid')
-    # because it would require us to manually specify view_name in each subclass
-    def build_url_field(self, field_name, model_class):
-        field_class, field_kwargs = super().build_url_field(field_name, model_class)
 
-        # Meta class from serializer is not propagated yet so I decided to use private attribute instead
-        field_kwargs['lookup_field'] = self.__lookup_field
+class ResetTokenSerializer(nested_serializers.NestedHyperlinkedModelSerializer):
+    parent_lookup_kwargs = {
+        'user_pk': 'user__id'
+    }
+    valid_by = serializers.ReadOnlyField()
 
-        return field_class, field_kwargs
+    class Meta:
+        model = PasswordResetToken
+        fields = [
+            'uuid',
+            'url',
+            'valid_by',
+            'user'
+        ]
 
 
 class UserSerializer(BaseModelSerializer):
     pesel = serializers.ReadOnlyField()
     is_active = serializers.ReadOnlyField()
+    reset_tokens = ResetTokenSerializer(many=True, read_only=True)
 
     class Meta:
         model = User
@@ -32,21 +37,12 @@ class UserSerializer(BaseModelSerializer):
             'name',
             'surname',
             'phone',
-            'is_active'
+            'is_active',
+            'reset_tokens'
         ]
 
 
-class ResetTokenSerializer(BaseModelSerializer):
-    valid_by = serializers.ReadOnlyField()
-    user = serializers.HyperlinkedIdentityField(view_name='user-detail', read_only=True)
 
-    class Meta:
-        model = PasswordResetToken
-        fields = [
-            'uuid',
-            'url',
-            'valid_by',
-            'user'
-        ]
+
 
 

@@ -16,7 +16,8 @@ Including another URLconf
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import path, include
 from django.conf import settings
-from rest_framework import routers
+from rest_framework.routers import DefaultRouter
+from rest_framework_nested.routers import NestedSimpleRouter
 from knox.views import LogoutView, LogoutAllView
 from .views import (
     LoginView,
@@ -26,16 +27,19 @@ from .views import (
 from apps.portal.views import home_view
 
 
-router = routers.DefaultRouter()
-router.register(r'users/<int:pk>/reset-token', UserResetTokenViewSet, basename='reset-token')
+router = DefaultRouter()
 router.register(r'users', UserViewSet, basename='user')
+
+users_router = NestedSimpleRouter(router, r'users', lookup='user')
+users_router.register(r'reset-tokens', UserResetTokenViewSet)
 
 urlpatterns = [
     path('', home_view),
     path('api/v1/actions/login/', LoginView.as_view(), name='login'),
     path('api/v1/actions/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
-    path('api/v1/', include(router.urls))
+    path('api/v1/', include(router.urls)),
+    path('api/v1/', include(users_router.urls))
 ] + staticfiles_urlpatterns()
 
 

@@ -9,8 +9,11 @@ from .permissions import CustomPermissionsMixin
 
 
 class BaseModel(RulesModel):
-    id = models.AutoField(primary_key=True, editable=False)
-    uuid = models.UUIDField(unique=True, default=uuid4, editable=False)
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+
+    @property
+    def uuid(self):
+        return self.id
 
     class Meta:
         default_permissions = ('view', 'add', 'change', 'delete')
