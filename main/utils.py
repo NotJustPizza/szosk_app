@@ -1,0 +1,12 @@
+from datetime import datetime, timedelta
+from dateutil import tz
+from .settings import USE_TZ, TIME_ZONE
+
+
+def datetime_tomorrow():
+    if USE_TZ:
+        now = datetime.now(tz.gettz(TIME_ZONE))
+    else:
+        now = datetime.now()
+
+    return now + timedelta(days=1)

@@ -3,12 +3,17 @@ from django.contrib.auth.base_user import AbstractBaseUser
 from uuid import uuid4
 from rules.contrib.models import RulesModel
 from . import rules
+from .utils import datetime_tomorrow
 from .managers import UserManager
 from .permissions import CustomPermissionsMixin
 
 
 class BaseModel(RulesModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+
+    @property
+    def uuid(self):
+        return self.id
 
     class Meta:
         default_permissions = ('view', 'add', 'change', 'delete')
@@ -52,7 +57,7 @@ class User(AbstractBaseUser, CustomPermissionsMixin, BaseModel):
 
 class PasswordResetToken(BaseModel):
     token = models.CharField(max_length=255, unique=True)
-    valid_by = models.DateTimeField()
+    valid_by = models.DateTimeField(default=datetime_tomorrow)
     user = models.ForeignKey(User, models.CASCADE, related_name='reset_tokens')
 
     class Meta:

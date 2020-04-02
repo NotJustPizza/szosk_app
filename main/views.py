@@ -1,17 +1,14 @@
-from django.contrib.auth.models import Permission, ContentType
 from rest_framework import viewsets, permissions
 from rest_framework.authtoken.serializers import AuthTokenSerializer
+from rest_framework.permissions import IsAuthenticated
 from knox.views import LoginView as KnoxLoginView
 from .auth import custom_login
 from .permissions import CustomAutoPermissionViewSetMixin, CustomObjectPermissions
 from .models import User, PasswordResetToken
 from .serializers import (
-    PermissionSerializer,
-    ContentTypeSerializer,
     UserSerializer,
-    PasswordResetTokenSerializer
+    ResetTokenSerializer
 )
-from rest_framework.permissions import IsAuthenticated
 
 
 class LoginView(KnoxLoginView):
@@ -27,21 +24,10 @@ class LoginView(KnoxLoginView):
 
 class BaseModelViewSet(CustomAutoPermissionViewSetMixin, viewsets.ModelViewSet):
     # Replace model perms by object only perms for all actions except "list"
-
     def get_permissions(self):
         if self.action != 'list':
             self.permission_classes = [IsAuthenticated, CustomObjectPermissions]
         return super().get_permissions()
-
-
-class PermissionViewSet(viewsets.ModelViewSet):
-    queryset = Permission.objects.all()
-    serializer_class = PermissionSerializer
-
-
-class ContentTypeViewSet(viewsets.ModelViewSet):
-    queryset = ContentType.objects.all()
-    serializer_class = ContentTypeSerializer
 
 
 class UserViewSet(BaseModelViewSet):
@@ -58,7 +44,11 @@ class UserViewSet(BaseModelViewSet):
         return queryset
 
 
-class PasswordResetTokenViewSet(BaseModelViewSet):
+class UserResetTokenViewSet(BaseModelViewSet):
     queryset = PasswordResetToken.objects.all()
-    serializer_class = PasswordResetTokenSerializer
+    serializer_class = ResetTokenSerializer
+
+    #def get_queryset(self):
+        #return PasswordResetToken.objects.all()
+
 

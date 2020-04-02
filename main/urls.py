@@ -16,30 +16,30 @@ Including another URLconf
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import path, include
 from django.conf import settings
-from rest_framework import routers
+from rest_framework.routers import DefaultRouter
+from rest_framework_nested.routers import NestedSimpleRouter
 from knox.views import LogoutView, LogoutAllView
 from .views import (
     LoginView,
-    PermissionViewSet,
-    ContentTypeViewSet,
     UserViewSet,
-    PasswordResetTokenViewSet
+    UserResetTokenViewSet
 )
 from apps.portal.views import home_view
 
 
-router = routers.DefaultRouter()
-router.register(r'content_type', ContentTypeViewSet)
-router.register(r'permission', PermissionViewSet)
-router.register(r'user/reset_token', PasswordResetTokenViewSet)
-router.register(r'user', UserViewSet, basename='user')
+router = DefaultRouter()
+router.register(r'users', UserViewSet, basename='user')
+
+users_router = NestedSimpleRouter(router, r'users', lookup='user')
+users_router.register(r'reset-tokens', UserResetTokenViewSet)
 
 urlpatterns = [
     path('', home_view),
-    path('api/v1/login/', LoginView.as_view(), name='login'),
-    path('api/v1/logout/', LogoutView.as_view(), name='logout'),
-    path('api/v1/logout/?devices=all', LogoutAllView.as_view(), name='logout_all'),
-    path('api/v1/', include(router.urls))
+    path('api/v1/actions/login/', LoginView.as_view(), name='login'),
+    path('api/v1/actions/logout/', LogoutView.as_view(), name='logout'),
+    path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
+    path('api/v1/', include(router.urls)),
+    path('api/v1/', include(users_router.urls))
 ] + staticfiles_urlpatterns()
 
 

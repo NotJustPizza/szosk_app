@@ -1,33 +1,48 @@
-from django.contrib.auth.models import Permission, ContentType
 from rest_framework import serializers
+from rest_framework_nested import serializers as nested_serializers
 from .models import User, PasswordResetToken
 
 
 class BaseModelSerializer(serializers.HyperlinkedModelSerializer):
-    id = serializers.ReadOnlyField()
+    uuid = serializers.ReadOnlyField()
 
 
-class PermissionSerializer(BaseModelSerializer):
+class ResetTokenSerializer(nested_serializers.NestedHyperlinkedModelSerializer):
+    parent_lookup_kwargs = {
+        'user_pk': 'user__id'
+    }
+    valid_by = serializers.ReadOnlyField()
+
     class Meta:
-        model = Permission
-        fields = '__all__'
-
-
-class ContentTypeSerializer(BaseModelSerializer):
-    class Meta:
-        model = ContentType
-        fields = '__all__'
+        model = PasswordResetToken
+        fields = [
+            'uuid',
+            'url',
+            'valid_by',
+            'user'
+        ]
 
 
 class UserSerializer(BaseModelSerializer):
+    pesel = serializers.ReadOnlyField()
+    is_active = serializers.ReadOnlyField()
+    reset_tokens = ResetTokenSerializer(many=True, read_only=True)
+
     class Meta:
         model = User
-        fields = '__all__'
+        fields = [
+            'uuid',
+            'url',
+            'pesel',
+            'name',
+            'surname',
+            'phone',
+            'is_active',
+            'reset_tokens'
+        ]
 
 
-class PasswordResetTokenSerializer(BaseModelSerializer):
-    class Meta:
-        model = PasswordResetToken
-        fields = '__all__'
+
+
 
 
