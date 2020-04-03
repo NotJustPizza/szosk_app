@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser
-from uuid import uuid4
+from uuid import uuid4, UUID
 from rules.contrib.models import RulesModel
 from . import rules
 from .utils import datetime_tomorrow
@@ -12,7 +12,7 @@ class BaseModel(RulesModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
 
     @property
-    def uuid(self):
+    def uuid(self) -> UUID:
         return self.id
 
     class Meta:
@@ -47,11 +47,11 @@ class User(AbstractBaseUser, CustomPermissionsMixin, BaseModel):
             "delete": rules.has_user_perm
         }
 
-    def get_full_name(self):
+    def get_full_name(self) -> str:
         full_name = '%s %s' % (self.name, self.surname)
         return full_name.strip()
 
-    def get_short_name(self):
+    def get_short_name(self) -> str:
         return self.name
 
 

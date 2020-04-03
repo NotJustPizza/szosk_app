@@ -19,12 +19,12 @@ class CustomObjectPermissions(permissions.DjangoObjectPermissions):
         'DELETE': ['%(app_label)s.delete_%(model_name)s'],
     }
 
-    def has_permission(self, request, view):
+    def has_permission(self, request, view) -> bool:
         logger.debug(f'Skipped checking permissions for user: {request.user} to view: {view} with result: True')
 
         return True
 
-    def has_object_permission(self, request, view, obj):
+    def has_object_permission(self, request, view, obj) -> bool:
         result = super().has_object_permission(request, view, obj)
         logger.debug(f'Checking object permissions for user: {request.user} to view: {view} with object: {obj} and result: {result}')
 
@@ -32,7 +32,7 @@ class CustomObjectPermissions(permissions.DjangoObjectPermissions):
 
 
 class CustomModelPermissions(permissions.DjangoModelPermissions):
-    def has_permission(self, request, view):
+    def has_permission(self, request, view) -> bool:
         result = super().has_permission(request, view)
         logger.debug(f'Checking permissions for user: {request.user} to view: {view} with result: {result}')
 
