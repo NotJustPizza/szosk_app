@@ -1,10 +1,10 @@
 from django.contrib.auth.base_user import BaseUserManager
 
 
-class UserManager(BaseUserManager):
+class UserManager(BaseUserManager):  # type: ignore
     use_in_migrations = True
 
-    def __create_user(self, pesel, password, **extra_fields):
+    def __create_user(self, pesel: str, password: str, **extra_fields: int) -> object:
         if not pesel:
             raise ValueError('The given pesel must be set!')
         user = self.model(pesel=pesel, **extra_fields)
@@ -12,15 +12,15 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-    def create_user(self, pesel, password=None, **extra_fields):
+    def create_user(self, pesel: str, password: str, **extra_fields: int) -> object:
         extra_fields.setdefault('is_superuser', False)
         return self.__create_user(pesel, password, **extra_fields)
 
-    def create_superuser(self, pesel, password, **extra_fields):
+    def create_superuser(self, pesel: str, password: str, **extra_fields: int) -> object:
         extra_fields.setdefault('is_superuser', True)
 
         if extra_fields.get('is_superuser') is not True:
             raise ValueError('Superuser must have is_superuser=True.')
 
-        return self._create_user(pesel, password, **extra_fields)
+        return self.__create_user(pesel, password, **extra_fields)
 
