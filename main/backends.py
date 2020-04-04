@@ -13,7 +13,7 @@ class ModelBackend(DjangoModelBackend):
 
     def has_perm(self, user_obj, perm: str, obj: object = None) -> bool:
         result = super().has_perm(user_obj, perm, obj)
-        logger.debug(f'CustomModelBackend: Checking if user: {user_obj} has permission: {perm}'
+        logger.debug(f'ModelBackend: Checking if user: {user_obj} has permission: {perm}'
                      f' with result: {result}')
 
         return result
@@ -22,7 +22,7 @@ class ModelBackend(DjangoModelBackend):
 class ObjectBackend(ObjectPermissionBackend):
     def has_perm(self, user, perm: str, *args, **kwargs) -> bool:
         result = super().has_perm(user, perm, *args, **kwargs)
-        logger.debug(f'CustomObjectBackend: Checking if user: {user} has object permission: {perm}'
+        logger.debug(f'ObjectBackend: Checking if user: {user} has object permission: {perm}'
                      f' with result: {result}')
 
         return result
