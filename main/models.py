@@ -5,7 +5,7 @@ from rules.contrib.models import RulesModel
 from . import rules
 from .utils import datetime_tomorrow
 from .managers import UserManager
-from .permissions import CustomPermissionsMixin
+from .permissions import ModelPermissionsMixin
 
 
 class BaseModel(RulesModel):
@@ -20,7 +20,7 @@ class BaseModel(RulesModel):
         abstract = True
 
 
-class User(AbstractBaseUser, CustomPermissionsMixin, BaseModel):
+class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     pesel = models.CharField(max_length=11, unique=True)
     name = models.CharField(max_length=64)
     surname = models.CharField(max_length=64)
@@ -39,7 +39,6 @@ class User(AbstractBaseUser, CustomPermissionsMixin, BaseModel):
         verbose_name_plural = 'users'
         ordering = ['surname', "name"]
 
-        # TODO: Update those rules
         rules_permissions = {
             "view": rules.has_user_perm,
             "add": rules.has_user_perm,
@@ -62,3 +61,10 @@ class PasswordResetToken(BaseModel):
 
     class Meta:
         db_table = "password_reset_token"
+
+        rules_permissions = {
+            "view": rules.has_token_perm,
+            "add": rules.has_token_perm,
+            "change": rules.always_false,
+            "delete": rules.has_token_perm
+        }
