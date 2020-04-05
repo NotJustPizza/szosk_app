@@ -1,0 +1,8 @@
+<div class="col">
+  <div class="row">
+    <div *ngFor="let filter of data?.filters" class="col-sm-auto">
+      <input type="text" class="form-control" placeholder="{{filter.name}}" [(ngModel)]="filter.value">
+    </div>
+    <button *ngIf="data?.filters" (click)="filter()" class="btn btn-primary">Wyszukaj</button>
+  </div>
+</div>

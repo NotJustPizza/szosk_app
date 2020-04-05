@@ -1,0 +1,46 @@
+{
+  "headers": [
+    "Imię",
+    "Nazwisko",
+    "Pesel",
+    "Data urodzenia",
+    "Akcje"
+  ],
+  "filters": [
+    "Imię",
+    "Nazwisko",
+    "Pesel"
+  ],
+  "rows": [
+    [
+      "Konrad",
+      "Kowalski",
+      "79110844293",
+      "08.11.1979"
+    ],
+    [
+        "Wiktoria",
+        "Mazurkiewicz",
+        "89080658718",
+        "06.08.1989"
+    ],
+    [
+        "Natalia",
+        "Gajewska",
+        "74022727652",
+        "27.02.1974"
+    ],
+    [
+        "Oskar",
+        "Szewczyk",
+        "97072924572",
+        "29.07.1997"
+    ],
+    [
+        "Stanisław",
+        "Kosiński",
+        "79110844293",
+        "08.11.1979"
+    ]
+  ]
+}
