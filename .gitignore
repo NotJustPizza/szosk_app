@@ -15,11 +15,16 @@ venv/
 # Temp and cache
 cache/
 .cache/
+.mypy_cache/
+
 
 # Django stuff
 *.log
 *.pot
 *.sqlite3
+
+# Ignored until beta version released
+**/migrations/*
 
 # Angluar stuff
 
