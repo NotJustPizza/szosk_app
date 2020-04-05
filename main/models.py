@@ -54,13 +54,13 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
         return self.name
 
 
-class PasswordResetToken(BaseModel):
+class ResetToken(BaseModel):
     token = models.CharField(max_length=255, unique=True)
     valid_by = models.DateTimeField(default=datetime_tomorrow)
     user = models.ForeignKey(User, models.CASCADE, related_name='reset_tokens')
 
     class Meta:
-        db_table = "password_reset_token"
+        db_table = "reset_token"
 
         rules_permissions = {
             "view": rules.has_token_perm,

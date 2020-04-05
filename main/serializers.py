@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from rest_framework_nested import serializers as nested_serializers
-from .models import User, PasswordResetToken
+from .models import User, ResetToken
 
 
 class BaseModelSerializer(serializers.HyperlinkedModelSerializer):
@@ -14,7 +14,7 @@ class ResetTokenSerializer(nested_serializers.NestedHyperlinkedModelSerializer):
     valid_by = serializers.ReadOnlyField()
 
     class Meta:
-        model = PasswordResetToken
+        model = ResetToken
         fields = [
             'uuid',
             'url',

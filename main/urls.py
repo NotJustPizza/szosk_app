@@ -14,7 +14,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
-from django.urls import path, include
+from django.urls import path, re_path, include
 from django.conf import settings
 from rest_framework.routers import DefaultRouter
 from rest_framework_nested.routers import NestedSimpleRouter
@@ -24,6 +24,7 @@ from .views import (
     UserViewSet,
     UserResetTokenViewSet
 )
+from .swagger import schema_view
 from apps.portal.views import home_view
 
 
@@ -39,7 +40,9 @@ urlpatterns = [
     path('api/v1/actions/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
     path('api/v1/', include(router.urls)),
-    path('api/v1/', include(users_router.urls))
+    path('api/v1/', include(users_router.urls)),
+    re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
+    path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui')
 ] + staticfiles_urlpatterns()
 
 
