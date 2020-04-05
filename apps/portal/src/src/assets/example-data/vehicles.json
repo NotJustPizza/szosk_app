@@ -1,0 +1,35 @@
+{
+  "headers": [
+    "Model",
+    "Rocznik",
+    "Nr rejestracyjny",
+    "Nr VIN",
+    "Akcje"
+  ],
+  "filters": [
+    "Model",
+    "Rocznik",
+    "Nr rejestracyjny",
+    "Nr VIN"
+  ],
+  "rows": [
+    [
+      "Ford Mondeo",
+      "2008",
+      "PP 8412A",
+      "1J8FT47W57D346317"
+    ],
+    [
+      "Opel Astra",
+      "2012",
+      "PZL 32LA2",
+      "19UUA662X4A005654"
+    ],
+    [
+      "Ford Focus",
+      "2015",
+      "PO WF63D",
+      "19UUA662X4A005654"
+    ]
+  ]
+}

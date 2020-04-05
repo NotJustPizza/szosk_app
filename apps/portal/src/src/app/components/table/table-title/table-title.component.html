@@ -1,0 +1,14 @@
+<div class="card-header border-0">
+  <div class="row align-items-center">
+    <div class="col-11">
+      <h3>{{title}}</h3>
+    </div>
+    <div
+      class="col-1 text-right cursor-pointer"
+      (click)="collapseFilters()"
+      aria-controls="filters">
+      <i class="fas {{arrowDirection}}"></i>
+    </div>
+    <app-table-filters [data]="data" [ngbCollapse]="areFiltersCollapsed" id="filters"></app-table-filters>
+  </div>
+</div>

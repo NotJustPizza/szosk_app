@@ -44,3 +44,4 @@ cache/
 /apps/portal/src/yarn-error.log
 /apps/portal/src/testem.log
 /apps/portal/src/typings
+/apps/portal/static

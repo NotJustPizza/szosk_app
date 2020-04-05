@@ -1,0 +1,32 @@
+{
+  "headers": [
+    "Kursant",
+    "Do zapłaty",
+    "Akcje"
+  ],
+  "filters": [
+    "Kursant"
+  ],
+  "rows": [
+    [
+      "Konrad Kowalski",
+      "1500 zł"
+    ],
+    [
+        "Wiktoria Mazurkiewicz",
+        "1500 zł"
+    ],
+    [
+        "Natalia Gajewska",
+        "700 zł"
+    ],
+    [
+        "Oskar Szewczyk",
+        "150 zł"
+    ],
+    [
+        "Stanisław Kosiński",
+        "1500 zł"
+    ]
+  ]
+}
