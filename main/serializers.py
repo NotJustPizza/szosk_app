@@ -1,6 +1,18 @@
 from rest_framework import serializers
+from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework_nested import serializers as nested_serializers
 from .models import User, ResetToken
+
+
+# Used by Swagger
+class AuthTokenRequestSerializer(AuthTokenSerializer):
+    pass
+
+
+# Used by Swagger
+class AuthTokenResponseSerializer(serializers.Serializer):
+    expiry = serializers.DateTimeField()
+    token = serializers.CharField(max_length=64, min_length=64)
 
 
 class BaseModelSerializer(serializers.HyperlinkedModelSerializer):
