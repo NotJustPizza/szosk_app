@@ -9,7 +9,7 @@ from .auth import custom_login
 from .permissions import (
     PermissionViewSetMixin
 )
-from .models import User, PasswordResetToken
+from .models import User, ResetToken
 from .serializers import (
     UserSerializer,
     ResetTokenSerializer
@@ -17,6 +17,9 @@ from .serializers import (
 
 
 class LoginView(KnoxLoginView):
+    """
+    Login using JSON to get auth token
+    """
     permission_classes = (AllowAny,)
 
     def post(self, request: Request, format=None) -> View:
@@ -32,20 +35,22 @@ class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
 
 
 class UserViewSet(GuardedModelViewSet):
+    queryset = User.objects.all()
     serializer_class = UserSerializer
+    permission_type_map_overrides = {'list': None}
+    permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
 
     def get_queryset(self) -> QuerySet:
         user = self.request.user
-        if user.is_superuser:
-            queryset = User.objects.all()
-        else:
-            queryset = User.objects.filter(id=user.id)
 
-        return queryset
+        if user.is_superuser:
+            return self.queryset
+
+        return self.queryset.filter(id=user.id)
 
 
 class UserResetTokenViewSet(GuardedModelViewSet):
-    queryset = PasswordResetToken.objects.all()
+    queryset = ResetToken.objects.all()
     serializer_class = ResetTokenSerializer
     permission_type_map_overrides = {'list': None}
     permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
