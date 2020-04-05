@@ -1,12 +1,14 @@
 from django.db.models import QuerySet
-from rest_framework import viewsets, permissions
+from rest_framework.viewsets import ModelViewSet
 from rest_framework.authtoken.serializers import AuthTokenSerializer
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.request import Request
 from rest_framework.views import View
 from knox.views import LoginView as KnoxLoginView
 from .auth import custom_login
-from .permissions import CustomAutoPermissionViewSetMixin, CustomObjectPermissions
+from .permissions import (
+    PermissionViewSetMixin
+)
 from .models import User, PasswordResetToken
 from .serializers import (
     UserSerializer,
@@ -15,7 +17,7 @@ from .serializers import (
 
 
 class LoginView(KnoxLoginView):
-    permission_classes = (permissions.AllowAny,)
+    permission_classes = (AllowAny,)
 
     def post(self, request: Request, format=None) -> View:
         serializer = AuthTokenSerializer(data=request.data)
@@ -25,33 +27,29 @@ class LoginView(KnoxLoginView):
         return super(LoginView, self).post(request, format=None)
 
 
-class BaseModelViewSet(CustomAutoPermissionViewSetMixin, viewsets.ModelViewSet):
-    # Replace model perms by object only perms for all actions except "list"
-    def get_permissions(self):
-        if self.action != 'list':
-            self.permission_classes = [IsAuthenticated, CustomObjectPermissions]
-        return super().get_permissions()
+class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
+    pass
 
 
-class UserViewSet(BaseModelViewSet):
+class UserViewSet(GuardedModelViewSet):
     serializer_class = UserSerializer
 
-    # TODO: This code makes no sense now, but I leave it as example
     def get_queryset(self) -> QuerySet:
         user = self.request.user
-        if user.has_perm(User.get_perm('view')):
+        if user.is_superuser:
             queryset = User.objects.all()
         else:
-            queryset = User.objects.filter(pesel=user.pesel)
+            queryset = User.objects.filter(id=user.id)
 
         return queryset
 
 
-class UserResetTokenViewSet(BaseModelViewSet):
+class UserResetTokenViewSet(GuardedModelViewSet):
     queryset = PasswordResetToken.objects.all()
     serializer_class = ResetTokenSerializer
+    permission_type_map_overrides = {'list': None}
+    permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
 
-    #def get_queryset(self):
-        #return PasswordResetToken.objects.all()
-
+    def get_queryset(self) -> QuerySet:
+        return self.queryset.filter(user=self.kwargs['user_pk'])
 

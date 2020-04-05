@@ -1,4 +1,4 @@
-from rules import predicate, always_false, always_true
+from rules import predicate, always_false, always_true, is_superuser
 
 
 @predicate
@@ -7,13 +7,13 @@ def is_not_none(user,  obj):
 
 
 @predicate
-def is_admin(user,  obj):
-    return user.is_superuser
+def is_self(user,  obj):
+    return user == obj
 
 
 @predicate
-def is_self(user,  obj):
-    return user.pesel == obj.pesel
+def is_object_user(user, obj):
+    return user == obj.user
 
 
 @predicate
@@ -21,4 +21,5 @@ def is_organisation_owner(user,  obj):
     return obj.userorganisations.users.objects.get(user=user).is_owner
 
 
-has_user_perm = is_not_none & (is_self | is_admin | is_organisation_owner)
+has_user_perm = is_not_none & (is_self | is_superuser)
+has_token_perm = is_not_none & (is_object_user | is_superuser)

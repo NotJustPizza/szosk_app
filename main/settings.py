@@ -115,8 +115,8 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = 'main.User'
 
 AUTHENTICATION_BACKENDS = (
-    'main.backends.CustomObjectBackend',
-    'main.backends.CustomModelBackend',
+    'main.backends.ObjectBackend',
+    'main.backends.ModelBackend'
 )
 
 
@@ -191,6 +191,6 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
-        'main.permissions.CustomModelPermissions'
+        'main.permissions.ModelPermissions'
     )
 }
