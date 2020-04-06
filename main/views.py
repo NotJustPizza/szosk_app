@@ -1,10 +1,10 @@
 from django.db.models import QuerySet
 from rest_framework.viewsets import ModelViewSet
-from rest_framework.authtoken.serializers import AuthTokenSerializer
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.request import Request
 from rest_framework.views import View
 from knox.views import LoginView as KnoxLoginView
+from drf_yasg.utils import swagger_auto_schema
 from .auth import custom_login
 from .permissions import (
     PermissionViewSetMixin
@@ -12,7 +12,9 @@ from .permissions import (
 from .models import User, ResetToken
 from .serializers import (
     UserSerializer,
-    ResetTokenSerializer
+    ResetTokenSerializer,
+    AuthTokenRequestSerializer,
+    AuthTokenResponseSerializer,
 )
 
 
@@ -22,8 +24,16 @@ class LoginView(KnoxLoginView):
     """
     permission_classes = (AllowAny,)
 
+    @swagger_auto_schema(
+        request_body=AuthTokenRequestSerializer,
+        responses={
+            200: AuthTokenResponseSerializer,
+            400: 'Unable to login. Check credentials.',
+            403: 'Maximum amount of tokens allowed per user exceeded.'
+        }
+    )
     def post(self, request: Request, format=None) -> View:
-        serializer = AuthTokenSerializer(data=request.data)
+        serializer = AuthTokenRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data['user']
         custom_login(request, user)
