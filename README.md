@@ -53,7 +53,7 @@
    ```
 5. Build assets using:
    ```
-   npm run ng build
+   ng build --deploy-url static/
    ```
 
 ### Collecting the static files into `STATIC_ROOT`
