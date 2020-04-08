@@ -3,11 +3,18 @@
 ## Development
 
 ### Virtual environment setup
-1. Change working directory to `szosk_system/main`.
+1. Change working directory to `szosk_system`.
 2. Create and activate a virtual environment to isolate our package dependencies locally using:
    ```
    python -m venv env
    source env/bin/activate
+   ```
+   ```
+### Installing requirements.txt
+1. Change working directory to `szosk_system`.
+2. Run following command:
+   ```
+   pip3 install -r requirements.txt
    ```
 
 ### Virtual variables setup
@@ -19,13 +26,6 @@
    python
    from django.core.management.utils import get_random_secret_key
    get_random_secret_key()
-   ```
-### Installing requirements.txt
-1. Change working directory to `szosk_system`.
-2. Run following command:
-   ```
-   pip3 install -r requirements.txt
-   ```
 
 ### Creating new migrations
 1. Change working directory to `szosk_system`.
@@ -56,7 +56,7 @@
    ng build --deploy-url static/
    ```
 
-### Collecting the static files into `STATIC_ROOT`
+### Collecting the static files into `STATIC_ROOT (szosk_system/static)`
 1. Change working directory to `szosk_system`.
 2. Run following command:
    ```
