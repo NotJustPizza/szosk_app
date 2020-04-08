@@ -28,20 +28,23 @@ cache/
 
 # Angluar stuff
 
-# front compiled output
-/apps/portal/src/tmp
-/apps/portal/src/out-tsc
+# Frontend compiled output
+apps/portal/src/tmp
+apps/portal/src/out-tsc
 
-# front dependencies
-/apps/portal/src/node_modules
+# Frontend dependencies
+apps/portal/src/node_modules
 
-# front misc
-/apps/portal/src/.sass-cache
-/apps/portal/src/connect.lock
-/apps/portal/src/coverage
-/apps/portal/src/libpeerconnection.log
-/apps/portal/src/npm-debug.log
-/apps/portal/src/yarn-error.log
-/apps/portal/src/testem.log
-/apps/portal/src/typings
-/apps/portal/static
+# Frontend misc
+apps/portal/src/.sass-cache
+apps/portal/src/connect.lock
+apps/portal/src/coverage
+apps/portal/src/libpeerconnection.log
+apps/portal/src/npm-debug.log
+apps/portal/src/yarn-error.log
+apps/portal/src/testem.log
+apps/portal/src/typings
+
+# Frontend static files
+apps/portal/static/*
+!apps/portal/static/.gitkeep
