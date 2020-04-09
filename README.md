@@ -53,7 +53,7 @@
    ```
 5. Build assets using:
    ```
-   ng build --deploy-url static/
+   npm run ng build
    ```
 
 ### Collecting the static files into `STATIC_ROOT (szosk_system/static)`
