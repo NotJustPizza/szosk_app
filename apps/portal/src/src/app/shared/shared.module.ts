@@ -1,0 +1,38 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { FormsModule } from '@angular/forms';
+import { FooterComponent } from '../layout/components/footer/footer.component';
+import { NavbarComponent } from '../layout/components/navbar/navbar.component';
+import { SidebarComponent } from '../layout/components/sidebar/sidebar.component';
+import { TableTitleComponent } from './components/table/table-title/table-title.component';
+import { TableFiltersComponent } from './components/table/table-filters/table-filters.component';
+import { TableComponent } from './components/table/table/table.component';
+
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule,
+    NgbModule,
+    FormsModule
+  ],
+  declarations: [
+    FooterComponent,
+    NavbarComponent,
+    SidebarComponent,
+    TableTitleComponent,
+    TableFiltersComponent,
+    TableComponent
+  ],
+  exports: [
+    FooterComponent,
+    NavbarComponent,
+    SidebarComponent,
+    TableTitleComponent,
+    TableFiltersComponent,
+    TableComponent
+  ]
+})
+export class SharedModule { }
