@@ -6,7 +6,7 @@
 1. Change working directory to `szosk_system`.
 2. Create and activate a virtual environment to isolate our package dependencies locally using:
    ```
-   python -m venv env
+   python -m venv venv
    source env/bin/activate
    ```
    ```
