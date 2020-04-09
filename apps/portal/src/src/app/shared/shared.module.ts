@@ -10,7 +10,6 @@ import { TableTitleComponent } from './components/table/table-title/table-title.
 import { TableFiltersComponent } from './components/table/table-filters/table-filters.component';
 import { TableComponent } from './components/table/table/table.component';
 
-
 @NgModule({
   imports: [
     CommonModule,
