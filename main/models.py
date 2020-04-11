@@ -1,5 +1,7 @@
+from django.core.validators import MinLengthValidator
 from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser
+from phonenumber_field.modelfields import PhoneNumberField
 from uuid import uuid4, UUID
 from rules.contrib.models import RulesModel
 from . import rules
@@ -21,10 +23,11 @@ class BaseModel(RulesModel):
 
 
 class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
-    pesel = models.CharField(max_length=11, unique=True)
+    pesel = models.CharField(max_length=11, unique=True, validators=[MinLengthValidator(11)])
+    email = models.EmailField(unique=True)
     name = models.CharField(max_length=64)
     surname = models.CharField(max_length=64)
-    phone = models.CharField(max_length=15)
+    phone = PhoneNumberField(blank=True, unique=True)
     password = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

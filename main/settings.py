@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'drf_yasg',
     'rules',
     'knox',
+    'phonenumber_field',
     'apps.portal',
     'apps.organisations',
     'apps.categories',
