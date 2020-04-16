@@ -9,7 +9,6 @@
    python -m venv venv
    source env/bin/activate
    ```
-   ```
 ### Installing requirements.txt
 1. Change working directory to `szosk_system`.
 2. Run following command:
@@ -26,7 +25,8 @@
    python
    from django.core.management.utils import get_random_secret_key
    get_random_secret_key()
-
+    ```
+  
 ### Creating new migrations
 1. Change working directory to `szosk_system`.
 2. Run following command:
