@@ -7,6 +7,7 @@ import { VehiclesComponent } from './components/vehicles/vehicles.component';
 import { DrivesComponent } from './components/drives/drives.component';
 import { PaymentsComponent } from './components/payments/payments.component';
 import { LecturesComponent } from './components/lectures/lectures.component';
+import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
 
 
 export const MainRoutes: Routes = [
@@ -18,4 +19,5 @@ export const MainRoutes: Routes = [
   { path: 'jazdy',   component: DrivesComponent },
   { path: 'platnosci',   component: PaymentsComponent },
   { path: 'zajecia',   component: LecturesComponent },
+  { path: 'drive-list',   component: DriveListComponent },
 ];
