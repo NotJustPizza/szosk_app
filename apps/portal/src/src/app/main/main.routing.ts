@@ -17,6 +17,7 @@ export const MainRoutes: Routes = [
   { path: 'pracownicy',   component: EmployeesComponent },
   { path: 'pojazdy',   component: VehiclesComponent },
   { path: 'jazdy',   component: DrivesComponent },
+  { path: 'dodawanieJazd',   component: DriveListComponent },
   { path: 'platnosci',   component: PaymentsComponent },
   { path: 'zajecia',   component: LecturesComponent },
   { path: 'drive-list',   component: DriveListComponent },
