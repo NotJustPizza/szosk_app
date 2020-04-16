@@ -16,6 +16,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { ClipboardModule } from 'ngx-clipboard';
 import { SharedModule } from '../shared/shared.module';
+import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
 
 @NgModule({
   imports: [
@@ -36,7 +37,8 @@ import { SharedModule } from '../shared/shared.module';
     DrivesComponent,
     LecturesComponent,
     PaymentsComponent,
-    VehiclesComponent
+    VehiclesComponent,
+    DriveListComponent,
   ]
 })
 export class MainModule { }
