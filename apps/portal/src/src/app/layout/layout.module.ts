@@ -7,6 +7,7 @@ import { MainModule } from '../main/main.module';
 import { SharedModule } from '../shared/shared.module';
 import { AuthLayoutComponent } from './components/auth-layout/auth-layout.component';
 import { MainLayoutComponent } from './components/main-layout/main-layout.component';
+import { AuthService } from '../auth/services/auth.service';
 
 @NgModule({
   imports: [
@@ -20,6 +21,9 @@ import { MainLayoutComponent } from './components/main-layout/main-layout.compon
   declarations: [
     AuthLayoutComponent,
     MainLayoutComponent
+  ],
+  providers: [
+    AuthService
   ]
 })
 export class LayoutModule { }

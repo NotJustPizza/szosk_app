@@ -15,9 +15,6 @@ export const ROUTES: RouteInfo[] = [
     { path: '/jazdy', title: 'Jazdy',  icon: 'fa fa-road text-gray', class: '' },
     { path: '/platnosci', title: 'Płatności',  icon: 'fa fa-credit-card text-teal', class: '' },
     { path: '/zajecia', title: 'Zajęcia',  icon: 'fa fa-book text-orange', class: '' },
-    { path: '/user-profile', title: 'Profil użytkownika',  icon:'ni-single-02 text-yellow', class: '' },
-    { path: '/login', title: 'Logowanie',  icon:'ni-key-25 text-info', class: '' },
-    { path: '/register', title: 'Rejestracja',  icon:'ni-circle-08 text-pink', class: '' }
 ];
 
 @Component({
