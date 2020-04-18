@@ -1,5 +1,6 @@
 from django.core.cache import cache
 import requests
+from collections import defaultdict
 from main.settings import CEPIK
 
 REQ_URL = CEPIK['request']['url']
@@ -61,7 +62,7 @@ def get_vehicle(voivodeship_id, first_register_date, production_date):
     for field in attr_map:
         attr_query += f'&fields={field}'
 
-    # Convert to string and fill zeros to match format
+    # Convert to string and fill zeros to match API format
     voivodeship_id = str(voivodeship_id).zfill(2)
 
     json = get_endpoint(f'pojazdy?wojewodztwo={voivodeship_id}'
@@ -72,17 +73,18 @@ def get_vehicle(voivodeship_id, first_register_date, production_date):
                         f'{attr_query}'
                         ).json()
 
+    # Return none if attribute is not set
+    car = defaultdict(lambda: None)
+
     if len(json['data']) == 1:
         data = json['data'][0]
         attr = data['attributes']
 
-        car = {'id': data['id']}
+        car['id'] = data['id']
 
         # Map API data
         for key, value in attr.items():
             if key in attr_map:
                 car[attr_map[key]] = value
-    else:
-        car = None
 
     return car
