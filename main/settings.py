@@ -151,6 +151,20 @@ CACHES = {
     }
 }
 
+# Settings for CEPIK integration
+CEPIK = {
+    'request': {
+        'url': 'https://api.cepik.gov.pl',
+        'timeout': 1
+    },
+    'cache': {
+        'timeouts': {
+            'voivodeship': timedelta(hours=2).seconds,
+            'car': timedelta(minutes=5).seconds
+        }
+    }
+}
+
 
 # Logger
 LOGGING = {

@@ -1,7 +1,7 @@
 import random
 import string
 from ..models import User
-from .utils import number_to_pesel
+from ..utils import number_to_pesel
 from .cases import ModelTestCase
 
 
