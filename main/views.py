@@ -45,7 +45,7 @@ class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
 
 
 class UserViewSet(GuardedModelViewSet):
-    queryset = User.objects.all()
+    queryset = User.objects.none()
     serializer_class = UserSerializer
     permission_type_map_overrides = {'list': None}
     permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
@@ -54,17 +54,17 @@ class UserViewSet(GuardedModelViewSet):
         user = self.request.user
 
         if user.is_superuser:
-            return self.queryset
+            return User.objects.all()
 
-        return self.queryset.filter(id=user.id)
+        return User.objects.filter(id=user.id)
 
 
 class UserResetTokenViewSet(GuardedModelViewSet):
-    queryset = ResetToken.objects.all()
+    queryset = ResetToken.objects.none()
     serializer_class = ResetTokenSerializer
     permission_type_map_overrides = {'list': None}
     permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
 
     def get_queryset(self) -> QuerySet:
-        return self.queryset.filter(user=self.kwargs['user_pk'])
+        return ResetToken.objects.filter(user=self.kwargs['user_pk'])
 

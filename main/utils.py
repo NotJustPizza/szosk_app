@@ -10,3 +10,7 @@ def datetime_tomorrow() -> datetime:
         now = datetime.now()
 
     return now + timedelta(days=1)
+
+
+def number_to_pesel(n):
+    return str(n).zfill(11)

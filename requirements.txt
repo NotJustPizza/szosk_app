@@ -3,10 +3,14 @@ lazy-import==0.2.2
 python-dateutil==2.8.1
 mypy==0.770
 rules==2.2
+Faker==4.0.2
+faker-e164==0.1.0
+phonenumbers==8.12.1
+coverage==5.1
 Django==3.0.4
-django-debug-toolbar==2.2
 django-environ==0.4.5
 django-stubs==1.5.0
+django-phonenumber-field==4.0.0
 djangorestframework==3.11.0
 djangorestframework-stubs==1.1.0
 django-rest-knox==4.1.0

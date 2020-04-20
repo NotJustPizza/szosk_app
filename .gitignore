@@ -5,9 +5,6 @@
 __pycache__/
 *.py[cod]
 
-# Collected static files
-static/*
-
 # Virtualenv
 venv/
 .env
@@ -17,16 +14,22 @@ cache/
 .cache/
 .mypy_cache/
 
+# Coverage
+.coverage
+htmlcov
 
-# Django stuff
+## Django stuff
 *.log
 *.pot
 *.sqlite3
 
+# Collected static files
+static/*
+
 # Ignored until beta version released
 **/migrations/*
 
-# Angluar stuff
+## Angluar stuff
 
 # Frontend compiled output
 apps/portal/src/tmp
