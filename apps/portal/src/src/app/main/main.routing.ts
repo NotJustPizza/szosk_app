@@ -20,5 +20,4 @@ export const MainRoutes: Routes = [
   { path: 'dodawanieJazd',   component: DriveListComponent },
   { path: 'platnosci',   component: PaymentsComponent },
   { path: 'zajecia',   component: LecturesComponent },
-  { path: 'drive-list',   component: DriveListComponent },
 ];
