@@ -155,7 +155,7 @@ CACHES = {
 CEPIK = {
     'request': {
         'url': 'https://api.cepik.gov.pl',
-        'timeout': 1
+        'timeout': 5
     },
     'cache': {
         'timeouts': {
