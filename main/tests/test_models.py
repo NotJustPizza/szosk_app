@@ -11,16 +11,16 @@ class UserModelTestCase(ModelTestCase):
     @classmethod
     def setUpTestData(cls) -> None:
         for i in range(cls.users_count):
-            pesel = number_to_pesel(i)
-            name, surname = cls.fake.name().split(maxsplit=1)
-            password = str().join(random.choices(string.ascii_uppercase + string.digits, k=random.randint(6, 12)))
+            name, surname=cls.fake.name_tuple()
+            password=cls.fake.password()
 
             user = User(
-                pesel=pesel,
+                pesel=cls.fake.pesel(i),
+                password=password,
                 email=cls.fake.email(),
+                phone=cls.fake.e164(),
                 name=name,
-                surname=surname,
-                phone=cls.fake.e164()
+                surname=surname
             )
 
             user.set_password(password)
@@ -29,7 +29,7 @@ class UserModelTestCase(ModelTestCase):
 
     @classmethod
     def get_random_user(cls) -> User:
-        pesel = number_to_pesel(random.randint(0, cls.users_count-1))
+        pesel = cls.fake.pesel(random.randint(0, cls.users_count-1))
         return User.objects.get(pesel=pesel)
 
     def assertUserFieldRaises(self, field_name: str, field_value) -> None:
