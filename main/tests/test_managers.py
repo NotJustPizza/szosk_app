@@ -16,9 +16,6 @@ class UserManagerTestCase(BaseTestCase):
         )
         requested_user=User.objects.get(email=user.email)
         self.assertEqual(user.is_superuser, is_superuser)
-        self.assert_fields_and_compare_users(user, requested_user)
-
-    def assert_fields_and_compare_users(self, user: User, requested_user: User) -> None:
         self.assertEqual(requested_user.pesel, user.pesel)
         self.assertEqual(requested_user.phone, user.phone)
         self.assertEqual(requested_user.name, user.name)
