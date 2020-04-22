@@ -2,11 +2,12 @@ from .cases import BaseTestCase
 from ..models import User
 from testfixtures import compare
 
+
 class UserManagerTestCase(BaseTestCase):
 
     def __create_action_test_helper(self, is_superuser: bool, method) -> None:
-        name, surname=self.fake.name_tuple()
-        user=method(
+        name, surname = self.fake.name_tuple()
+        user = method(
             pesel=self.fake.pesel(0),
             password=self.fake.password(),
             email=self.fake.email(),

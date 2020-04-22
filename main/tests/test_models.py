@@ -1,8 +1,6 @@
 import random
-import string
-from ..models import User
-from ..utils import number_to_pesel
 from .cases import ModelTestCase
+from ..models import User
 
 
 class UserModelTestCase(ModelTestCase):
@@ -11,8 +9,8 @@ class UserModelTestCase(ModelTestCase):
     @classmethod
     def setUpTestData(cls) -> None:
         for i in range(cls.users_count):
-            name, surname=cls.fake.name_tuple()
-            password=cls.fake.password()
+            name, surname = cls.fake.name_tuple()
+            password = cls.fake.password()
 
             user = User(
                 pesel=cls.fake.pesel(i),
