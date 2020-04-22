@@ -1,52 +1,41 @@
-import random
-import string
-from .cases import ManagerTestCase
+from .cases import BaseTestCase
 from ..models import User
-from ..utils import number_to_pesel
+from testfixtures import compare
 
+class UserManagerTestCase(BaseTestCase):
 
-class UserManagerTestCase(ManagerTestCase):
+    def assert_fields_and_compare_users(self, user: User, requested_user: User) -> None:
+        self.assertEqual(requested_user.pesel, user.pesel)
+        self.assertEqual(requested_user.phone, user.phone)
+        self.assertEqual(requested_user.name, user.name)
+        self.assertEqual(requested_user.surname, user.surname)
+        self.assertTrue(requested_user.is_active)
+        compare(requested_user, user)
 
     def test_create_user_extra_fields(self) -> None:
-        email = self.fake.email()
-        pesel = number_to_pesel(1)
-        name, surname = self.fake.name().split(maxsplit=1)
-        password = str().join(random.choices(string.ascii_uppercase + string.digits, k=random.randint(6, 12)))
+        name, surname = self.fake.name_tuple()
         user = User.objects.create_user(
-            pesel=pesel,
-            password=password,
-            email=email,
+            pesel=self.fake.pesel(),
+            password=self.fake.password(),
+            email=self.fake.email(),
             phone=self.fake.e164(),
             name=name,
             surname=surname
         )
-        requested_user = User.objects.get(email=email)
+        requested_user = User.objects.get(email=user.email)
         self.assertFalse(user.is_superuser)
-        self.assertEqual(requested_user.pesel, user.pesel)
-        self.assertEqual(requested_user.phone, user.phone)
-        self.assertEqual(requested_user.name, user.name)
-        self.assertEqual(requested_user.surname, user.surname)
-        self.assertTrue(requested_user.is_active)
-        self.assertEqual(requested_user, user)
+        self.assert_fields_and_compare_users(user, requested_user)
 
     def test_create_superuser_extra_fields(self) -> None:
-        email = self.fake.email()
-        pesel = number_to_pesel(2)
-        name, surname = self.fake.name().split(maxsplit=1)
-        password = str().join(random.choices(string.ascii_uppercase + string.digits, k=random.randint(6, 12)))
+        name, surname = self.fake.name_tuple()
         user = User.objects.create_superuser(
-            pesel=pesel,
-            password=password,
-            email=email,
+            pesel=self.fake.pesel(),
+            password=self.fake.password(),
+            email=self.fake.email(),
             phone=self.fake.e164(),
             name=name,
             surname=surname
         )
-        requested_user = User.objects.get(email=email)
+        requested_user = User.objects.get(email=user.email)
         self.assertTrue(user.is_superuser)
-        self.assertEqual(requested_user.pesel, user.pesel)
-        self.assertEqual(requested_user.phone, user.phone)
-        self.assertEqual(requested_user.name, user.name)
-        self.assertEqual(requested_user.surname, user.surname)
-        self.assertTrue(requested_user.is_active)
-        self.assertEqual(requested_user, user)
+        self.assert_fields_and_compare_users(user, requested_user)
