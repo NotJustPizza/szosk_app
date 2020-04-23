@@ -1,4 +1,3 @@
-from django.core.validators import MinLengthValidator
 from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser
 from phonenumber_field.modelfields import PhoneNumberField
@@ -8,6 +7,7 @@ from . import rules
 from .utils import datetime_tomorrow
 from .managers import UserManager
 from .permissions import ModelPermissionsMixin
+from .validators import PeselValidator
 
 
 class BaseModel(RulesModel):
@@ -23,7 +23,7 @@ class BaseModel(RulesModel):
 
 
 class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
-    pesel = models.CharField(max_length=11, unique=True, validators=[MinLengthValidator(11)])
+    pesel = models.CharField(max_length=11, unique=True, validators=[PeselValidator()])
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=64)
     surname = models.CharField(max_length=64)
