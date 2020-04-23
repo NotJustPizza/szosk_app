@@ -35,7 +35,11 @@ class UserModelTestCase(ModelTestCase):
 
     def test_pesel_field(self) -> None:
         self.assertUserFieldRaises('pesel', 22133)
-        #self.assertUserFieldRaises('pesel', 'aaaaaaaaaaa')
+        # Invalid checksums
+        self.assertUserFieldRaises('pesel', "57020956881")
+        self.assertUserFieldRaises('pesel', "32123082242")
+        self.assertUserFieldRaises('pesel', "24121112113")
+        self.assertUserFieldRaises('pesel', "97100200114")
 
     def test_email_field(self) -> None:
         # Base format

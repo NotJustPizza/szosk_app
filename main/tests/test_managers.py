@@ -16,6 +16,7 @@ class UserManagerTestCase(BaseTestCase):
             name=name,
             surname=surname
         )
+        user.full_clean()
         requested_user = User.objects.get(email=user.email)
         self.assertEqual(user.is_superuser, is_superuser)
         self.assertEqual(requested_user.pesel, user.pesel)
