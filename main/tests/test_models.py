@@ -13,7 +13,7 @@ class UserModelTestCase(ModelTestCase):
             password = cls.fake.password()
 
             user = User(
-                pesel=cls.fake.pesel(i),
+                pesel=cls.fake.pesel(),
                 password=password,
                 email=cls.fake.email(),
                 phone=cls.fake.e164(),
@@ -27,8 +27,7 @@ class UserModelTestCase(ModelTestCase):
 
     @classmethod
     def get_random_user(cls) -> User:
-        pesel = cls.fake.pesel(random.randint(0, cls.users_count-1))
-        return User.objects.get(pesel=pesel)
+        return random.choice(User.objects.all())
 
     def assertUserFieldRaises(self, field_name: str, field_value) -> None:
         user = self.get_random_user()

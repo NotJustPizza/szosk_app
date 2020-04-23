@@ -1,8 +1,8 @@
+from datetime import date, timedelta
 from faker.providers import BaseProvider
 from faker.providers.person import Provider as PersonProvider
 import random
 import string
-from main.utils import number_to_pesel
 
 
 class PasswordProvider(BaseProvider):
@@ -11,8 +11,42 @@ class PasswordProvider(BaseProvider):
 
 
 class PeselProvider(BaseProvider):
-    def pesel(self, i):
-        return number_to_pesel(i)
+    def pesel(self):
+        min_age = 17
+        max_age = 100
+
+        today = date.today()
+        min_year = today.year-min_age-1
+        max_year = today.year-max_age-1
+        year = random.randint(max_year, min_year)
+
+        gender = random.choice(['M', 'F'])
+        birth_date = date(year, 1, 1) + timedelta(days=random.randint(1, 364))
+        month = birth_date.month
+
+        if 2000 <= birth_date.year <= 2099:
+            month += 20
+        elif 2100 <= birth_date.year <= 2199:
+            month += 40
+        elif 2200 <= birth_date.year <= 2299:
+            month += 60
+
+        pesel = birth_date.strftime('%y{:02d}%d').format(month)
+        pesel += str(random.randint(0, 999)).zfill(3)
+        pesel += str(random.choice([1, 3, 5, 7, 9])) if gender == 'M' else str(random.choice([0, 2, 4, 6, 8]))
+        pesel += str(self.__get_checksum(pesel))
+
+        return pesel
+
+    def __get_checksum(self, pesel):
+        weights = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3]
+        checksum = 0
+
+        for index, value in enumerate(pesel):
+            checksum += weights[index] * int(value)
+        checksum = (10 - (checksum % 10)) % 10
+
+        return checksum
 
 
 class NameProvider(PersonProvider):
