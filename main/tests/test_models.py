@@ -1,4 +1,3 @@
-import random
 from .cases import ModelTestCase
 from ..models import User
 
@@ -27,7 +26,7 @@ class UserModelTestCase(ModelTestCase):
 
     @classmethod
     def get_random_user(cls) -> User:
-        return random.choice(User.objects.all())
+        return User.objects.order_by("?").first()
 
     def assertUserFieldRaises(self, field_name: str, field_value) -> None:
         user = self.get_random_user()
@@ -35,6 +34,8 @@ class UserModelTestCase(ModelTestCase):
 
     def test_pesel_field(self) -> None:
         self.assertUserFieldRaises('pesel', 22133)
+        self.assertUserFieldRaises('pesel', 'aaaaaaaaaaa')
+        self.assertUserFieldRaises('pesel', '00000000000')
         # Invalid checksums
         self.assertUserFieldRaises('pesel', "57020956881")
         self.assertUserFieldRaises('pesel', "32123082242")

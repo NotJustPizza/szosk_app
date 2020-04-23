@@ -1,6 +1,5 @@
 from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser
-from django.core.exceptions import ValidationError
 from phonenumber_field.modelfields import PhoneNumberField
 from uuid import uuid4, UUID
 from rules.contrib.models import RulesModel
@@ -8,6 +7,7 @@ from . import rules
 from .utils import datetime_tomorrow
 from .managers import UserManager
 from .permissions import ModelPermissionsMixin
+from .validators import PeselValidator
 
 
 class BaseModel(RulesModel):
@@ -23,22 +23,7 @@ class BaseModel(RulesModel):
 
 
 class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
-    def validate_pesel(value):
-        if len(value) != 11:
-            raise ValidationError('%(value)s length is not equal to 11')
-
-        weights = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3]
-        checksum = 0
-
-        for index, digit in enumerate(value):
-            if index < 10:
-                checksum += weights[index] * int(digit)
-        checksum = (10 - (checksum % 10)) % 10
-
-        if checksum != int(value[10]):
-            raise ValidationError('%(value)s checksum is invalid')
-
-    pesel = models.CharField(max_length=11, unique=True, validators=[validate_pesel])
+    pesel = models.CharField(max_length=11, unique=True, validators=[PeselValidator()])
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=64)
     surname = models.CharField(max_length=64)
