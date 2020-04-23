@@ -1,8 +1,5 @@
-import random
-import string
-from ..models import User
-from ..utils import number_to_pesel
 from .cases import ModelTestCase
+from ..models import User
 
 
 class UserModelTestCase(ModelTestCase):
@@ -11,16 +8,16 @@ class UserModelTestCase(ModelTestCase):
     @classmethod
     def setUpTestData(cls) -> None:
         for i in range(cls.users_count):
-            pesel = number_to_pesel(i)
-            name, surname = cls.fake.name().split(maxsplit=1)
-            password = str().join(random.choices(string.ascii_uppercase + string.digits, k=random.randint(6, 12)))
+            name, surname = cls.fake.name_tuple()
+            password = cls.fake.password()
 
             user = User(
-                pesel=pesel,
+                pesel=cls.fake.pesel(),
+                password=password,
                 email=cls.fake.email(),
+                phone=cls.fake.e164(),
                 name=name,
-                surname=surname,
-                phone=cls.fake.e164()
+                surname=surname
             )
 
             user.set_password(password)
@@ -29,8 +26,7 @@ class UserModelTestCase(ModelTestCase):
 
     @classmethod
     def get_random_user(cls) -> User:
-        pesel = number_to_pesel(random.randint(0, cls.users_count-1))
-        return User.objects.get(pesel=pesel)
+        return User.objects.order_by("?").first()
 
     def assertUserFieldRaises(self, field_name: str, field_value) -> None:
         user = self.get_random_user()
@@ -38,7 +34,13 @@ class UserModelTestCase(ModelTestCase):
 
     def test_pesel_field(self) -> None:
         self.assertUserFieldRaises('pesel', 22133)
-        #self.assertUserFieldRaises('pesel', 'aaaaaaaaaaa')
+        self.assertUserFieldRaises('pesel', 'aaaaaaaaaaa')
+        self.assertUserFieldRaises('pesel', '00000000000')
+        # Invalid checksums
+        self.assertUserFieldRaises('pesel', "57020956881")
+        self.assertUserFieldRaises('pesel', "32123082242")
+        self.assertUserFieldRaises('pesel', "24121112113")
+        self.assertUserFieldRaises('pesel', "97100200114")
 
     def test_email_field(self) -> None:
         # Base format
