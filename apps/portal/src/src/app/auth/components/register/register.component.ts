@@ -15,7 +15,7 @@ export class RegisterComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    if (this.authService.currentUserValue) {
+    if (this.authService.getCurrentUser()) {
       this.router.navigate(['/']);
     }
   }

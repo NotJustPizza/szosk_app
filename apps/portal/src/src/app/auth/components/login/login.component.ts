@@ -2,68 +2,64 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { first } from 'rxjs/operators';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
+import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss']
+  styleUrls: ['./login.component.scss'],
 })
-export class LoginComponent implements OnInit, OnDestroy {
+export class LoginComponent implements OnInit {
   public loginForm: FormGroup;
   public loading = false;
-  returnUrl: string;
+  public submit = false;
+  public invalidCredentials = false;
+  private returnUrl: string;
 
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
   ) {
-    if (this.authService.currentUserValue) {
+    if (this.authService.getCurrentUser()) {
       this.router.navigate(['/']);
     }
   }
 
-  get formControls() { return this.loginForm.controls; }
+  get formControls() {
+    return this.loginForm.controls;
+  }
 
   ngOnInit() {
     this.loginForm = this.formBuilder.group({
-      username: ['', Validators.required],
+      username: ['', [Validators.required, ValidatePesel]],
       password: ['', Validators.required]
     });
-    this.returnUrl = '/dashboard'; //this.route.snapshot.queryParams['returnUrl'] || '/';
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
   }
 
   onSubmit() {
-    debugger;
-   // this.submitted = true;
-
-    // reset alerts on submit
-   // this.alertService.clear();
-
-    // stop here if form is invalid
-
+    this.submit = true;
+    this.loginForm.markAllAsTouched();
     if (this.loginForm.invalid) {
       return;
     }
+
     this.loading = true;
-    this.authService.login(this.formControls.username.value, this.formControls.password.value)
-      .pipe(first())
+    this.invalidCredentials = false;
+    this.authService
+      .login(this.formControls.username.value, this.formControls.password.value)
       .subscribe(
-        data => {
-          debugger;
-
-            this.router.navigate([this.returnUrl]);
+        (data) => {
+          this.router.navigate([this.returnUrl]);
         },
-        error => {
-            // this.alertService.error(error);
-
-            this.loading = false;
+        (error) => {
+          this.loading = false;
+          this.invalidCredentials = true;
         }
       );
-}
-
-  ngOnDestroy() {}
-
+  }
 }

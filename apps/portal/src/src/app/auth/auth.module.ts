@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { AuthRoutes } from './auth.routing';
 import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { SharedModule } from '../shared/shared.module';
 
 @NgModule({
   imports: [
@@ -14,6 +15,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
     FormsModule,
     ReactiveFormsModule,
     RouterModule.forChild(AuthRoutes),
+    SharedModule
   ],
   declarations: [
     LoginComponent,

@@ -11,17 +11,20 @@ const routes: Routes = [
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full',
-  }, {
+  },
+  {
     path: '',
     component: MainComponent,
     canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     children: [
       {
         path: '',
         loadChildren: './main/main.module#MainModule'
       }
     ]
-  }, {
+  },
+  {
     path: '',
     component: AuthLayoutComponent,
     children: [
@@ -30,7 +33,8 @@ const routes: Routes = [
         loadChildren: './auth/auth.module#AuthModule'
       }
     ]
-  }, {
+  },
+  {
     path: '**',
     redirectTo: 'dashboard'
   }
@@ -44,7 +48,6 @@ const routes: Routes = [
       useHash: true
     })
   ],
-  exports: [
-  ],
+  exports: [],
 })
 export class AppRoutingModule { }
