@@ -17,9 +17,11 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fa fa-id-card"></i></span>
                 </div>
-                <input formControlName="username" class="form-control" placeholder="Nazwa użytkownika">
+                <input formControlName="pesel" class="form-control" placeholder="Pesel">
               </div>
-              <app-validation [control]="formControls.username" [submit]="submit" [requiredMessage]="'Pesel jest wymagany'" [invalidPeselMessage]="'Podano nieprawidłowy pesel'"></app-validation>
+              <app-validation [control]="formControls.pesel" [submit]="submit"
+                [requiredMessage]="'Pesel jest wymagany'" [invalidPeselMessage]="'Podano nieprawidłowy pesel'">
+              </app-validation>
             </div>
             <div class="form-group">
               <div class="input-group input-group-alternative">
@@ -28,9 +30,11 @@
                 </div>
                 <input formControlName="password" class="form-control" placeholder="Hasło" type="password">
               </div>
-              <app-validation [control]="formControls.password" [submit]="submit" [requiredMessage]="'Hasło jest wymagane'"></app-validation>
+              <app-validation [control]="formControls.password" [submit]="submit" [requiredMessage]="'Hasło jest wymagane'">
+              </app-validation>
             </div>
-            <div *ngIf="invalidCredentials" class="alert alert-danger validation-error">Niepoprawny login lub hasło</div>
+            <div *ngIf="invalidCredentials" class="alert alert-danger validation-error">Niepoprawny login lub hasło
+            </div>
             <div class="text-center">
               <button [disabled]="loading" class="btn btn-primary my-4" type="submit">
                 <span *ngIf="loading" class="spinner-border spinner-border-sm mr-1"></span>
@@ -45,7 +49,7 @@
           <a routerLinkActive="active" [routerLink]="['/register']" class="text-light"><small>Nie pamiętasz hasła?</small></a>
         </div>
         <div class="col-6 text-right">
-          <a href="javascript:void(0)" class="text-light"><small>Stwórz nowe konto</small></a>
+          <a routerLinkActive="active" [routerLink]="['/register']" class="text-light"><small>Stwórz nowe konto</small></a>
         </div>
       </div>
     </div>

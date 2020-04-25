@@ -8,6 +8,7 @@ import {
 import { Observable } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { User } from '../models/user';
+import { REFRESH_PERIOD } from 'src/app/config';
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
@@ -41,7 +42,8 @@ export class TokenInterceptor implements HttpInterceptor {
 
   private isRefreshNeeded(lastRefreshDate: Date): Boolean {
     const dateNow = new Date();
-    if(this.diffInMinutes(dateNow, lastRefreshDate) > 5) {
+
+    if (this.diffInMinutes(dateNow, lastRefreshDate) > REFRESH_PERIOD) {
       return true;
     }
     return false;

@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { User } from '../models/user';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
+import { BACKEND_URL, SESSION_COOKIE_NAME } from 'src/app/config';
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -35,7 +36,7 @@ export class AuthService {
       password: password,
     };
     return this.http
-      .post<any>(`http://localhost:8000/api/v1/actions/login/`, params, options)
+      .post<any>(`${BACKEND_URL}/api/v1/actions/login/`, params, options)
       .pipe(
         map((user) => {
           const currentUser = new User(
@@ -44,7 +45,7 @@ export class AuthService {
             username
           );
           this.saveUser(currentUser);
-          this.cookieService.set('SZOSK_SESSION_OPENED', 'true');
+          this.cookieService.set(SESSION_COOKIE_NAME, 'true');
           return user;
         })
       );
@@ -67,6 +68,10 @@ export class AuthService {
     return !(expiryDate.valueOf() > new Date().valueOf());
   }
 
+  public isSessionEnded(): boolean {
+    return this.cookieService.get('SZOSK_SESSION_OPENED') !== 'true';
+  }
+
   public refreshUserData() {
     const user = this.getCurrentUser();
     // todo: need a method from api
@@ -79,7 +84,7 @@ export class AuthService {
 
   public logout() {
     return this.http
-      .post<any>(`http://localhost:8000/api/v1/actions/logout/`, {
+      .post<any>(`${BACKEND_URL}/api/v1/actions/logout/`, {
         params: null,
       })
       .subscribe((response) => {

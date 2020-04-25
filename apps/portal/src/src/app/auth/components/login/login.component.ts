@@ -35,7 +35,7 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     this.loginForm = this.formBuilder.group({
-      username: ['', [Validators.required, ValidatePesel]],
+      pesel: ['', [Validators.required, ValidatePesel]],
       password: ['', Validators.required]
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
@@ -51,7 +51,7 @@ export class LoginComponent implements OnInit {
     this.loading = true;
     this.invalidCredentials = false;
     this.authService
-      .login(this.formControls.username.value, this.formControls.password.value)
+      .login(this.formControls.pesel.value, this.formControls.password.value)
       .subscribe(
         (data) => {
           this.router.navigate([this.returnUrl]);
