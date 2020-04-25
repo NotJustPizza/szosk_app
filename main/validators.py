@@ -1,7 +1,9 @@
 from django.core.validators import ValidationError
+from django.utils.deconstruct import deconstructible
 
 
-class PeselValidator(object):
+@deconstructible
+class PeselValidator:
     def __init__(self, message=None, code=None):
         if message is not None:
             self.message = message
