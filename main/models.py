@@ -35,7 +35,7 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     objects = UserManager()
 
     USERNAME_FIELD = 'pesel'
-    REQUIRED_FIELDS = ['name', 'surname', 'password']
+    REQUIRED_FIELDS = ['name', 'surname', 'password', 'email']
 
     class Meta:
         verbose_name = 'user'
