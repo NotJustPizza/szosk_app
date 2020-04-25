@@ -1,0 +1,4 @@
+[report]
+omit =
+    main/wsgi.py
+    main/asgi.py

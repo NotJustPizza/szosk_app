@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'drf_yasg',
     'rules',
     'knox',
+    'phonenumber_field',
     'apps.portal',
     'apps.organisations',
     'apps.categories',
@@ -147,6 +148,20 @@ CACHES = {
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
         'LOCATION': os.path.join(BASE_DIR, 'cache'),
         'TIMEOUT': 60,
+    }
+}
+
+# Settings for CEPIK integration
+CEPIK = {
+    'request': {
+        'url': 'https://api.cepik.gov.pl',
+        'timeout': 5
+    },
+    'cache': {
+        'timeouts': {
+            'voivodeship': timedelta(hours=2).seconds,
+            'car': timedelta(minutes=5).seconds
+        }
     }
 }
 

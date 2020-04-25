@@ -13,8 +13,9 @@ export const ROUTES: RouteInfo[] = [
     { path: '/pracownicy', title: 'Pracownicy',  icon: 'ni-single-02 text-indigo', class: '' },
     { path: '/pojazdy', title: 'Pojazdy',  icon: 'fa fa-car text-purple', class: '' },
     { path: '/jazdy', title: 'Jazdy',  icon: 'fa fa-road text-gray', class: '' },
+    { path: '/dodawanieJazd', title: 'Zapis na jazdy',  icon:'fa fa-road text-gray', class: '' },
     { path: '/platnosci', title: 'Płatności',  icon: 'fa fa-credit-card text-teal', class: '' },
-    { path: '/zajecia', title: 'Zajęcia',  icon: 'fa fa-book text-orange', class: '' },
+    { path: '/zajecia', title: 'Zajęcia',  icon: 'fa fa-book text-orange', class: '' }
 ];
 
 @Component({
