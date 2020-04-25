@@ -5,7 +5,7 @@ from testfixtures import compare
 
 class UserManagerTestCase(BaseTestCase):
 
-    def __create_action_test_helper(self, is_superuser: bool, method_name: str) -> None:
+    def __create_action_test_helper(self, is_superuser_and_staff: bool, method_name: str) -> None:
         name, surname = self.fake.name_tuple()
         method = getattr(User.objects, method_name)
         user = method(
@@ -18,7 +18,8 @@ class UserManagerTestCase(BaseTestCase):
         )
         user.full_clean()
         requested_user = User.objects.get(email=user.email)
-        self.assertEqual(user.is_superuser, is_superuser)
+        self.assertEqual(user.is_superuser, is_superuser_and_staff)
+        self.assertEqual(user.is_staff, is_superuser_and_staff)
         self.assertEqual(requested_user.pesel, user.pesel)
         self.assertEqual(requested_user.phone, user.phone)
         self.assertEqual(requested_user.name, user.name)
@@ -27,7 +28,7 @@ class UserManagerTestCase(BaseTestCase):
         compare(requested_user, user)
 
     def test_create_user_extra_fields(self) -> None:
-        self.__create_action_test_helper(False, "create_user")
+        self.__create_action_test_helper(is_superuser_and_staff=False, method_name="create_user")
 
     def test_create_superuser_extra_fields(self) -> None:
-        self.__create_action_test_helper(True, "create_superuser")
+        self.__create_action_test_helper(is_superuser_and_staff=True, method_name="create_superuser")
