@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
-import { BACKEND_URL, SESSION_COOKIE_NAME } from 'src/app/config';
+import { BACKEND_URL, SESSION_COOKIE_NAME, APP_ROUTES } from 'src/app/config';
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -89,7 +89,7 @@ export class AuthService {
       })
       .subscribe((response) => {
         localStorage.removeItem('currentUser');
-        this.router.navigate(['login']);
+        this.router.navigate([`/${APP_ROUTES.login}`]);
       });
   }
 

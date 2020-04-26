@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { APP_ROUTES } from 'src/app/config';
 
 @Component({
   selector: 'app-auth-layout',
@@ -9,6 +10,7 @@ import { Router } from '@angular/router';
 export class AuthLayoutComponent implements OnInit, OnDestroy {
   test: Date = new Date();
   public isCollapsed = true;
+  public APP_ROUTES = APP_ROUTES;
 
   constructor(private router: Router) { }
 

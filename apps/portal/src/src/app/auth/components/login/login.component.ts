@@ -2,9 +2,8 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
+import { APP_ROUTES } from 'src/app/config';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +15,7 @@ export class LoginComponent implements OnInit {
   public loading = false;
   public submit = false;
   public invalidCredentials = false;
+  public APP_ROUTES = APP_ROUTES;
   private returnUrl: string;
 
   constructor(

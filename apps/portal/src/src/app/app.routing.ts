@@ -5,11 +5,12 @@ import { Routes, RouterModule } from '@angular/router';
 import { MainComponent } from './main/main.component';
 import { AuthLayoutComponent } from './layout/components/auth-layout/auth-layout.component';
 import { AuthGuard } from './auth/helpers/auth.guard';
+import { APP_ROUTES } from './config';
 
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'dashboard',
+    redirectTo: APP_ROUTES.dashboard,
     pathMatch: 'full',
   },
   {
@@ -36,7 +37,7 @@ const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'dashboard'
+    redirectTo: APP_ROUTES.dashboard
   }
 ];
 
