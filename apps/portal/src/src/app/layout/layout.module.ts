@@ -7,6 +7,8 @@ import { MainModule } from '../main/main.module';
 import { SharedModule } from '../shared/shared.module';
 import { AuthLayoutComponent } from './components/auth-layout/auth-layout.component';
 import { MainLayoutComponent } from './components/main-layout/main-layout.component';
+import { AuthModule } from '../auth/auth.module';
+import { AlertComponent } from '../shared/components/alert/alert.component';
 
 @NgModule({
   imports: [
@@ -15,11 +17,14 @@ import { MainLayoutComponent } from './components/main-layout/main-layout.compon
     NgbModule,
     RouterModule,
     MainModule,
+    AuthModule,
     SharedModule
   ],
   declarations: [
     AuthLayoutComponent,
-    MainLayoutComponent
-  ]
+    MainLayoutComponent,
+    AlertComponent
+  ],
+  providers: []
 })
 export class LayoutModule { }

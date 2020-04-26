@@ -1,12 +1,16 @@
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { AppRoutingModule } from './app.routing';
 import { LayoutModule } from './layout/layout.module';
+import { AuthService } from './auth/services/auth.service';
+import { ErrorInterceptor } from './auth/helpers/error.interceptor';
+import { TokenInterceptor } from './auth/helpers/token.interceptor';
+import { CookieService } from 'ngx-cookie-service';
 
 @NgModule({
   imports: [
@@ -16,12 +20,19 @@ import { LayoutModule } from './layout/layout.module';
     NgbModule,
     RouterModule,
     AppRoutingModule,
-    LayoutModule
+    LayoutModule,
+    ReactiveFormsModule,
+    RouterModule
   ],
   declarations: [
     AppComponent
   ],
-  providers: [],
+  providers: [
+    AuthService,
+    CookieService,
+    { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

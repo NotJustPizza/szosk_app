@@ -8,16 +8,16 @@ import { DrivesComponent } from './components/drives/drives.component';
 import { PaymentsComponent } from './components/payments/payments.component';
 import { LecturesComponent } from './components/lectures/lectures.component';
 import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
-
+import { APP_ROUTES } from '../config';
 
 export const MainRoutes: Routes = [
-  { path: 'dashboard',      component: DashboardComponent },
-  { path: 'user-profile',   component: UserProfileComponent },
-  { path: 'kursanci',   component: StudentsComponent },
-  { path: 'pracownicy',   component: EmployeesComponent },
-  { path: 'pojazdy',   component: VehiclesComponent },
-  { path: 'jazdy',   component: DrivesComponent },
-  { path: 'dodawanieJazd',   component: DriveListComponent },
-  { path: 'platnosci',   component: PaymentsComponent },
-  { path: 'zajecia',   component: LecturesComponent },
+  { path: APP_ROUTES.dashboard,    component: DashboardComponent },
+  { path: APP_ROUTES.userProfile,  component: UserProfileComponent },
+  { path: APP_ROUTES.students,     component: StudentsComponent },
+  { path: APP_ROUTES.emlpoyees,    component: EmployeesComponent },
+  { path: APP_ROUTES.vehicles,     component: VehiclesComponent },
+  { path: APP_ROUTES.drives,       component: DrivesComponent },
+  { path: APP_ROUTES.addingDrives, component: DriveListComponent },
+  { path: APP_ROUTES.payments,     component: PaymentsComponent },
+  { path: APP_ROUTES.lectures,     component: LecturesComponent },
 ];
