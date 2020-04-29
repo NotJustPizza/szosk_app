@@ -91,20 +91,10 @@ class ObjectBackendTestCase(BaseTestCase):
 
     def test_has_perm_self_self(self) -> None:
         self.assertTrue(self.object_backend.has_perm(self.user, 'main.view_user', self.user))
-        self.assertTrue(self.object_backend.has_perm(self.user, 'main.add_user', self.user))
-        self.assertTrue(self.object_backend.has_perm(self.user, 'main.change_user', self.user))
-        self.assertTrue(self.object_backend.has_perm(self.user, 'main.delete_user', self.user))
-        self.assertTrue(self.object_backend.has_perm(self.user, 'main.view_resettoken', self.reset_token))
-        self.assertTrue(self.object_backend.has_perm(self.user, 'main.add_resettoken', self.reset_token))
         self.assertFalse(self.object_backend.has_perm(self.user, 'main.change_resettoken', self.reset_token))
         self.assertTrue(self.object_backend.has_perm(self.user, 'main.delete_resettoken', self.reset_token))
 
     def test_has_perm_self_other(self) -> None:
         self.assertFalse(self.object_backend.has_perm(self.user, 'main.view_user', self.other_user))
-        self.assertFalse(self.object_backend.has_perm(self.user, 'main.add_user', self.other_user))
-        self.assertFalse(self.object_backend.has_perm(self.user, 'main.change_user', self.other_user))
-        self.assertFalse(self.object_backend.has_perm(self.user, 'main.delete_user', self.other_user))
-        self.assertFalse(self.object_backend.has_perm(self.user, 'main.view_resettoken', self.other_reset_token))
-        self.assertFalse(self.object_backend.has_perm(self.user, 'main.add_resettoken', self.other_reset_token))
         self.assertFalse(self.object_backend.has_perm(self.user, 'main.change_resettoken', self.other_reset_token))
         self.assertFalse(self.object_backend.has_perm(self.user, 'main.delete_resettoken', self.other_reset_token))
