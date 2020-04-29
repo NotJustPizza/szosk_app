@@ -1,4 +1,3 @@
-from main.backends import ObjectBackend
 from main.models import ResetToken, User
 from main.tests.cases import BaseTestCase
 
@@ -6,7 +5,6 @@ from main.tests.cases import BaseTestCase
 class RulesTestCase(BaseTestCase):
 
     def setUp(self):
-        self.object_backend = ObjectBackend()
         name, surname = self.fake.name_tuple()
         self.user = User.objects.create_user(
             pesel=self.fake.pesel(),
