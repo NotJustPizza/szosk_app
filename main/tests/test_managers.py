@@ -5,29 +5,36 @@ from testfixtures import compare
 
 class UserManagerTestCase(BaseTestCase):
 
-    def __create_action_test_helper(self, is_superuser: bool, method_name: str) -> None:
+    def __create_action_test_helper(self, method_name: str) -> [User, User]:
         name, surname = self.fake.name_tuple()
+        pesel = self.fake.pesel()
+        password = self.fake.password()
+        email = self.fake.email()
+        phone = self.fake.e164()
         method = getattr(User.objects, method_name)
         user = method(
-            pesel=self.fake.pesel(),
-            password=self.fake.password(),
-            email=self.fake.email(),
-            phone=self.fake.e164(),
+            pesel=pesel,
+            password=password,
+            email=email,
+            phone=phone,
             name=name,
             surname=surname
         )
-        user.full_clean()
         requested_user = User.objects.get(email=user.email)
-        self.assertEqual(user.is_superuser, is_superuser)
-        self.assertEqual(requested_user.pesel, user.pesel)
-        self.assertEqual(requested_user.phone, user.phone)
-        self.assertEqual(requested_user.name, user.name)
-        self.assertEqual(requested_user.surname, user.surname)
+        self.assertEqual(requested_user.pesel, pesel)
+        self.assertEqual(requested_user.phone, phone)
+        self.assertEqual(requested_user.name, name)
+        self.assertEqual(requested_user.surname, surname)
         self.assertTrue(requested_user.is_active)
         compare(requested_user, user)
+        return user, requested_user
 
     def test_create_user_extra_fields(self) -> None:
-        self.__create_action_test_helper(False, "create_user")
+        user, requested_user = self.__create_action_test_helper("create_user")
+        self.assertEqual(requested_user.is_superuser, False)
+        self.assertEqual(requested_user.is_staff, False)
 
     def test_create_superuser_extra_fields(self) -> None:
-        self.__create_action_test_helper(True, "create_superuser")
+        user, requested_user = self.__create_action_test_helper("create_superuser")
+        self.assertEqual(requested_user.is_superuser, True)
+        self.assertEqual(requested_user.is_staff, True)

@@ -9,6 +9,7 @@ import { SidebarComponent } from '../layout/components/sidebar/sidebar.component
 import { TableTitleComponent } from './components/table/table-title/table-title.component';
 import { TableFiltersComponent } from './components/table/table-filters/table-filters.component';
 import { TableComponent } from './components/table/table/table.component';
+import { ValidationComponent } from './components/validation/validation.component';
 
 @NgModule({
   imports: [
@@ -23,7 +24,9 @@ import { TableComponent } from './components/table/table/table.component';
     SidebarComponent,
     TableTitleComponent,
     TableFiltersComponent,
-    TableComponent
+    TableComponent,
+    ValidationComponent,
+    ValidationComponent
   ],
   exports: [
     FooterComponent,
@@ -31,7 +34,8 @@ import { TableComponent } from './components/table/table/table.component';
     SidebarComponent,
     TableTitleComponent,
     TableFiltersComponent,
-    TableComponent
+    TableComponent,
+    ValidationComponent
   ]
 })
 export class SharedModule { }
