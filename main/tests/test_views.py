@@ -72,7 +72,7 @@ class LogoutViewTestCase(ViewTestCase):
         self.__logout_view_helper('logout-all')
 
 
-class UserViewTestCase(ViewTestCase):
+class UserViewSetTestCase(ViewTestCase):
     def __users_view_get_by_id_helper(self, user_id: uuid) -> str:
         url = reverse('user-list')
         client = self.create_client_helper(is_authenticated=True, is_super_user=True)
