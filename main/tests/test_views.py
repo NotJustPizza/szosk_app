@@ -6,9 +6,8 @@ from main.models import User
 from main.tests.cases import BaseTestCase
 
 
-class ViewsTestCase(BaseTestCase):
-
-    def __create_user_helper(self, method_name: str) -> User:
+class ViewTestCase(BaseTestCase):
+    def create_user_helper(self, method_name: str) -> User:
         name, surname = self.fake.name_tuple()
         pesel = self.fake.pesel()
         password = self.fake.password()
@@ -25,49 +24,65 @@ class ViewsTestCase(BaseTestCase):
         )
         return user, password
 
-    def __login_view_helper(self, is_super_user: bool = False) -> str:
+    def login_view_helper(self, is_super_user: bool = False) -> str:
         url = reverse('login')
-        client = self.__create_client_helper(False)
+        client = self.create_client_helper(False)
         user_method = "create_user"
         if is_super_user:
             user_method = "create_superuser"
-        user, plaintext_password = self.__create_user_helper(user_method)
+        user, plaintext_password = self.create_user_helper(user_method)
         data = {'username': user.pesel, 'password': plaintext_password}
         request = client.post(url, data)
 
         return request
 
-    def __create_client_helper(self, is_authenticated: bool, is_super_user: bool = False) -> APIClient:
+    def create_client_helper(self, is_authenticated: bool, is_super_user: bool = False) -> APIClient:
         client = APIClient()
         if is_authenticated:
-            token = self.__login_view_helper(is_super_user=is_super_user).data['token']
+            token = self.login_view_helper(is_super_user=is_super_user).data['token']
             client.credentials(HTTP_AUTHORIZATION='Token ' + token)
 
         return client
 
+
+class LoginViewTestCase(ViewTestCase):
+    def test_actions_login(self) -> None:
+        request = self.login_view_helper()
+        self.assertEqual(request.status_code, 200)
+
+
+class LogoutViewTestCase(ViewTestCase):
     def __logout_view_helper(self, view_name: str) -> None:
         url = reverse(view_name)
-        authenticated_client = self.__create_client_helper(is_authenticated=True)
+        authenticated_client = self.create_client_helper(is_authenticated=True)
         authenticated_request = authenticated_client.post(url)
         self.assertEqual(authenticated_request.status_code, 204)
 
         authenticated_after_logout_request = authenticated_client.post(url)
         self.assertEqual(authenticated_after_logout_request.status_code, 401)
 
-        unauthenticated_client = self.__create_client_helper(is_authenticated=False)
+        unauthenticated_client = self.create_client_helper(is_authenticated=False)
         unauthenticated_request = unauthenticated_client.post(url)
         self.assertEqual(unauthenticated_request.status_code, 401)
 
+    def test_actions_logout(self) -> None:
+        self.__logout_view_helper('logout')
+
+    def test_actions_logout_all(self) -> None:
+        self.__logout_view_helper('logout-all')
+
+
+class UserViewTestCase(ViewTestCase):
     def __users_view_get_by_id_helper(self, user_id: uuid) -> str:
         url = reverse('user-list')
-        client = self.__create_client_helper(is_authenticated=True, is_super_user=True)
+        client = self.create_client_helper(is_authenticated=True, is_super_user=True)
         request = client.get(f'{url}{user_id}/')
 
         return request
 
     def __users_view_post_helper(self) -> [str, str]:
         url = reverse('user-list')
-        client = self.__create_client_helper(is_authenticated=True, is_super_user=True)
+        client = self.create_client_helper(is_authenticated=True, is_super_user=True)
         name, surname = self.fake.name_tuple()
         data = {
             'phone': self.fake.e164(),
@@ -79,19 +94,9 @@ class ViewsTestCase(BaseTestCase):
 
         return request, data
 
-    def test_actions_login(self) -> None:
-        request = self.__login_view_helper()
-        self.assertEqual(request.status_code, 200)
-
-    def test_actions_logout(self) -> None:
-        self.__logout_view_helper('logout')
-
-    def test_actions_logout_all(self) -> None:
-        self.__logout_view_helper('logout-all')
-
     def test_users_view_get(self) -> None:
         url = reverse('user-list')
-        client = self.__create_client_helper(is_authenticated=True)
+        client = self.create_client_helper(is_authenticated=True)
         request = client.get(url)
         self.assertEqual(request.status_code, 200)
         self.assertEqual(len(request.data), 1)
@@ -102,7 +107,7 @@ class ViewsTestCase(BaseTestCase):
         # if is_superuser = False can access self only
         self.assertEqual(len(after_post_request.data), 1)
 
-        super_user_client = self.__create_client_helper(is_authenticated=True, is_super_user=True)
+        super_user_client = self.create_client_helper(is_authenticated=True, is_super_user=True)
         after_post_super_user_request = super_user_client.get(url)
 
         # 2 created + client + super_user_client = 4
