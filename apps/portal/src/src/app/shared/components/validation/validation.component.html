@@ -6,8 +6,11 @@
   <div *ngIf="control.errors.minlength">
     {{ minLengthMessage }}
   </div>
-    <div *ngIf="!control.errors.required && control.errors.invalidName">
+  <div *ngIf="!control.errors.required && control.errors.invalidName">
     {{ invalidNameMessage }}
+  </div>
+  <div *ngIf="!control.errors.required && control.errors.invalidSurame">
+    {{ invalidSurnameMessage }}
   </div>
   <div *ngIf="!control.errors.required && control.errors.invalidPesel">
     {{ invalidPeselMessage }}

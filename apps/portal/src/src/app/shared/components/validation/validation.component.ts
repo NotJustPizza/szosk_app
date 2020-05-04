@@ -11,7 +11,6 @@ export class ValidationComponent implements OnInit {
   @Input() control: AbstractControl;
   @Input() requiredMessage: string;
   @Input() minLengthMessage: string;
-  @Input() invalidNameMessage: string;
   @Input() invalidPeselMessage: string;
   @Input() invalidAddressCodeMessage: string;
   @Input() invalidEmailMessage: string;
