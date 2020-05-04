@@ -9,22 +9,42 @@
   <div class="row justify-content-center">
     <div class="col-lg-6 col-md-8">
       <div class="card bg-secondary shadow border-0">
-
         <div class="card-body px-lg-5 py-lg-5">
           <div class="text-center text-muted mb-4">
             <h3 class="text-muted">Zarejestruj się jako kursant</h3>
           </div>
           <form role="form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-            <div class="form-group">
-              <div class="input-group input-group-alternative mb-3">
-                <div class="input-group-prepend">
-                  <span class="input-group-text"><i class="ni ni-circle-08"></i></span>
-                </div>
-                <input formControlName="name" class="form-control" placeholder="Imię i nazwisko" type="text">
+            <div class="row">
+              <div class="col">
+                <span>
+                  <div class="form-group">
+                    <div class="input-group input-group-alternative mb-3">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="ni ni-circle-08"></i></span>
+                      </div>
+                      <input formControlName="name" class="form-control" placeholder="Imię" type="text">
+                    </div>
+                    <app-validation [control]="formControls.name" [submit]="submit"
+                      [requiredMessage]="'Imię jest wymagane'" [minLengthMessage]="'Podano nieprawidłowe imię'">
+                    </app-validation>
+                  </div>
+                </span>
               </div>
-              <app-validation [control]="formControls.name" [submit]="submit"
-                [requiredMessage]="'Imię i nazwisko są wymagane'" [invalidNameMessage]="'Podano nieprawidłowe dane'">
-              </app-validation>
+              <div class="col">
+                <span>
+                  <div class="form-group">
+                    <div class="input-group input-group-alternative mb-3">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="ni ni-circle-08"></i></span>
+                      </div>
+                      <input formControlName="surname" class="form-control" placeholder="Nazwisko" type="text">
+                    </div>
+                    <app-validation [control]="formControls.surname" [submit]="submit"
+                      [requiredMessage]="'Nazwisko jest wymagane'" [minLengthMessage]="'Podano nieprawidłowe nazwisko'">
+                    </app-validation>
+                  </div>
+                </span>
+              </div>
             </div>
             <div class="form-group mb-3">
               <div class="input-group input-group-alternative">
@@ -50,27 +70,37 @@
                 </select>
               </div>
             </div>
-            <div class="form-group">
-              <div class="input-group input-group-alternative mb-3">
-                <div class="input-group-prepend">
-                  <span class="input-group-text"><i class="ni ni-building"></i></span>
-                </div>
-                <input formControlName="addressStreet" class="form-control" placeholder="Ulica" type="text">
+            <div class="row">
+              <div class="col">
+                <span>
+                  <div class="form-group">
+                    <div class="input-group input-group-alternative mb-3">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="ni ni-building"></i></span>
+                      </div>
+                      <input formControlName="addressStreet" class="form-control" placeholder="Ulica" type="text">
+                    </div>
+                    <app-validation [control]="formControls.addressStreet" [submit]="submit"
+                      [requiredMessage]="'Ulica jest wymagana'" [minLengthMessage]="'Podano nieprawidłową ulicę'">
+                    </app-validation>
+                  </div>
+                </span>
               </div>
-              <app-validation [control]="formControls.addressStreet" [submit]="submit"
-                [requiredMessage]="'Ulica jest wymagana'">
-              </app-validation>
-            </div>
-            <div class="form-group">
-              <div class="input-group input-group-alternative mb-3">
-                <div class="input-group-prepend">
-                  <span class="input-group-text"><i class="ni ni-building"></i></span>
-                </div>
-                <input formControlName="addressNumber" class="form-control" placeholder="Numer" type="text">
+              <div class="col">
+                <span>
+                  <div class="form-group">
+                    <div class="input-group input-group-alternative mb-3">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="ni ni-building"></i></span>
+                      </div>
+                      <input formControlName="addressNumber" class="form-control" placeholder="Numer" type="text">
+                    </div>
+                    <app-validation [control]="formControls.addressNumber" [submit]="submit"
+                      [requiredMessage]="'Numer jest wymagany'" [minLengthMessage]="'Podano nieprawidłowy numer'">
+                    </app-validation>
+                  </div>
+                </span>
               </div>
-              <app-validation [control]="formControls.addressNumber" [submit]="submit"
-                [requiredMessage]="'Numer jest wymagany'">
-              </app-validation>
             </div>
             <div class="form-group">
               <div class="input-group input-group-alternative mb-3">
@@ -80,7 +110,7 @@
                 <input formControlName="addressCity" class="form-control" placeholder="Miasto" type="text">
               </div>
               <app-validation [control]="formControls.addressCity" [submit]="submit"
-                [requiredMessage]="'Miasto jest wymagane'">
+                [requiredMessage]="'Miasto jest wymagane'" [minLengthMessage]="'Podano nieprawidłowe miasto'">
               </app-validation>
             </div>
             <div class="form-group">

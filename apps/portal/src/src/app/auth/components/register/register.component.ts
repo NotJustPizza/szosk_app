@@ -6,7 +6,6 @@ import { ValidatePesel } from 'src/app/shared/components/validation/validators/p
 import { APP_ROUTES } from 'src/app/config';
 import {ValidateEmail} from 'src/app/shared/components/validation/validators/email-validator';
 import {ValidatePhone} from '../../../shared/components/validation/validators/phone-validator';
-import {ValidateName} from '../../../shared/components/validation/validators/name-validator';
 import {ValidateAddressCode} from "../../../shared/components/validation/validators/addresscode-validator";
 
 @Component({
@@ -58,12 +57,13 @@ export class RegisterComponent implements OnInit {
 
 ngOnInit() {
     this.registerForm = this.formBuilder.group({
-      name: ['', [Validators.required, ValidateName]],
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      surname: ['', [Validators.required, Validators.minLength(2)]],
       pesel: ['', [Validators.required, ValidatePesel]],
       addressVoivodeship: ['', Validators.required],
-      addressStreet: ['', Validators.required],
+      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
       addressNumber: ['', Validators.required],
-      addressCity: ['', Validators.required],
+      addressCity: ['', [Validators.required, Validators.minLength(2)]],
       addressCode: ['', [Validators.required, ValidateAddressCode]],
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
