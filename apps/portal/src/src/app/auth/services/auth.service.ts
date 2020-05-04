@@ -19,10 +19,11 @@ export class AuthService {
   ) {}
 
   public getCurrentUser(): User {
-    const user = JSON.parse(localStorage.getItem(CURRENT_USER)) as User;
-    if (user == null) {
+    const userData = JSON.parse(localStorage.getItem(CURRENT_USER)) as User;
+    if (userData == null) {
       return null;
     }
+    const user = new User(userData.expiry, userData.token, userData.username);
     user.lastRefreshDate = new Date(user.lastRefreshDate);
     user.expiry = new Date(user.expiry);
 
@@ -35,6 +36,7 @@ export class AuthService {
       username: username,
       password: password,
     };
+    localStorage.removeItem(CURRENT_USER);
     return this.http
       .post<any>(`${BACKEND_URL}/api/v1/actions/login/`, params, options)
       .pipe(

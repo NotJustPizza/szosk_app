@@ -11,6 +11,8 @@ import { AuthService } from './auth/services/auth.service';
 import { ErrorInterceptor } from './auth/helpers/error.interceptor';
 import { TokenInterceptor } from './auth/helpers/token.interceptor';
 import { CookieService } from 'ngx-cookie-service';
+import * as bootstrap from "bootstrap";
+import * as $ from "jquery";
 
 @NgModule({
   imports: [

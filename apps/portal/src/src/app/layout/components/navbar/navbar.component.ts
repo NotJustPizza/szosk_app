@@ -3,7 +3,7 @@ import { ROUTES } from '../sidebar/sidebar.component';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../auth/services/auth.service';
-import { APP_ROUTES } from 'src/app/config';
+import { APP_ROUTES, ROUTES_PERMISSIONS, RouteConfig } from 'src/app/config';
 
 @Component({
   selector: 'app-navbar',
@@ -12,7 +12,7 @@ import { APP_ROUTES } from 'src/app/config';
 })
 export class NavbarComponent implements OnInit {
   public focus;
-  public listTitles: any[];
+  public listTitles: RouteConfig[];
   public location: Location;
   public username: string;
   public APP_ROUTES = APP_ROUTES;
@@ -26,19 +26,23 @@ export class NavbarComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.listTitles = ROUTES.filter((listTitle) => listTitle);
+    this.listTitles = ROUTES_PERMISSIONS.filter((listTitle) => listTitle);
     this.username = this.authService.getCurrentUser().username;
   }
 
   getTitle() {
-    let titlee = this.location.prepareExternalUrl(this.location.path());
-    if (titlee.charAt(0) === '#') {
-      titlee = titlee.slice(1);
+    let title = this.location.prepareExternalUrl(this.location.path());
+    if (title.startsWith('#/')) {
+      title = title.substring(2);
+    }
+    const matches = title.match(/\d+$/);
+    if(matches) {
+      title = title.substring(0, title.length - matches[0].length - 1);
     }
 
     for (let item = 0; item < this.listTitles.length; item++) {
-      if (this.listTitles[item].path === titlee) {
-        return this.listTitles[item].title;
+      if (this.listTitles[item].route === title) {
+        return this.listTitles[item].name;
       }
     }
     return 'Dashboard';

@@ -8,7 +8,6 @@ import { SharedModule } from '../shared/shared.module';
 import { AuthLayoutComponent } from './components/auth-layout/auth-layout.component';
 import { MainLayoutComponent } from './components/main-layout/main-layout.component';
 import { AuthModule } from '../auth/auth.module';
-import { AlertComponent } from '../shared/components/alert/alert.component';
 
 @NgModule({
   imports: [
@@ -22,8 +21,7 @@ import { AlertComponent } from '../shared/components/alert/alert.component';
   ],
   declarations: [
     AuthLayoutComponent,
-    MainLayoutComponent,
-    AlertComponent
+    MainLayoutComponent
   ],
   providers: []
 })
