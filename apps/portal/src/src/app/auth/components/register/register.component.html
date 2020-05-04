@@ -20,10 +20,10 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="ni ni-circle-08"></i></span>
                 </div>
-                <input formControlName="name_surname" class="form-control" placeholder="Imię i nazwisko" type="text">
+                <input formControlName="name" class="form-control" placeholder="Imię i nazwisko" type="text">
               </div>
-              <app-validation [control]="formControls.name_surname" [submit]="submit"
-                [requiredMessage]="'Imię i nazwisko są wymagane'" [invalidName_SurnameMessage]="'Podano nieprawidłowe dane'">
+              <app-validation [control]="formControls.name" [submit]="submit"
+                [requiredMessage]="'Imię i nazwisko są wymagane'" [invalidNameMessage]="'Podano nieprawidłowe dane'">
               </app-validation>
             </div>
             <div class="form-group mb-3">
@@ -40,12 +40,58 @@
             <div class="form-group">
               <div class="input-group input-group-alternative mb-3">
                 <div class="input-group-prepend">
+                  <span class="input-group-text"><i class="ni ni-building"> Województwo</i>
+                  </span>
+                </div>
+                <select formControlName="addressVoivodeship" class="form-control select" [(ngModel)]="voivodeshipid">
+                 <option *ngFor="let voivodeship of voivodeships" [ngValue]="voivodeship.id" >
+                   {{ voivodeship.name }}
+                 </option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="input-group input-group-alternative mb-3">
+                <div class="input-group-prepend">
                   <span class="input-group-text"><i class="ni ni-building"></i></span>
                 </div>
-                <input formControlName="address" class="form-control" placeholder="Adres zamiesz. (ulica, numer, miasto, kod pocztowy)" type="text">
+                <input formControlName="addressStreet" class="form-control" placeholder="Ulica" type="text">
               </div>
-              <app-validation [control]="formControls.address" [submit]="submit"
-                [requiredMessage]="'Adres jest wymagany'" [invalidAddressMessage]="'Podano nieprawidłowy adres'">
+              <app-validation [control]="formControls.addressStreet" [submit]="submit"
+                [requiredMessage]="'Ulica jest wymagana'">
+              </app-validation>
+            </div>
+            <div class="form-group">
+              <div class="input-group input-group-alternative mb-3">
+                <div class="input-group-prepend">
+                  <span class="input-group-text"><i class="ni ni-building"></i></span>
+                </div>
+                <input formControlName="addressNumber" class="form-control" placeholder="Numer" type="text">
+              </div>
+              <app-validation [control]="formControls.addressNumber" [submit]="submit"
+                [requiredMessage]="'Numer jest wymagany'">
+              </app-validation>
+            </div>
+            <div class="form-group">
+              <div class="input-group input-group-alternative mb-3">
+                <div class="input-group-prepend">
+                  <span class="input-group-text"><i class="ni ni-building"></i></span>
+                </div>
+                <input formControlName="addressCity" class="form-control" placeholder="Miasto" type="text">
+              </div>
+              <app-validation [control]="formControls.addressCity" [submit]="submit"
+                [requiredMessage]="'Miasto jest wymagane'">
+              </app-validation>
+            </div>
+            <div class="form-group">
+              <div class="input-group input-group-alternative mb-3">
+                <div class="input-group-prepend">
+                  <span class="input-group-text"><i class="ni ni-building"></i></span>
+                </div>
+                <input formControlName="addressCode" class="form-control" placeholder="Kod pocztowy" type="text">
+              </div>
+              <app-validation [control]="formControls.addressCode" [submit]="submit"
+                [requiredMessage]="'Kod pocztowy jest wymagany'" [invalidAddressCodeMessage]="'Podano nieprawidłowy kod pocztowy'">
               </app-validation>
             </div>
             <div class="form-group">
@@ -75,7 +121,7 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="ni ni-lock-circle-open"></i></span>
                 </div>
-                <input class="form-control" placeholder="Hasło" type="password">
+                <input formControlName="password" class="form-control" placeholder="Hasło" type="password">
               </div>
               <app-validation [control]="formControls.password" [submit]="submit" [requiredMessage]="'Hasło jest wymagane'">
               </app-validation>
@@ -90,7 +136,7 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="invalidCredentials" class="alert alert-danger validation-error">Niepoprawny login lub hasło
+            <div *ngIf="invalidCredentials" class="alert alert-danger validation-error">Niepoprawne dane
             </div>
             <div class="text-center">
               <button [disabled]="loading" class="btn btn-primary my-4" type="submit">
