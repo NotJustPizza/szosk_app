@@ -11,7 +11,7 @@
       <div class="card bg-secondary shadow border-0">
         <div class="card-body px-lg-5 py-lg-5">
           <div class="text-center text-muted mb-4">
-            <h3 class="text-muted">Zarejestruj się jako kursant</h3>
+            <h3 class="text-muted">Zarejestruj się jako kursantxD</h3>
           </div>
           <form role="form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
             <div class="row">
@@ -25,7 +25,7 @@
                       <input formControlName="name" class="form-control" placeholder="Imię" type="text">
                     </div>
                     <app-validation [control]="formControls.name" [submit]="submit"
-                      [requiredMessage]="'Imię jest wymagane'" [minLengthMessage]="'Podano nieprawidłowe imię'">
+                      [requiredMessage]="'Imię jest wymagane'" [minLengthMessage]="'Imię powinno skladać się z przynajmniej dwóch znaków'">
                     </app-validation>
                   </div>
                 </span>
@@ -40,7 +40,7 @@
                       <input formControlName="surname" class="form-control" placeholder="Nazwisko" type="text">
                     </div>
                     <app-validation [control]="formControls.surname" [submit]="submit"
-                      [requiredMessage]="'Nazwisko jest wymagane'" [minLengthMessage]="'Podano nieprawidłowe nazwisko'">
+                      [requiredMessage]="'Nazwisko jest wymagane'" [minLengthMessage]="'Nazwisko powinno skladać się z przynajmniej dwóch znaków'">
                     </app-validation>
                   </div>
                 </span>
@@ -81,7 +81,7 @@
                       <input formControlName="addressStreet" class="form-control" placeholder="Ulica" type="text">
                     </div>
                     <app-validation [control]="formControls.addressStreet" [submit]="submit"
-                      [requiredMessage]="'Ulica jest wymagana'" [minLengthMessage]="'Podano nieprawidłową ulicę'">
+                      [requiredMessage]="'Ulica jest wymagana'" [minLengthMessage]="'Ulica powinna skladać się z przynajmniej dwóch znaków'">
                     </app-validation>
                   </div>
                 </span>
@@ -110,7 +110,7 @@
                 <input formControlName="addressCity" class="form-control" placeholder="Miasto" type="text">
               </div>
               <app-validation [control]="formControls.addressCity" [submit]="submit"
-                [requiredMessage]="'Miasto jest wymagane'" [minLengthMessage]="'Podano nieprawidłowe miasto'">
+                [requiredMessage]="'Miasto jest wymagane'" [minLengthMessage]="'Miasto powinno skladać się z przynajmniej dwóch znaków'">
               </app-validation>
             </div>
             <div class="form-group">
@@ -121,7 +121,7 @@
                 <input formControlName="addressCode" class="form-control" placeholder="Kod pocztowy" type="text">
               </div>
               <app-validation [control]="formControls.addressCode" [submit]="submit"
-                [requiredMessage]="'Kod pocztowy jest wymagany'" [invalidAddressCodeMessage]="'Podano nieprawidłowy kod pocztowy'">
+                [requiredMessage]="'Kod pocztowy jest wymagany'" [invalidAddressCodeMessage]="'Kod pocztowy powinien być postaci dd-ddd, na przykład 00-950'">
               </app-validation>
             </div>
             <div class="form-group">
@@ -153,7 +153,7 @@
                 </div>
                 <input formControlName="password" class="form-control" placeholder="Hasło" type="password">
               </div>
-              <app-validation [control]="formControls.password" [submit]="submit" [requiredMessage]="'Hasło jest wymagane'">
+              <app-validation [control]="formControls.password" [submit]="submit" [requiredMessage]="'Hasło jest wymagane'" [minLengthMessage]="'Hasło powinno skladać się z przynajmniej ośmiu znaków'">
               </app-validation>
             </div>
             <div class="row my-4">
@@ -161,12 +161,10 @@
                 <div class="custom-control custom-control-alternative custom-checkbox">
                   <input class="custom-control-input" id="customCheckRegister" type="checkbox">
                   <label class="custom-control-label" for="customCheckRegister">
-                    <span class="text-muted">Zapoznałem/ zapoznałam się z <a href="#!">Polityką Prywatności</a></span>
+                    <span class="text-muted">Akceptuję <a href="#!">Politykę Prywatności</a></span>
                   </label>
                 </div>
               </div>
-            </div>
-            <div *ngIf="invalidCredentials" class="alert alert-danger validation-error">Niepoprawne dane
             </div>
             <div class="text-center">
               <button [disabled]="loading" class="btn btn-primary my-4" type="submit">
