@@ -7,6 +7,8 @@ import { APP_ROUTES } from 'src/app/config';
 import {ValidateEmail} from 'src/app/shared/components/validation/validators/email-validator';
 import {ValidatePhone} from '../../../shared/components/validation/validators/phone-validator';
 import {ValidateAddressCode} from "../../../shared/components/validation/validators/addresscode-validator";
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 
 @Component({
   selector: 'app-register',
@@ -43,6 +45,7 @@ export class RegisterComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
+    private alertService: AlertService,
     private router: Router,
     private route: ActivatedRoute,
   ) {
@@ -69,7 +72,6 @@ ngOnInit() {
       phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
     });
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
   }
  onSubmit() {
     this.submit = true;
@@ -80,16 +82,7 @@ ngOnInit() {
 
     this.loading = true;
     this.invalidCredentials = false;
-    this.authService
-      .login(this.formControls.pesel.value, this.formControls.password.value)
-      .subscribe(
-        (data) => {
-          this.router.navigate([this.returnUrl]);
-        },
-        (error) => {
-          this.loading = false;
-          this.invalidCredentials = true;
-        }
-      );
+    this.alertService.success("Utworzono konto", autoCloseOptions);
+    this.router.navigate(['/' + APP_ROUTES.login]);
   }
 }
