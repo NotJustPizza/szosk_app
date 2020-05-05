@@ -9,4 +9,13 @@
   <div *ngIf="!control.errors.required && control.errors.invalidPesel">
     {{ invalidPeselMessage }}
   </div>
+  <div *ngIf="!control.errors.required && control.errors.invalidEmail">
+    {{ invalidEmailMessage }}
+  </div>
+  <div *ngIf="!control.errors.required && control.errors.invalidPhone">
+    {{ invalidPhoneMessage }}
+  </div>
+  <div *ngIf="!control.errors.required && control.errors.invalidAddressCode">
+    {{ invalidAddressCodeMessage }}
+  </div>
 </div>
