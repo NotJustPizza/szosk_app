@@ -28,7 +28,7 @@ export class AuthService {
       return null;
     }
 
-    const user = new User(userData.expiry, userData.token, userData.username, userData.role as Roles);
+    const user = new User(userData.expiry, userData.token, userData.username, userData.roles as Roles[]);
     user.lastRefreshDate = new Date(user.lastRefreshDate);
     user.expiry = new Date(user.expiry);
 
@@ -50,7 +50,7 @@ export class AuthService {
             new Date(user.expiry),
             user.token,
             username,
-            user.role ?? Roles.Student
+            user.roles ?? [Roles.Student]
           );
           this.saveUser(currentUser);
           this.cookieService.set(SESSION_COOKIE_NAME, 'true');
@@ -105,9 +105,9 @@ export class AuthService {
     localStorage.setItem(CURRENT_USER, JSON.stringify(user));
   }
 
-  public changeRole(role: number) {
+  public changeRole(roles: number[]) {
     const user = this.getCurrentUser();
-    user.role = role as Roles;
+    user.roles = roles as Roles[];
     this.saveUser(user);
   }
 }

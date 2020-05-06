@@ -10,13 +10,23 @@
         <a href="#!" class="btn btn-info">Edit profile</a>
       </div>
       <div class="col">
-        <div class="dropdown">
-          <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            {{currentRole}}
-          </button>
-          <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-            <a *ngFor="let role of roles" (click)="changeRole(role.role)" class="dropdown-item">{{role.name}}</a>
-          </div>
+        <div
+          class="custom-control custom-checkbox"
+          *ngFor="let role of roles; let i = index"
+        >
+          <input
+            [value]="role.role"
+            (change)="changeRole($event, role)"
+            [checked]="role.checked"
+            class="custom-control-input"
+            id="{{ 'role' + i }}"
+            type="checkbox"
+          />
+          <label
+            class="custom-control-label"
+            for="{{ 'role' + i }}"
+            >{{ role.name }}</label
+          >
         </div>
       </div>
     </div>

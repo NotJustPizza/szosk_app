@@ -3,18 +3,18 @@ export class User {
   token: string;
   username: string;
   lastRefreshDate: Date;
-  role: Roles;
+  roles: Roles[];
 
-  constructor(expiry, token, username, role) {
+  constructor(expiry, token, username, roles) {
     this.expiry = expiry;
     this.token = token;
     this.username = username;
     this.lastRefreshDate = new Date();
-    this.role = role;
+    this.roles = roles;
   }
 
   public canSee(allowedRoles: Roles[]) {
-    return allowedRoles.includes(this.role);
+    return allowedRoles.find(x => this.roles.find(y => y === x));
   }
 }
 

@@ -82,8 +82,12 @@ export class SidebarComponent implements OnInit {
   constructor(private router: Router, private authService: AuthService) {}
 
   ngOnInit() {
-    const currentUserRole = this.authService.getCurrentUser().role;
-    this.menuItems = ROUTES.filter(x => ROUTES_PERMISSIONS.find(y => `/${y.route}` === x.path).roles.includes(currentUserRole));
+    const currentUserRoles = this.authService.getCurrentUser().roles;
+    this.menuItems = ROUTES
+      .filter(x =>
+        ROUTES_PERMISSIONS.find(y => `/${y.route}` === x.path).roles
+          .find(z => currentUserRoles.find(y => y === z)));
+
     this.router.events.subscribe((event) => {
       this.isCollapsed = true;
     });
