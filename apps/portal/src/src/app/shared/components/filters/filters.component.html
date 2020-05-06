@@ -1,0 +1,21 @@
+<div class="card-header border-0">
+  <div class="row align-items-center">
+    <div class="col-11">
+      <h3>{{title}}</h3>
+    </div>
+    <div
+      class="col-1 text-right cursor-pointer"
+      (click)="collapseFilters()"
+      aria-controls="filters">
+      <i class="fas {{arrowDirection}}"></i>
+    </div>
+    <div class="col" [ngbCollapse]="areFiltersCollapsed">
+      <div class="row">
+        <div *ngFor="let filter of filters" class="col-sm-auto">
+          <input type="text" class="form-control" placeholder="{{filter.name}}" [(ngModel)]="filter.value">
+        </div>
+        <button *ngIf="filters" (click)="filter()" class="btn btn-primary">Wyszukaj</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -11,6 +11,7 @@ import { TableFiltersComponent } from './components/table/table-filters/table-fi
 import { TableComponent } from './components/table/table/table.component';
 import { ValidationComponent } from './components/validation/validation.component';
 import { AlertComponent } from './components/alert/alert.component';
+import { FiltersComponent } from './components/filters/filters.component';
 
 @NgModule({
   imports: [
@@ -28,7 +29,8 @@ import { AlertComponent } from './components/alert/alert.component';
     TableComponent,
     ValidationComponent,
     ValidationComponent,
-    AlertComponent
+    AlertComponent,
+    FiltersComponent
   ],
   exports: [
     FooterComponent,
@@ -38,7 +40,8 @@ import { AlertComponent } from './components/alert/alert.component';
     TableFiltersComponent,
     TableComponent,
     ValidationComponent,
-    AlertComponent
+    AlertComponent,
+    FiltersComponent
   ]
 })
 export class SharedModule { }

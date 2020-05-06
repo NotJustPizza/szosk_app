@@ -3,7 +3,7 @@ import { AuthService } from '../../services/auth.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
-import { APP_ROUTES } from 'src/app/config';
+import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 
 @Component({
   selector: 'app-login',

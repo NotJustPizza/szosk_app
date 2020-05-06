@@ -9,8 +9,8 @@ export class CoursesService {
   private courses = [
     {
       id: 1,
-      category: "A",
-      instructor: "Kamil Springer",
+      category: 'A',
+      instructor: 'Kamil Springer',
       availability: true,
       conductingWay: 'Na miejscu',
       meetingDates: 'dowolne',
@@ -20,8 +20,8 @@ export class CoursesService {
     },
     {
       id: 2,
-      category: "B",
-      instructor: "Julia Piasecka",
+      category: 'B',
+      instructor: 'Julia Piasecka',
       availability: true,
       conductingWay: 'Na miejscu',
       meetingDates: 'dowolne',
@@ -31,8 +31,8 @@ export class CoursesService {
     },
     {
       id: 3,
-      category: "C",
-      instructor: "Antoni Leszczyński",
+      category: 'C',
+      instructor: 'Antoni Leszczyński',
       availability: false,
       conductingWay: 'Zdalnie',
       meetingDates: 'dowolne',
@@ -42,8 +42,8 @@ export class CoursesService {
     },
     {
       id: 4,
-      category: "D",
-      instructor: "Alan Witkowski",
+      category: 'D',
+      instructor: 'Alan Witkowski',
       availability: true,
       conductingWay: 'Zdalnie',
       meetingDates: 'dowolne',
@@ -62,7 +62,7 @@ export class CoursesService {
   // todo
   public addCourse(course: BaseCourse) {
     const courseFromDb = course as Course;
-    courseFromDb.id = this.courses.length;
+    courseFromDb.id = this.courses.length + 1;
     this.courses.push(courseFromDb);
     return true;
   }
@@ -71,9 +71,10 @@ export class CoursesService {
     return this.courses.find(x => x.id === id);
   }
 
+  // todo
   public editCourse(course: Course) {
-    let courseFromDb = this.courses.find(x => x.id === course.id);
-    if(!courseFromDb) {
+    const courseFromDb = this.courses.find(x => x.id === course.id);
+    if (!courseFromDb) {
       return false;
     }
 
@@ -89,6 +90,7 @@ export class CoursesService {
     return true;
   }
 
+  // todo
   public deleteCourse(id: number) {
     this.courses = this.courses.filter(x => x.id !== id);
   }

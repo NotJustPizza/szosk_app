@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { APP_ROUTES } from 'src/app/config';
+import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 
 @Component({
   selector: 'app-auth-layout',

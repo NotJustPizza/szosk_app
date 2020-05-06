@@ -6,7 +6,7 @@ import {
   RouterStateSnapshot,
 } from '@angular/router';
 import { AuthService } from '../services/auth.service';
-import { APP_ROUTES } from 'src/app/config';
+import { APP_ROUTES, ROUTES_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
 
 @Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate {
@@ -19,6 +19,13 @@ export class AuthGuard implements CanActivate {
       this.router.navigate([`/${APP_ROUTES.login}`], {
         queryParams: { returnUrl: state.url },
       });
+    }
+
+    const url = state.url.substring(1);
+    const routePermissions = ROUTES_PERMISSIONS.find(x => x.route === url);
+
+    if (routePermissions && !currentUser.canSee(routePermissions.roles)) {
+      this.router.navigate([`/${APP_ROUTES.dashboard}`]);
     }
 
     return true;

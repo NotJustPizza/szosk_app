@@ -8,10 +8,9 @@ import { DrivesComponent } from './components/drives/drives.component';
 import { PaymentsComponent } from './components/payments/payments.component';
 import { LecturesComponent } from './components/lectures/lectures.component';
 import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
-import { APP_ROUTES } from '../config';
 import { CoursesComponent } from './components/courses/courses.component';
-import { EditCourseComponent } from './components/courses/components/edit-course/edit-course.component';
-import { AddCourseComponent } from './components/courses/components/add-course/add-course.component';
+import { AddEditCourseComponent } from './components/courses/components/add-edit-course/add-edit-course.component';
+import { APP_ROUTES } from './routes-config/routes-config';
 
 export const MainRoutes: Routes = [
   { path: APP_ROUTES.dashboard,    component: DashboardComponent },
@@ -24,6 +23,6 @@ export const MainRoutes: Routes = [
   { path: APP_ROUTES.payments,     component: PaymentsComponent },
   { path: APP_ROUTES.lectures,     component: LecturesComponent },
   { path: APP_ROUTES.courses,      component: CoursesComponent },
-  { path: `${APP_ROUTES.editCourse}/:id`,   component: AddCourseComponent },
-  { path: `${APP_ROUTES.addCourse}`,   component: AddCourseComponent },
+  { path: `${APP_ROUTES.editCourse}/:id`,   component: AddEditCourseComponent },
+  { path: `${APP_ROUTES.addCourse}`,   component: AddEditCourseComponent },
 ];

@@ -1,0 +1,156 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <a [routerLink]="['/' + APP_ROUTES.courses]">
+      <button class="btn btn-primary">Powrót</button>
+    </a>
+  </div>
+</div>
+
+<div class="container mt--5">
+  <div class="row">
+    <div class="col-sm-2"></div>
+    <div class="col-sm-8">
+      <div class="card shadow">
+        <div class="tab-content">
+          <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label>Kategoria</label>
+              <input
+                formControlName="category"
+                class="form-control"
+                placeholder="Kategoria"
+              />
+              <app-validation
+                [control]="formControls.category"
+                [submit]="submit"
+                [requiredMessage]="'Kategoria jest wymagana'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="form-group">
+              <label>Instruktor</label>
+              <input
+                formControlName="instructor"
+                class="form-control"
+                placeholder="Instruktor"
+              />
+              <app-validation
+                [control]="formControls.instructor"
+                [submit]="submit"
+                [requiredMessage]="'Instruktor jest wymagany'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="form-group">
+              <label>Dostępność</label>
+              <span class="clearfix"></span>
+              <label class="custom-toggle">
+                <input type="checkbox" formControlName="availability" />
+                <span class="custom-toggle-slider rounded-circle"></span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label>Sposób prowadzenia zajęć</label>
+              <div class="custom-control custom-radio">
+                <input
+                  formControlName="conductingWay"
+                  value="Na miejscu"
+                  class="custom-control-input"
+                  id="conductingWay1"
+                  type="radio"
+                />
+                <label class="custom-control-label" for="conductingWay1"
+                  >Na miejscu</label
+                >
+              </div>
+              <div class="custom-control custom-radio">
+                <input
+                  formControlName="conductingWay"
+                  value="Zdalnie"
+                  class="custom-control-input"
+                  id="conductingWay2"
+                  type="radio"
+                />
+                <label class="custom-control-label" for="conductingWay2"
+                  >Zdalnie</label
+                >
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Typ płatności</label>
+              <div
+                class="custom-control custom-checkbox"
+                *ngFor="let type of paymentTypes; let i = index"
+              >
+                <input
+                  [value]="type.value"
+                  (change)="onPaymentTypeCheckboxChange($event)"
+                  [checked]="type.checked"
+                  class="custom-control-input"
+                  id="{{ 'paymentType' + i }}"
+                  type="checkbox"
+                />
+                <label
+                  class="custom-control-label"
+                  for="{{ 'paymentType' + i }}"
+                  >{{ type.name }}</label
+                >
+              </div>
+              <app-validation
+                [control]="formControls.paymentTypes"
+                [submit]="submit"
+                [requiredMessage]="'Typ płatności jest wymagany'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="form-group">
+              <label>Terminy Spotkań</label>
+              <input
+                formControlName="meetingDates"
+                class="form-control"
+                placeholder="Terminy spotkań"
+              />
+              <app-validation
+                [control]="formControls.meetingDates"
+                [submit]="submit"
+                [requiredMessage]="'Terminy spotkań są wymagane'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="form-group">
+              <label>Kwota</label>
+              <input
+                formControlName="paymentAmount"
+                class="form-control"
+                placeholder="Kwota"
+              />
+              <app-validation
+                [control]="formControls.paymentAmount"
+                [submit]="submit"
+                [requiredMessage]="'Kwota jest wymagana'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="text-center">
+              <button
+                [disabled]="loading"
+                class="btn btn-primary"
+                type="submit"
+              >
+                Zapisz
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-2"></div>
+  </div>
+</div>

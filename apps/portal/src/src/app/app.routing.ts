@@ -4,8 +4,8 @@ import { BrowserModule  } from '@angular/platform-browser';
 import { Routes, RouterModule } from '@angular/router';
 import { AuthLayoutComponent } from './layout/components/auth-layout/auth-layout.component';
 import { AuthGuard } from './auth/helpers/auth.guard';
-import { APP_ROUTES } from './config';
 import { MainLayoutComponent } from './layout/components/main-layout/main-layout.component';
+import { APP_ROUTES } from './main/routes-config/routes-config';
 
 const routes: Routes = [
   {

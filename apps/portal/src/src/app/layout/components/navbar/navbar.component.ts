@@ -1,9 +1,8 @@
 import { Component, OnInit, ElementRef } from '@angular/core';
-import { ROUTES } from '../sidebar/sidebar.component';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../auth/services/auth.service';
-import { APP_ROUTES, ROUTES_PERMISSIONS, RouteConfig } from 'src/app/config';
+import { RouteConfig, APP_ROUTES, ROUTES_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
 
 @Component({
   selector: 'app-navbar',
@@ -36,7 +35,7 @@ export class NavbarComponent implements OnInit {
       title = title.substring(2);
     }
     const matches = title.match(/\d+$/);
-    if(matches) {
+    if (matches) {
       title = title.substring(0, title.length - matches[0].length - 1);
     }
 

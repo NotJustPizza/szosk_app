@@ -19,8 +19,7 @@ import { DriveListComponent } from './components/drives/components/drive-list/dr
 import { CoursesComponent } from './components/courses/courses.component';
 import { CoursesService } from './components/courses/services/courses.service';
 import { PreviewComponent } from './components/courses/components/preview/preview.component';
-import { EditCourseComponent } from './components/courses/components/edit-course/edit-course.component';
-import { AddCourseComponent } from './components/courses/components/add-course/add-course.component';
+import { AddEditCourseComponent } from './components/courses/components/add-edit-course/add-edit-course.component';
 
 @NgModule({
   imports: [
@@ -45,8 +44,7 @@ import { AddCourseComponent } from './components/courses/components/add-course/a
     DriveListComponent,
     CoursesComponent,
     PreviewComponent,
-    EditCourseComponent,
-    AddCourseComponent
+    AddEditCourseComponent
   ],
   providers: [
     CoursesService

@@ -16,7 +16,6 @@ export class PreviewComponent implements OnInit {
   constructor(public activeModal: NgbActiveModal, private alertService: AlertService) {}
 
   ngOnInit() {
-    debugger;
     this.choosenPaymentType = this.course.paymentTypes[0];
   }
 

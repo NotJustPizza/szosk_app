@@ -5,12 +5,12 @@ export class User {
   lastRefreshDate: Date;
   role: Roles;
 
-  constructor(expiry, token, username) {
+  constructor(expiry, token, username, role) {
     this.expiry = expiry;
     this.token = token;
     this.username = username;
     this.lastRefreshDate = new Date();
-    this.role = Roles.Director;
+    this.role = role;
   }
 
   public canSee(allowedRoles: Roles[]) {
@@ -24,6 +24,3 @@ export enum Roles {
   Instructor = 3,
   Student = 4
 }
-
-export const STAFF_PERMISSIONS = [Roles.Director, Roles.Employee, Roles.Instructor];
-export const ANY_ROLE_PERMISSIONS = [Roles.Director, Roles.Employee, Roles.Instructor, Roles.Student];
