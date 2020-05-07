@@ -5,6 +5,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
 import { AppRoutingModule } from './app.routing';
 import { LayoutModule } from './layout/layout.module';
 import { AuthService } from './auth/services/auth.service';
@@ -22,7 +23,8 @@ import { CookieService } from 'ngx-cookie-service';
     AppRoutingModule,
     LayoutModule,
     ReactiveFormsModule,
-    RouterModule
+    RouterModule,
+    NgMultiSelectDropDownModule,
   ],
   declarations: [
     AppComponent

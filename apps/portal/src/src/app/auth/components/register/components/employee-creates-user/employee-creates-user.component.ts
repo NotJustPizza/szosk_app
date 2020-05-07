@@ -1,22 +1,24 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
+import { AuthService } from '../../../../services/auth.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
-import { APP_ROUTES } from 'src/app/config';
+import { APP_ROUTES } from '../../../../../main/routes-config/routes-config';
 import {ValidateEmail} from 'src/app/shared/components/validation/validators/email-validator';
-import {ValidatePhone} from '../../../shared/components/validation/validators/phone-validator';
-import {ValidateAddressCode} from "../../../shared/components/validation/validators/addresscode-validator";
+import {ValidatePhone} from '../../../../../shared/components/validation/validators/phone-validator';
+import {ValidateAddressCode} from "../../../../../shared/components/validation/validators/addresscode-validator";
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
+import { IDropdownSettings } from 'ng-multiselect-dropdown';
+import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
 
 @Component({
-  selector: 'app-register',
-  templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss']
+  selector: 'app-employee-creates-user',
+  templateUrl: './employee-creates-user.component.html',
+  styleUrls: ['./employee-creates-user.component.scss']
 })
-export class RegisterComponent implements OnInit {
- public registerForm: FormGroup;
+export class EmployeeCreatesUserComponent implements OnInit {
+  public registerForm: FormGroup;
   public loading = false;
   public submit = false;
   public invalidCredentials = false;
@@ -41,6 +43,9 @@ export class RegisterComponent implements OnInit {
     { 'id' : 15 , 'name' : 'Wielkopolskie'},
     { 'id' : 16, 'name' : 'Zachodniopomorskie'},
   ];
+  dropdownList = [];
+  selectedItems = [];
+  dropdownSettings:IDropdownSettings = {};
 
   constructor(
     private formBuilder: FormBuilder,
@@ -72,7 +77,33 @@ ngOnInit() {
       phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
     });
+    this.dropdownList = [
+      { item_id: 1, item_text: 'Mumbai' },
+      { item_id: 2, item_text: 'Bangaluru' },
+      { item_id: 3, item_text: 'Pune' },
+      { item_id: 4, item_text: 'Navsari' },
+      { item_id: 5, item_text: 'New Delhi' }
+    ];
+    this.selectedItems = [
+      { item_id: 3, item_text: 'Pune' },
+      { item_id: 4, item_text: 'Navsari' }
+    ];
+    this.dropdownSettings = {
+      singleSelection: false,
+      idField: 'item_id',
+      textField: 'item_text',
+      selectAllText: 'Select All',
+      unSelectAllText: 'UnSelect All',
+      itemsShowLimit: 3,
+      allowSearchFilter: true
+    };
   }
+
+  public onInstructorCheckboxChange(e) {
+  
+  }
+
+
  onSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
