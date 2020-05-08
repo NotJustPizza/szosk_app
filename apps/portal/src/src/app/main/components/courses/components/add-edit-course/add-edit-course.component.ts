@@ -59,7 +59,7 @@ export class AddEditCourseComponent implements OnInit {
     const instructor = this.editedCourse?.instructor || '';
     const availability =
       this.editedCourse?.availability === false ? false : true;
-    const conductingWays = this.editedCourse?.conductingWays || 'Na miejscu';
+    const conductingWays = this.editedCourse?.conductingWays || [];
     const meetingDates = this.editedCourse?.meetingDates || '';
     const paymentAmount = this.editedCourse?.paymentAmount || '';
     const paymentTypes = this.editedCourse?.paymentTypes || [];
@@ -68,7 +68,7 @@ export class AddEditCourseComponent implements OnInit {
       category: [category, [Validators.required]],
       instructor: [instructor, Validators.required],
       availability: [availability],
-      conductingWays: this.formBuilder.array(paymentTypes, [Validators.required]),
+      conductingWays: this.formBuilder.array(conductingWays, [Validators.required]),
       meetingDates: [meetingDates, Validators.required],
       paymentAmount: [paymentAmount, Validators.required],
       paymentTypes: this.formBuilder.array(paymentTypes, [Validators.required]),
@@ -121,7 +121,7 @@ export class AddEditCourseComponent implements OnInit {
 
     this.loading = true;
     let result = false;
-    debugger;
+
     if (this.isEditPage()) {
       const editedCourse = course as Course;
       editedCourse.id = this.editedCourse.id;
