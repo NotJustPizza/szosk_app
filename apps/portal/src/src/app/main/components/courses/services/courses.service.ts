@@ -12,9 +12,9 @@ export class CoursesService {
       category: 'A',
       instructor: 'Kamil Springer',
       availability: true,
-      conductingWay: 'Na miejscu',
+      conductingWays: ['on-site'],
       meetingDates: 'dowolne',
-      paymentTypes: ['Zaliczka i raty', 'Całość'],
+      paymentTypes: ['prepayments-installments', 'whole'],
       paymentAmount: 2500,
       isAlreadyBought: false
     },
@@ -23,9 +23,9 @@ export class CoursesService {
       category: 'B',
       instructor: 'Julia Piasecka',
       availability: true,
-      conductingWay: 'Na miejscu',
+      conductingWays: ['on-site'],
       meetingDates: 'dowolne',
-      paymentTypes: ['Zaliczka i raty'],
+      paymentTypes: ['prepayments-installments'],
       paymentAmount: 2500,
       isAlreadyBought: false
     },
@@ -34,9 +34,9 @@ export class CoursesService {
       category: 'C',
       instructor: 'Antoni Leszczyński',
       availability: false,
-      conductingWay: 'Zdalnie',
+      conductingWays: ['remote'],
       meetingDates: 'dowolne',
-      paymentTypes: ['Całość'],
+      paymentTypes: ['whole'],
       paymentAmount: 2500,
       isAlreadyBought: false
     },
@@ -45,9 +45,9 @@ export class CoursesService {
       category: 'D',
       instructor: 'Alan Witkowski',
       availability: true,
-      conductingWay: 'Zdalnie',
+      conductingWays: ['on-site'],
       meetingDates: 'dowolne',
-      paymentTypes: ['Całość'],
+      paymentTypes: ['whole'],
       paymentAmount: 2500,
       isAlreadyBought: true
     }
@@ -80,7 +80,7 @@ export class CoursesService {
 
     courseFromDb.availability = course.availability;
     courseFromDb.category = course.category;
-    courseFromDb.conductingWay = course.conductingWay;
+    courseFromDb.conductingWays = course.conductingWays;
     courseFromDb.instructor = course.instructor;
     courseFromDb.isAlreadyBought = course.isAlreadyBought;
     courseFromDb.meetingDates = course.meetingDates;

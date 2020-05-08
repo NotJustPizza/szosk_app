@@ -25,9 +25,14 @@ export class AddEditCourseComponent implements OnInit {
   public editedCourse: Course;
 
   paymentTypes: Array<any> = [
-    { name: 'Zaliczka i raty', value: 'zaliczka i raty', checked: false },
-    { name: 'Tylko raty', value: 'tylko raty', checked: false },
-    { name: 'Całość', value: 'całość', checked: false },
+    { name: 'Zaliczka i raty', value: 'prepayments-installments', checked: false },
+    { name: 'Tylko raty', value: 'installments', checked: false },
+    { name: 'Całość', value: 'whole', checked: false },
+  ];
+
+  conductingWays: Array<any> = [
+    { name: 'Zdalnie', value: 'remote', checked: false },
+    { name: 'Na miejscu', value: 'on-site', checked: false },
   ];
 
   constructor(
@@ -44,7 +49,8 @@ export class AddEditCourseComponent implements OnInit {
     this.initForm();
 
     if (this.isEditPage()) {
-      this.checkCoursePaymentTypes();
+      this.initCheckboxValues(this.paymentTypes, this.editedCourse.paymentTypes);
+      this.initCheckboxValues(this.conductingWays, this.editedCourse.conductingWays);
     }
   }
 
@@ -53,7 +59,7 @@ export class AddEditCourseComponent implements OnInit {
     const instructor = this.editedCourse?.instructor || '';
     const availability =
       this.editedCourse?.availability === false ? false : true;
-    const conductingWay = this.editedCourse?.conductingWay || 'Na miejscu';
+    const conductingWays = this.editedCourse?.conductingWays || 'Na miejscu';
     const meetingDates = this.editedCourse?.meetingDates || '';
     const paymentAmount = this.editedCourse?.paymentAmount || '';
     const paymentTypes = this.editedCourse?.paymentTypes || [];
@@ -62,19 +68,19 @@ export class AddEditCourseComponent implements OnInit {
       category: [category, [Validators.required]],
       instructor: [instructor, Validators.required],
       availability: [availability],
-      conductingWay: [conductingWay, Validators.required],
+      conductingWays: this.formBuilder.array(paymentTypes, [Validators.required]),
       meetingDates: [meetingDates, Validators.required],
       paymentAmount: [paymentAmount, Validators.required],
       paymentTypes: this.formBuilder.array(paymentTypes, [Validators.required]),
     });
   }
 
-  private checkCoursePaymentTypes() {
-    const coursePaymentTypes = this.paymentTypes.filter((x) =>
-      this.editedCourse.paymentTypes.includes(x.name)
+  private initCheckboxValues(control, editedCourseControlValue) {
+    const checkboxes = control.filter((x) =>
+      editedCourseControlValue.includes(x.value)
     );
-    for (const type of coursePaymentTypes) {
-      type.checked = true;
+    for (const checkbox of checkboxes) {
+      checkbox.checked = true;
     }
   }
 
@@ -82,15 +88,14 @@ export class AddEditCourseComponent implements OnInit {
     return this.editedCourse;
   }
 
-  public onPaymentTypeCheckboxChange(e) {
-    this.paymentTypes.find((x) => x.value === e.target.value).checked =
+  public onCheckboxChange(e, control, controlName) {
+    control.find((x) => x.value === e.target.value).checked =
       e.target.checked;
-    const selectedPaymentTypes =
-      this.paymentTypes.filter((x) => x.checked).map(x => x.name) || [];
-
+    const selectedValues =
+    control.filter((x) => x.checked).map(x => x.value) || [];
     this.addForm.setControl(
-      'paymentTypes',
-      this.formBuilder.array(selectedPaymentTypes, [Validators.required])
+      controlName,
+      this.formBuilder.array(selectedValues, [Validators.required])
     );
   }
 
@@ -105,7 +110,7 @@ export class AddEditCourseComponent implements OnInit {
       return;
     }
     const course: BaseCourse = {
-      conductingWay: this.formControls.conductingWay.value,
+      conductingWays: this.formControls.conductingWays.value,
       availability: this.formControls.availability.value,
       category: this.formControls.category.value,
       instructor: this.formControls.instructor.value,
@@ -116,7 +121,7 @@ export class AddEditCourseComponent implements OnInit {
 
     this.loading = true;
     let result = false;
-
+    debugger;
     if (this.isEditPage()) {
       const editedCourse = course as Course;
       editedCourse.id = this.editedCourse.id;
