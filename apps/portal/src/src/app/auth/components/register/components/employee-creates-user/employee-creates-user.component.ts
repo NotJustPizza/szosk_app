@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { AuthService } from '../../../../services/auth.service';
+import { EmployeeService } from '../../../../services/employee.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
@@ -9,7 +10,7 @@ import { ValidatePhone } from '../../../../../shared/components/validation/valid
 import { ValidateAddressCode } from '../../../../../shared/components/validation/validators/addresscode-validator';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
-import { User } from 'src/app/auth/models/user';
+import { Employee } from 'src/app/auth/models/employee';
 
 @Component({
   selector: 'app-employee-creates-user',
@@ -23,7 +24,7 @@ export class EmployeeCreatesUserComponent implements OnInit {
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
   private returnUrl: string;
-  public editedUser: User;
+  public editedUser: Employee;
 
   voivodeships = [
     { id: 1, name: 'Dolnośląskie' },
@@ -56,6 +57,7 @@ export class EmployeeCreatesUserComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
+    private employeeService: EmployeeService,
     private alertService: AlertService,
     private router: Router,
     private route: ActivatedRoute,
@@ -70,26 +72,26 @@ export class EmployeeCreatesUserComponent implements OnInit {
   }
 
   ngOnInit() {
-    const userId = +this.route.snapshot.paramMap.get('id');
-    this.editedUser = this.authService.getUser(userId);
+    const employeeId = +this.route.snapshot.paramMap.get('id');
+    this.editedUser = this.employeeService.getEmployee(employeeId);
     this.initForm();
   }
 
   private initForm() {
-    const name = this.editedUser ? .name || '';
-    const surname = this.editedUser ? .surname || '';
-    const pesel = this.editedUser ? .pesel || '';
-    const addressVoivodeship = this.editedUser ? .addressVoivodeship || '';
-    const addressStreet = this.editedUser ? .addressStreet || '';
-    const addressNumber = this.editedUser ? .addressNumber || '';
-    const addressCity = this.editedUser ? .addressCity || '';
-    const addressCode = this.editedUser ? .addressCode || '';
-    const email = this.editedUser ? .email || '';
-    const phone = this.editedUser ? .phone || '';
-    const permissionsSelect = this.editedUser ? .permissionsSelect || '';
-    const position = this.editedUser ? .position || '';
-    const instructorCheckbox = this.editedUser ? .instructorCheckbox || false;
-    const instructorNumber = this.editedUser ? .instructorNumber || '';
+    const name = this.editedUser?.name || '';
+    const surname = this.editedUser?.surname || '';
+    const pesel = this.editedUser?.pesel || '';
+    const addressVoivodeship = this.editedUser?.addressVoivodeship || '';
+    const addressStreet = this.editedUser?.addressStreet || '';
+    const addressNumber = this.editedUser?.addressNumber || '';
+    const addressCity = this.editedUser?.addressCity || '';
+    const addressCode = this.editedUser?.addressCode || '';
+    const email = this.editedUser?.email || '';
+    const phone = this.editedUser?.phone || '';
+    const permissionsSelect = this.editedUser?.permissions || '';
+    const position = this.editedUser?.position || '';
+    const instructorCheckbox = this.editedUser?.instructor || false;
+    const instructorNumber = this.editedUser?.instructorNumber || '';
 
     this.registerForm = this.formBuilder.group({
       name: [name, [Validators.required, Validators.minLength(2)]],
