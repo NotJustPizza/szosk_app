@@ -3,6 +3,7 @@ import { Course } from '../../models/course';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
+import { PAYMENT_TYPES, CONDUCTING_WAYS } from '../../models/base-course';
 
 @Component({
   selector: 'app-preview',
@@ -12,6 +13,8 @@ import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 export class PreviewComponent implements OnInit {
   @Input() course: Course;
   public choosenPaymentType: string;
+  PAYMENT_TYPES = PAYMENT_TYPES;
+  CONDUCTING_WAYS = CONDUCTING_WAYS;
 
   constructor(public activeModal: NgbActiveModal, private alertService: AlertService) {}
 

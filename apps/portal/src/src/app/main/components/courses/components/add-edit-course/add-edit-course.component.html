@@ -53,62 +53,6 @@
             </div>
 
             <div class="form-group">
-              <label>Sposób prowadzenia zajęć</label>
-              <div class="custom-control custom-radio">
-                <input
-                  formControlName="conductingWay"
-                  value="Na miejscu"
-                  class="custom-control-input"
-                  id="conductingWay1"
-                  type="radio"
-                />
-                <label class="custom-control-label" for="conductingWay1"
-                  >Na miejscu</label
-                >
-              </div>
-              <div class="custom-control custom-radio">
-                <input
-                  formControlName="conductingWay"
-                  value="Zdalnie"
-                  class="custom-control-input"
-                  id="conductingWay2"
-                  type="radio"
-                />
-                <label class="custom-control-label" for="conductingWay2"
-                  >Zdalnie</label
-                >
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>Typ płatności</label>
-              <div
-                class="custom-control custom-checkbox"
-                *ngFor="let type of paymentTypes; let i = index"
-              >
-                <input
-                  [value]="type.value"
-                  (change)="onPaymentTypeCheckboxChange($event)"
-                  [checked]="type.checked"
-                  class="custom-control-input"
-                  id="{{ 'paymentType' + i }}"
-                  type="checkbox"
-                />
-                <label
-                  class="custom-control-label"
-                  for="{{ 'paymentType' + i }}"
-                  >{{ type.name }}</label
-                >
-              </div>
-              <app-validation
-                [control]="formControls.paymentTypes"
-                [submit]="submit"
-                [requiredMessage]="'Typ płatności jest wymagany'"
-              >
-              </app-validation>
-            </div>
-
-            <div class="form-group">
               <label>Terminy Spotkań</label>
               <input
                 formControlName="meetingDates"
@@ -124,21 +68,76 @@
             </div>
 
             <div class="form-group">
-              <label>Kwota</label>
+              <label>Cena kursu</label>
               <input
                 formControlName="paymentAmount"
                 class="form-control"
-                placeholder="Kwota"
+                placeholder="Cena kursu"
               />
               <app-validation
                 [control]="formControls.paymentAmount"
                 [submit]="submit"
-                [requiredMessage]="'Kwota jest wymagana'"
+                [requiredMessage]="'Cena kursu jest wymagana'"
               >
               </app-validation>
             </div>
+            <div class="row">
+              <div class="form-group col-sm-6">
+                <label>Typ płatności</label>
+                <div
+                  class="custom-control custom-checkbox"
+                  *ngFor="let type of paymentTypes; let i = index"
+                >
+                  <input
+                    [value]="type.value"
+                    (change)="onCheckboxChange($event, paymentTypes, 'paymentTypes')"
+                    [checked]="type.checked"
+                    class="custom-control-input"
+                    id="{{ 'paymentType' + i }}"
+                    type="checkbox"
+                  />
+                  <label
+                    class="custom-control-label"
+                    for="{{ 'paymentType' + i }}"
+                    >{{ type.name }}</label
+                  >
+                </div>
+                <app-validation
+                  [control]="formControls.paymentTypes"
+                  [submit]="submit"
+                  [requiredMessage]="'Typ płatności jest wymagany'"
+                >
+                </app-validation>
+              </div>
 
-            <div class="text-center">
+              <div class="form-group col">
+                <label>Sposób prowadzenia zajęć</label>
+                <div
+                  class="custom-control custom-checkbox"
+                  *ngFor="let way of conductingWays; let i = index"
+                >
+                  <input
+                    [value]="way.value"
+                    (change)="onCheckboxChange($event, conductingWays, 'conductingWays')"
+                    [checked]="way.checked"
+                    class="custom-control-input"
+                    id="{{ 'way' + i }}"
+                    type="checkbox"
+                  />
+                  <label class="custom-control-label" for="{{ 'way' + i }}">{{
+                    way.name
+                  }}</label>
+                </div>
+                <app-validation
+                  [control]="formControls.conductingWays"
+                  [submit]="submit"
+                  [requiredMessage]="'Sposób prowadzenia jest wymagany'"
+                >
+                </app-validation>
+              </div>
+            </div>
+
+            <div class="text-center" style="padding-top:10px;">
               <button
                 [disabled]="loading"
                 class="btn btn-primary"

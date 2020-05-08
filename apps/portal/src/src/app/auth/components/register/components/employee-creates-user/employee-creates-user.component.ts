@@ -1,49 +1,23 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { AuthService } from '../../../../services/auth.service';
 import { EmployeeService } from '../../../../services/employee.service';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, Route } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
-import { APP_ROUTES } from '../../../../../main/routes-config/routes-config';
 import { ValidateEmail } from 'src/app/shared/components/validation/validators/email-validator';
 import { ValidatePhone } from '../../../../../shared/components/validation/validators/phone-validator';
 import { ValidateAddressCode } from '../../../../../shared/components/validation/validators/addresscode-validator';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { Employee } from 'src/app/auth/models/employee';
+import { BaseRegister } from 'src/app/auth/models/base-register';
 
 @Component({
   selector: 'app-employee-creates-user',
   templateUrl: './employee-creates-user.component.html',
   styleUrls: ['./employee-creates-user.component.scss']
 })
-export class EmployeeCreatesUserComponent implements OnInit {
-  public registerForm: FormGroup;
-  public loading = false;
-  public submit = false;
-  public invalidCredentials = false;
-  public APP_ROUTES = APP_ROUTES;
-  private returnUrl: string;
+export class EmployeeCreatesUserComponent extends BaseRegister {
   public editedEmployee: Employee;
-
-  voivodeships = [
-    { id: 1, name: 'Dolnośląskie' },
-    { id: 2, name: 'Kujawsko-pomorskie' },
-    { id: 3, name: 'Lubelskie' },
-    { id: 4, name: 'Lubuskie' },
-    { id: 5, name: 'Łódzkie' },
-    { id: 6, name: 'Małopolskie' },
-    { id: 7, name: 'Mazowieckie' },
-    { id: 8, name: 'Opolskie' },
-    { id: 9, name: 'Podkarpackie' },
-    { id: 10, name: 'Podlaskie' },
-    { id: 11, name: 'Pomorskie' },
-    { id: 12, name: 'Śląskie' },
-    { id: 13, name: 'Świętokrzyskie' },
-    { id: 14, name: 'Warmińsko-mazurskie' },
-    { id: 15, name: 'Wielkopolskie' },
-    { id: 16, name: 'Zachodniopomorskie' },
-  ];
   permissions = [
     { id: 1, name: 'Permission 1' },
     { id: 2, name: 'Permission 2' },
@@ -54,30 +28,24 @@ export class EmployeeCreatesUserComponent implements OnInit {
     { id: 7, name: 'Permission 7' },
   ];
   instructorCheckbox = false;
+
   constructor(
-    private formBuilder: FormBuilder,
-    private authService: AuthService,
-    private employeeService: EmployeeService,
-    private alertService: AlertService,
-    private router: Router,
+    protected formBuilder: FormBuilder,
+    protected authService: AuthService,
+    protected alertService: AlertService,
+    protected router: Router,
     private route: ActivatedRoute,
+    private employeeService: EmployeeService
   ) {
-    if (this.authService.getCurrentUser()) {
-      this.router.navigate(['/']);
-    }
-  }
-
-  get formControls() {
-    return this.registerForm.controls;
-  }
-
-  ngOnInit() {
-    const employeeId = +this.route.snapshot.paramMap.get('id');
-    this.editedEmployee = this.employeeService.getEmployee(employeeId);
+    super(formBuilder, authService, alertService, router);
     this.initForm();
   }
 
+
   private initForm() {
+    const employeeId = +this.route.snapshot.paramMap.get('id');
+    this.editedEmployee = this.employeeService.getEmployee(employeeId);
+
     const name = this.editedEmployee?.name || '';
     const surname = this.editedEmployee?.surname || '';
     const pesel = this.editedEmployee?.pesel || '';
@@ -109,18 +77,5 @@ export class EmployeeCreatesUserComponent implements OnInit {
       instructorCheckbox: [instructorCheckbox, Validators.required],
       instructorNumber: [instructorNumber, [Validators.minLength(6), Validators.maxLength(6)]],
     });
-  }
-
-  onSubmit() {
-    this.submit = true;
-    this.registerForm.markAllAsTouched();
-
-    if (this.registerForm.invalid) {
-      return;
-    }
-    this.loading = true;
-    this.invalidCredentials = false;
-    this.alertService.success('Utworzono konto', autoCloseOptions);
-    this.router.navigate(['/' + APP_ROUTES.login]);
   }
 }

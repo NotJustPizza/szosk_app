@@ -13,7 +13,9 @@
   <p>Kurs kategorii: {{ course.category }}</p>
   <p>Instruktor: {{ course.instructor }}</p>
   <p>Terminy spotkań: {{ course.meetingDates }}</p>
-  <p>Sposób prowadzenia zajęć: {{ course.conductingWay }}</p>
+  <p>Sposób prowadzenia zajęć:
+    <span *ngFor="let way of course.conductingWays; let i=index"><span *ngIf="i == 1">, </span>{{CONDUCTING_WAYS[way]}}</span>
+  </p>
   <hr />
   <h5>Metoda płatności</h5>
   <div
@@ -28,7 +30,7 @@
       type="radio"
     />
     <label class="custom-control-label" for="{{ 'paymentType' + i }}">{{
-      paymentType
+      PAYMENT_TYPES[paymentType]
     }}</label>
   </div>
   <p>Kwota: {{ course.paymentAmount }}</p>
