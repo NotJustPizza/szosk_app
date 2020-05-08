@@ -24,7 +24,7 @@ export class EmployeeCreatesUserComponent implements OnInit {
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
   private returnUrl: string;
-  public editedUser: Employee;
+  public editedEmployee: Employee;
 
   voivodeships = [
     { id: 1, name: 'Dolnośląskie' },
@@ -73,25 +73,25 @@ export class EmployeeCreatesUserComponent implements OnInit {
 
   ngOnInit() {
     const employeeId = +this.route.snapshot.paramMap.get('id');
-    this.editedUser = this.employeeService.getEmployee(employeeId);
+    this.editedEmployee = this.employeeService.getEmployee(employeeId);
     this.initForm();
   }
 
   private initForm() {
-    const name = this.editedUser?.name || '';
-    const surname = this.editedUser?.surname || '';
-    const pesel = this.editedUser?.pesel || '';
-    const addressVoivodeship = this.editedUser?.addressVoivodeship || '';
-    const addressStreet = this.editedUser?.addressStreet || '';
-    const addressNumber = this.editedUser?.addressNumber || '';
-    const addressCity = this.editedUser?.addressCity || '';
-    const addressCode = this.editedUser?.addressCode || '';
-    const email = this.editedUser?.email || '';
-    const phone = this.editedUser?.phone || '';
-    const permissionsSelect = this.editedUser?.permissions || '';
-    const position = this.editedUser?.position || '';
-    const instructorCheckbox = this.editedUser?.instructor || false;
-    const instructorNumber = this.editedUser?.instructorNumber || '';
+    const name = this.editedEmployee?.name || '';
+    const surname = this.editedEmployee?.surname || '';
+    const pesel = this.editedEmployee?.pesel || '';
+    const addressVoivodeship = this.editedEmployee?.addressVoivodeship || '';
+    const addressStreet = this.editedEmployee?.addressStreet || '';
+    const addressNumber = this.editedEmployee?.addressNumber || '';
+    const addressCity = this.editedEmployee?.addressCity || '';
+    const addressCode = this.editedEmployee?.addressCode || '';
+    const email = this.editedEmployee?.email || '';
+    const phone = this.editedEmployee?.phone || '';
+    const permissionsSelect = this.editedEmployee?.permissions || '';
+    const position = this.editedEmployee?.position || '';
+    const instructorCheckbox = this.editedEmployee?.instructor || false;
+    const instructorNumber = this.editedEmployee?.instructorNumber || '';
 
     this.registerForm = this.formBuilder.group({
       name: [name, [Validators.required, Validators.minLength(2)]],
