@@ -22,7 +22,6 @@ export class RegisterComponent implements OnInit {
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
   private returnUrl: string;
-  voivodeshipid = 1;
   voivodeships = [
     { id: 1, name: 'Dolnośląskie' },
     { id: 2, name: 'Kujawsko-pomorskie' },
@@ -72,7 +71,6 @@ export class RegisterComponent implements OnInit {
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      voivodeship: [''],
     });
   }
 
@@ -83,7 +81,6 @@ export class RegisterComponent implements OnInit {
     if (this.registerForm.invalid) {
       return;
     }
-    console.log(this.formControls.addressVoivodeship);
     this.loading = true;
     this.invalidCredentials = false;
     this.alertService.success('Utworzono konto', autoCloseOptions);

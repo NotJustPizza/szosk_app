@@ -35,6 +35,11 @@ export class AuthService {
     return user;
   }
 
+  public getUser(id: number) {
+    // todo
+    return new User('', '', '', '');
+  }
+
   public login(username, password) {
     const options = { headers: { 'Content-Type': 'application/json' } };
     const params = {

@@ -4,13 +4,12 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
 import { APP_ROUTES } from '../../../../../main/routes-config/routes-config';
-import {ValidateEmail} from 'src/app/shared/components/validation/validators/email-validator';
-import {ValidatePhone} from '../../../../../shared/components/validation/validators/phone-validator';
-import {ValidateAddressCode} from "../../../../../shared/components/validation/validators/addresscode-validator";
+import { ValidateEmail } from 'src/app/shared/components/validation/validators/email-validator';
+import { ValidatePhone } from '../../../../../shared/components/validation/validators/phone-validator';
+import { ValidateAddressCode } from '../../../../../shared/components/validation/validators/addresscode-validator';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
-import { IDropdownSettings } from 'ng-multiselect-dropdown';
-import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
+import { User } from 'src/app/auth/models/user';
 
 @Component({
   selector: 'app-employee-creates-user',
@@ -24,29 +23,36 @@ export class EmployeeCreatesUserComponent implements OnInit {
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
   private returnUrl: string;
-  voivodeshipid = 1;
-  voivodeships = [
-    { 'id' : 1 , 'name' : 'Dolnośląskie'},
-    { 'id' : 2 , 'name' : 'Kujawsko-pomorskie'},
-    { 'id' : 3 , 'name' : 'Lubelskie'},
-    { 'id' : 4 , 'name' : 'Lubuskie'},
-    { 'id' : 5 , 'name' : 'Łódzkie'},
-    { 'id' : 6 , 'name' : 'Małopolskie'},
-    { 'id' : 7, 'name' : 'Mazowieckie'},
-    { 'id' : 8, 'name' : 'Opolskie'},
-    { 'id' : 9, 'name' : 'Podkarpackie'},
-    { 'id' : 10, 'name' : 'Podlaskie'},
-    { 'id' : 11, 'name' : 'Pomorskie'},
-    { 'id' : 12, 'name' : 'Śląskie'},
-    { 'id' : 13, 'name' : 'Świętokrzyskie'},
-    { 'id' : 14,  'name' : 'Warmińsko-mazurskie'},
-    { 'id' : 15 , 'name' : 'Wielkopolskie'},
-    { 'id' : 16, 'name' : 'Zachodniopomorskie'},
-  ];
-  dropdownList = [];
-  selectedItems = [];
-  dropdownSettings:IDropdownSettings = {};
+  public editedUser: User;
 
+  voivodeships = [
+    { id: 1, name: 'Dolnośląskie' },
+    { id: 2, name: 'Kujawsko-pomorskie' },
+    { id: 3, name: 'Lubelskie' },
+    { id: 4, name: 'Lubuskie' },
+    { id: 5, name: 'Łódzkie' },
+    { id: 6, name: 'Małopolskie' },
+    { id: 7, name: 'Mazowieckie' },
+    { id: 8, name: 'Opolskie' },
+    { id: 9, name: 'Podkarpackie' },
+    { id: 10, name: 'Podlaskie' },
+    { id: 11, name: 'Pomorskie' },
+    { id: 12, name: 'Śląskie' },
+    { id: 13, name: 'Świętokrzyskie' },
+    { id: 14, name: 'Warmińsko-mazurskie' },
+    { id: 15, name: 'Wielkopolskie' },
+    { id: 16, name: 'Zachodniopomorskie' },
+  ];
+  permissions = [
+    { id: 1, name: 'Permission 1' },
+    { id: 2, name: 'Permission 2' },
+    { id: 3, name: 'Permission 3' },
+    { id: 4, name: 'Permission 4' },
+    { id: 5, name: 'Permission 5' },
+    { id: 6, name: 'Permission 6' },
+    { id: 7, name: 'Permission 7' },
+  ];
+  instructorCheckbox = false;
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
@@ -63,57 +69,56 @@ export class EmployeeCreatesUserComponent implements OnInit {
     return this.registerForm.controls;
   }
 
-ngOnInit() {
+  ngOnInit() {
+    const userId = +this.route.snapshot.paramMap.get('id');
+    this.editedUser = this.authService.getUser(userId);
+    this.initForm();
+  }
+
+  private initForm() {
+    const name = this.editedUser ? .name || '';
+    const surname = this.editedUser ? .surname || '';
+    const pesel = this.editedUser ? .pesel || '';
+    const addressVoivodeship = this.editedUser ? .addressVoivodeship || '';
+    const addressStreet = this.editedUser ? .addressStreet || '';
+    const addressNumber = this.editedUser ? .addressNumber || '';
+    const addressCity = this.editedUser ? .addressCity || '';
+    const addressCode = this.editedUser ? .addressCode || '';
+    const email = this.editedUser ? .email || '';
+    const phone = this.editedUser ? .phone || '';
+    const permissionsSelect = this.editedUser ? .permissionsSelect || '';
+    const position = this.editedUser ? .position || '';
+    const instructorCheckbox = this.editedUser ? .instructorCheckbox || false;
+    const instructorNumber = this.editedUser ? .instructorNumber || '';
+
     this.registerForm = this.formBuilder.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      surname: ['', [Validators.required, Validators.minLength(2)]],
-      pesel: ['', [Validators.required, ValidatePesel]],
-      addressVoivodeship: ['', Validators.required],
-      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
-      addressNumber: ['', Validators.required],
-      addressCity: ['', [Validators.required, Validators.minLength(2)]],
-      addressCode: ['', [Validators.required, ValidateAddressCode]],
-      email: ['', [Validators.required, ValidateEmail]],
-      phone: ['', [Validators.required, ValidatePhone]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      name: [name, [Validators.required, Validators.minLength(2)]],
+      surname: [surname, [Validators.required, Validators.minLength(2)]],
+      pesel: [pesel, [Validators.required, ValidatePesel]],
+      addressVoivodeship: [addressVoivodeship, Validators.required],
+      addressStreet: [addressStreet, [Validators.required, Validators.minLength(2)]],
+      addressNumber: [addressNumber, Validators.required],
+      addressCity: [addressCity, [Validators.required, Validators.minLength(2)]],
+      addressCode: [addressCode, [Validators.required, ValidateAddressCode]],
+      email: [email, [Validators.required, ValidateEmail]],
+      phone: [phone, [Validators.required, ValidatePhone]],
+      permissionsSelect: [permissionsSelect, Validators.required],
+      position: [position],
+      instructorCheckbox: [instructorCheckbox, Validators.required],
+      instructorNumber: [instructorNumber, [Validators.minLength(6), Validators.maxLength(6)]],
     });
-    this.dropdownList = [
-      { item_id: 1, item_text: 'Mumbai' },
-      { item_id: 2, item_text: 'Bangaluru' },
-      { item_id: 3, item_text: 'Pune' },
-      { item_id: 4, item_text: 'Navsari' },
-      { item_id: 5, item_text: 'New Delhi' }
-    ];
-    this.selectedItems = [
-      { item_id: 3, item_text: 'Pune' },
-      { item_id: 4, item_text: 'Navsari' }
-    ];
-    this.dropdownSettings = {
-      singleSelection: false,
-      idField: 'item_id',
-      textField: 'item_text',
-      selectAllText: 'Select All',
-      unSelectAllText: 'UnSelect All',
-      itemsShowLimit: 3,
-      allowSearchFilter: true
-    };
   }
 
-  public onInstructorCheckboxChange(e) {
-  
-  }
-
-
- onSubmit() {
+  onSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
+
     if (this.registerForm.invalid) {
       return;
     }
-
     this.loading = true;
     this.invalidCredentials = false;
-    this.alertService.success("Utworzono konto", autoCloseOptions);
+    this.alertService.success('Utworzono konto', autoCloseOptions);
     this.router.navigate(['/' + APP_ROUTES.login]);
   }
 }
