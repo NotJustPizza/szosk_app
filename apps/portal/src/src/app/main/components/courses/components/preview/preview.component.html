@@ -1,0 +1,59 @@
+<div class="modal-header">
+  <h5 class="modal-title">Modal title</h5>
+  <button
+    type="button"
+    class="close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  >
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <p>Kurs kategorii: {{ course.category }}</p>
+  <p>Instruktor: {{ course.instructor }}</p>
+  <p>Terminy spotkań: {{ course.meetingDates }}</p>
+  <p>Sposób prowadzenia zajęć:
+    <span *ngFor="let way of course.conductingWays; let i=index"><span *ngIf="i == 1">, </span>{{CONDUCTING_WAYS[way]}}</span>
+  </p>
+  <hr />
+  <h5>Metoda płatności</h5>
+  <div
+    *ngFor="let paymentType of course.paymentTypes; let i = index"
+    class="custom-control custom-radio mb-3"
+  >
+    <input
+      [(ngModel)]="choosenPaymentType"
+      value="{{ paymentType }}"
+      class="custom-control-input"
+      id="{{ 'paymentType' + i }}"
+      type="radio"
+    />
+    <label class="custom-control-label" for="{{ 'paymentType' + i }}">{{
+      PAYMENT_TYPES[paymentType]
+    }}</label>
+  </div>
+  <p>Kwota: {{ course.paymentAmount }}</p>
+</div>
+<div class="modal-footer">
+  <button
+    (click)="activeModal.dismiss()"
+    type="button"
+    class="btn btn-secondary"
+    data-dismiss="modal"
+  >
+    Zamknij
+  </button>
+  <button
+    *ngIf="!course.isAlreadyBought"
+    [disabled]="!course.availability"
+    (click)="buy()"
+    type="button"
+    class="btn btn-primary"
+  >
+    Kup teraz
+  </button>
+  <p *ngIf="course.isAlreadyBought">
+    Ten kurs został już przez ciebie zakupiony
+  </p>
+</div>

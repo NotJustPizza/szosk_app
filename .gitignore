@@ -47,6 +47,8 @@ apps/portal/src/npm-debug.log
 apps/portal/src/yarn-error.log
 apps/portal/src/testem.log
 apps/portal/src/typings
+apps/portal/src/yarn.lock
+apps/portal/src/package-lock.json
 
 # Frontend static files
 apps/portal/static/*

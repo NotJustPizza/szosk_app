@@ -1,0 +1,155 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <a [routerLink]="['/' + APP_ROUTES.courses]">
+      <button class="btn btn-primary">Powrót</button>
+    </a>
+  </div>
+</div>
+
+<div class="container mt--5">
+  <div class="row">
+    <div class="col-sm-2"></div>
+    <div class="col-sm-8">
+      <div class="card shadow">
+        <div class="tab-content">
+          <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label>Kategoria</label>
+              <input
+                formControlName="category"
+                class="form-control"
+                placeholder="Kategoria"
+              />
+              <app-validation
+                [control]="formControls.category"
+                [submit]="submit"
+                [requiredMessage]="'Kategoria jest wymagana'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="form-group">
+              <label>Instruktor</label>
+              <input
+                formControlName="instructor"
+                class="form-control"
+                placeholder="Instruktor"
+              />
+              <app-validation
+                [control]="formControls.instructor"
+                [submit]="submit"
+                [requiredMessage]="'Instruktor jest wymagany'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="form-group">
+              <label>Dostępność</label>
+              <span class="clearfix"></span>
+              <label class="custom-toggle">
+                <input type="checkbox" formControlName="availability" />
+                <span class="custom-toggle-slider rounded-circle"></span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label>Terminy Spotkań</label>
+              <input
+                formControlName="meetingDates"
+                class="form-control"
+                placeholder="Terminy spotkań"
+              />
+              <app-validation
+                [control]="formControls.meetingDates"
+                [submit]="submit"
+                [requiredMessage]="'Terminy spotkań są wymagane'"
+              >
+              </app-validation>
+            </div>
+
+            <div class="form-group">
+              <label>Cena kursu</label>
+              <input
+                formControlName="paymentAmount"
+                class="form-control"
+                placeholder="Cena kursu"
+              />
+              <app-validation
+                [control]="formControls.paymentAmount"
+                [submit]="submit"
+                [requiredMessage]="'Cena kursu jest wymagana'"
+              >
+              </app-validation>
+            </div>
+            <div class="row">
+              <div class="form-group col-sm-6">
+                <label>Typ płatności</label>
+                <div
+                  class="custom-control custom-checkbox"
+                  *ngFor="let type of paymentTypes; let i = index"
+                >
+                  <input
+                    [value]="type.value"
+                    (change)="onCheckboxChange($event, paymentTypes, 'paymentTypes')"
+                    [checked]="type.checked"
+                    class="custom-control-input"
+                    id="{{ 'paymentType' + i }}"
+                    type="checkbox"
+                  />
+                  <label
+                    class="custom-control-label"
+                    for="{{ 'paymentType' + i }}"
+                    >{{ type.name }}</label
+                  >
+                </div>
+                <app-validation
+                  [control]="formControls.paymentTypes"
+                  [submit]="submit"
+                  [requiredMessage]="'Typ płatności jest wymagany'"
+                >
+                </app-validation>
+              </div>
+
+              <div class="form-group col">
+                <label>Sposób prowadzenia zajęć</label>
+                <div
+                  class="custom-control custom-checkbox"
+                  *ngFor="let way of conductingWays; let i = index"
+                >
+                  <input
+                    [value]="way.value"
+                    (change)="onCheckboxChange($event, conductingWays, 'conductingWays')"
+                    [checked]="way.checked"
+                    class="custom-control-input"
+                    id="{{ 'way' + i }}"
+                    type="checkbox"
+                  />
+                  <label class="custom-control-label" for="{{ 'way' + i }}">{{
+                    way.name
+                  }}</label>
+                </div>
+                <app-validation
+                  [control]="formControls.conductingWays"
+                  [submit]="submit"
+                  [requiredMessage]="'Sposób prowadzenia jest wymagany'"
+                >
+                </app-validation>
+              </div>
+            </div>
+
+            <div class="text-center" style="padding-top:10px;">
+              <button
+                [disabled]="loading"
+                class="btn btn-primary"
+                type="submit"
+              >
+                Zapisz
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-2"></div>
+  </div>
+</div>

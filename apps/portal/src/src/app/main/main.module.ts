@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MainComponent } from './main.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { UserProfileComponent } from './components/user-profile/user-profile.component';
 import { StudentsComponent } from './components/students/students.component';
@@ -11,25 +10,29 @@ import { PaymentsComponent } from './components/payments/payments.component';
 import { VehiclesComponent } from './components/vehicles/vehicles.component';
 import { MainRoutes } from './main.routing';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { ClipboardModule } from 'ngx-clipboard';
 import { SharedModule } from '../shared/shared.module';
 import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
+import { CoursesComponent } from './components/courses/courses.component';
+import { CoursesService } from './components/courses/services/courses.service';
+import { PreviewComponent } from './components/courses/components/preview/preview.component';
+import { AddEditCourseComponent } from './components/courses/components/add-edit-course/add-edit-course.component';
 
 @NgModule({
   imports: [
     CommonModule,
     RouterModule.forChild(MainRoutes),
     FormsModule,
+    ReactiveFormsModule,
     HttpClientModule,
     NgbModule,
     ClipboardModule,
     SharedModule
   ],
   declarations: [
-    MainComponent,
     DashboardComponent,
     UserProfileComponent,
     StudentsComponent,
@@ -39,6 +42,12 @@ import { DriveListComponent } from './components/drives/components/drive-list/dr
     PaymentsComponent,
     VehiclesComponent,
     DriveListComponent,
+    CoursesComponent,
+    PreviewComponent,
+    AddEditCourseComponent
+  ],
+  providers: [
+    CoursesService
   ]
 })
 export class MainModule { }

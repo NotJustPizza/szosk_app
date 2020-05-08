@@ -1,0 +1,43 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body">
+      <a *ngIf="currentUser.canSee(staffPermissions)" [routerLink]="['/' + APP_ROUTES.addCourse]">
+        <button class="btn btn-primary" type="button">Dodaj kurs</button>
+      </a>
+    </div>
+  </div>
+</div>
+<div class="container-fluid mt--5">
+  <div class="card shadow">
+    <app-filters (notifyFilters)="filter()" [title]="'Lista kursów'" [filters]="filters"></app-filters>
+    <div class="table-responsive">
+      <table class="table align-items-center table-flush">
+        <thead class="thead-light">
+          <tr>
+            <th>Kategoria</th>
+            <th>Instruktor</th>
+            <th>Dostępność</th>
+            <th>Akcje</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let course of courses">
+            <td>{{ course.category }}</td>
+            <td>{{ course.instructor }}</td>
+            <td>
+              <div *ngIf="course.availability" class="badge badge-success">TAK</div>
+              <div *ngIf="!course.availability" class="badge badge-danger">NIE</div>
+            </td>
+            <td>
+              <a [routerLink]="['/' + APP_ROUTES.editCourse + '/' + course.id]">
+                <i *ngIf="currentUser.canSee(staffPermissions)" class="fa fa-edit text-success padding-right-10" placement="top" ngbTooltip="Edytuj"></i>
+              </a>
+              <i *ngIf="currentUser.canSee(staffPermissions)" (click)="deleteCourse(course.id)" class="fa fa-times text-warning padding-right-10 pointer" placement="top" ngbTooltip="Usuń"></i>
+              <button (click)="openModal(course)" class="btn btn-primary btn-sm" data-toggle="modal">Podgląd</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
