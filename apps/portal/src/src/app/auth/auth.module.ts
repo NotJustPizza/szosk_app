@@ -8,7 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SharedModule } from '../shared/shared.module';
 import { EmployeeCreatesUserComponent } from './components/register/components/employee-creates-user/employee-creates-user.component';
-import { NgMultiSelectDropDownModule } from '../../../node_modules/ng-multiselect-dropdown';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @NgModule({
   imports: [
@@ -18,7 +18,7 @@ import { NgMultiSelectDropDownModule } from '../../../node_modules/ng-multiselec
     ReactiveFormsModule,
     RouterModule.forChild(AuthRoutes),
     SharedModule,
-    NgMultiSelectDropDownModule.forRoot()
+    NgSelectModule
   ],
   declarations: [
     LoginComponent,

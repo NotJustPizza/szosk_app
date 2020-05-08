@@ -4,19 +4,19 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
 import { APP_ROUTES } from '../../../../../main/routes-config/routes-config';
-import {ValidateEmail} from 'src/app/shared/components/validation/validators/email-validator';
-import {ValidatePhone} from '../../../../../shared/components/validation/validators/phone-validator';
-import {ValidateAddressCode} from "../../../../../shared/components/validation/validators/addresscode-validator";
+import { ValidateEmail } from 'src/app/shared/components/validation/validators/email-validator';
+import { ValidatePhone } from '../../../../../shared/components/validation/validators/phone-validator';
+import { ValidateAddressCode } from '../../../../../shared/components/validation/validators/addresscode-validator';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss']
+  styleUrls: ['./register.component.scss'],
 })
 export class RegisterComponent implements OnInit {
- public registerForm: FormGroup;
+  public registerForm: FormGroup;
   public loading = false;
   public submit = false;
   public invalidCredentials = false;
@@ -24,30 +24,31 @@ export class RegisterComponent implements OnInit {
   private returnUrl: string;
   voivodeshipid = 1;
   voivodeships = [
-    { 'id' : 1 , 'name' : 'Dolnośląskie'},
-    { 'id' : 2 , 'name' : 'Kujawsko-pomorskie'},
-    { 'id' : 3 , 'name' : 'Lubelskie'},
-    { 'id' : 4 , 'name' : 'Lubuskie'},
-    { 'id' : 5 , 'name' : 'Łódzkie'},
-    { 'id' : 6 , 'name' : 'Małopolskie'},
-    { 'id' : 7, 'name' : 'Mazowieckie'},
-    { 'id' : 8, 'name' : 'Opolskie'},
-    { 'id' : 9, 'name' : 'Podkarpackie'},
-    { 'id' : 10, 'name' : 'Podlaskie'},
-    { 'id' : 11, 'name' : 'Pomorskie'},
-    { 'id' : 12, 'name' : 'Śląskie'},
-    { 'id' : 13, 'name' : 'Świętokrzyskie'},
-    { 'id' : 14,  'name' : 'Warmińsko-mazurskie'},
-    { 'id' : 15 , 'name' : 'Wielkopolskie'},
-    { 'id' : 16, 'name' : 'Zachodniopomorskie'},
+    { id: 1, name: 'Dolnośląskie' },
+    { id: 2, name: 'Kujawsko-pomorskie' },
+    { id: 3, name: 'Lubelskie' },
+    { id: 4, name: 'Lubuskie' },
+    { id: 5, name: 'Łódzkie' },
+    { id: 6, name: 'Małopolskie' },
+    { id: 7, name: 'Mazowieckie' },
+    { id: 8, name: 'Opolskie' },
+    { id: 9, name: 'Podkarpackie' },
+    { id: 10, name: 'Podlaskie' },
+    { id: 11, name: 'Pomorskie' },
+    { id: 12, name: 'Śląskie' },
+    { id: 13, name: 'Świętokrzyskie' },
+    { id: 14, name: 'Warmińsko-mazurskie' },
+    { id: 15, name: 'Wielkopolskie' },
+    { id: 16, name: 'Zachodniopomorskie' },
   ];
+  selectedPeople = [];
 
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
     private alertService: AlertService,
     private router: Router,
-    private route: ActivatedRoute,
+    private route: ActivatedRoute
   ) {
     if (this.authService.getCurrentUser()) {
       this.router.navigate(['/']);
@@ -58,9 +59,6 @@ export class RegisterComponent implements OnInit {
     return this.registerForm.controls;
   }
 
-  dropdownList = [];
-  selectedItems = [];
-  dropdownSettings = {};
   ngOnInit() {
     this.registerForm = this.formBuilder.group({
       name: ['', [Validators.required, Validators.minLength(2)]],
@@ -74,45 +72,21 @@ export class RegisterComponent implements OnInit {
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
+      voivodeship: [''],
     });
+  }
 
-    this.dropdownList = [
-      { item_id: 1, item_text: 'Mumbai' },
-      { item_id: 2, item_text: 'Bangaluru' },
-      { item_id: 3, item_text: 'Pune' },
-      { item_id: 4, item_text: 'Navsari' },
-      { item_id: 5, item_text: 'New Delhi' }
-    ];
-    this.selectedItems = [
-      { item_id: 3, item_text: 'Pune' },
-      { item_id: 4, item_text: 'Navsari' }
-    ];
-    this.dropdownSettings = {
-      singleSelection: false,
-      idField: 'item_id',
-      textField: 'item_text',
-      selectAllText: 'Select All',
-      unSelectAllText: 'UnSelect All',
-      itemsShowLimit: 3,
-      allowSearchFilter: true
-    };
-  }
-  onItemSelect(item: any) {
-    console.log(item);
-  }
-  onSelectAll(items: any) {
-    console.log(items);
-  }
- onSubmit() {
+  onSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
+
     if (this.registerForm.invalid) {
       return;
     }
-
+    console.log(this.formControls.addressVoivodeship);
     this.loading = true;
     this.invalidCredentials = false;
-    this.alertService.success("Utworzono konto", autoCloseOptions);
+    this.alertService.success('Utworzono konto', autoCloseOptions);
     this.router.navigate(['/' + APP_ROUTES.login]);
   }
 }
