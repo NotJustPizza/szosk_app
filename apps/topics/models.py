@@ -2,14 +2,14 @@ from django.db import models
 from main.models import BaseModel
 from apps.students.models import StudentProfile
 from apps.categories.models import Category
-from apps.lectures.models import GroupLecture, StudentLecture
+from apps.lectures.models import GroupLecture, PrivateLecture
 
 
 class Topic(BaseModel):
     name = models.CharField(max_length=255, unique=True)
     categories = models.ManyToManyField(Category, through='CategoryTopics')
     group_lectures = models.ManyToManyField(GroupLecture, through='GroupLectureTopics')
-    student_lectures = models.ManyToManyField(StudentLecture, through='StudentLectureTopics')
+    student_lectures = models.ManyToManyField(PrivateLecture, through='PrivateLectureTopics')
     students = models.ManyToManyField(StudentProfile, through='StudentTopics')
     is_active = models.BooleanField(default=True)
 
@@ -30,8 +30,8 @@ class GroupLectureTopics(BaseModel):
         db_table = "group_lecture_topics"
 
 
-class StudentLectureTopics(BaseModel):
-    lecture = models.ForeignKey(StudentLecture, models.CASCADE)
+class PrivateLectureTopics(BaseModel):
+    lecture = models.ForeignKey(PrivateLecture, models.CASCADE)
     topic = models.ForeignKey(Topic, models.PROTECT)
 
     class Meta:

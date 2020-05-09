@@ -4,7 +4,6 @@ from apps.organisations.models import Organisation
 from apps.instructors.models import InstructorProfile
 from apps.students.models import StudentProfile
 from apps.groups.models import Group
-from apps.topics.models import Topic
 from apps.vehicles.models import Vehicle
 from apps.categories.models import Category
 
@@ -12,6 +11,7 @@ from apps.categories.models import Category
 class GroupLecture(BaseModel):
     name = models.CharField(max_length=255, unique=True)
     group = models.ForeignKey(Group, models.PROTECT)
+    attendants = models.ManyToManyField(StudentProfile, through='GroupLectureStudentAttendance')
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
     is_finalized = models.BooleanField(default=False)
@@ -20,7 +20,15 @@ class GroupLecture(BaseModel):
         db_table = "group_lecture"
 
 
-class StudentLecture(BaseModel):
+class GroupLectureStudentAttendance(BaseModel):
+    lecture = models.ForeignKey(GroupLecture, models.CASCADE)
+    student = models.ForeignKey(StudentProfile, models.CASCADE)
+
+    class Meta:
+        db_table = "group_lecture_student_attendance"
+
+
+class PrivateLecture(BaseModel):
     name = models.CharField(max_length=255, unique=True)
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     category = models.ForeignKey(Category, models.PROTECT)
@@ -29,4 +37,4 @@ class StudentLecture(BaseModel):
     is_finalized = models.BooleanField(default=False)
 
     class Meta:
-        db_table = "student_lecture"
+        db_table = "private_lecture"
