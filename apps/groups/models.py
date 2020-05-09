@@ -24,3 +24,6 @@ class Group(BaseModel):
 class StudentGroups(BaseModel):
     student = models.ForeignKey(StudentProfile, models.CASCADE)
     group = models.ForeignKey(Group, models.CASCADE)
+
+    class Meta:
+        db_table = "student_groups"
