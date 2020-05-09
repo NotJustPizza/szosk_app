@@ -1,11 +1,11 @@
 from django.db import models
 from main.models import BaseModel, User
-from main import rules
 
 
 class Organisation(BaseModel):
     name = models.CharField(max_length=255, unique=True)
-    user = models.ManyToManyField(User, through='UserOrganisations')
+    users = models.ManyToManyField(User, through='UserOrganisations', through_fields=('organisation', 'user'))
+    default_billing = models.PositiveSmallIntegerField()
     is_active = models.BooleanField(default=True)
 
 

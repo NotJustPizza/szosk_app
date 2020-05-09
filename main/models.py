@@ -12,6 +12,15 @@ from .validators import PeselValidator
 
 class BaseModel(RulesModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    created_by = models.OneToOneField(
+        'main.User',
+        null=True,
+        editable=False,
+        on_delete=models.SET_NULL,
+        # Disable backward relationship
+        related_name="+"
+    )
+    created_at = models.DateTimeField(editable=False, auto_now_add=True)
 
     @property
     def uuid(self) -> UUID:
@@ -38,8 +47,6 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     REQUIRED_FIELDS = ['name', 'surname', 'password', 'email']
 
     class Meta:
-        verbose_name = 'user'
-        verbose_name_plural = 'users'
         ordering = ['surname', "name"]
 
         rules_permissions = {
@@ -55,6 +62,9 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
 
     def get_short_name(self) -> str:
         return self.name
+
+    def __str__(self):
+        return self.name + ' ' + self.surname + ' | ' + self.pesel
 
 
 class ResetToken(BaseModel):
