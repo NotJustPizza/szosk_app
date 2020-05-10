@@ -5,7 +5,6 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
-import { ValidateEqualPasswords } from 'src/app/shared/components/validation/validators/equal-password-validator';
 
 @Component({
   selector: 'app-user-confirms-account',
@@ -25,9 +24,7 @@ export class UserConfirmsAccountComponent implements OnInit {
     protected authService: AuthService,
     protected alertService: AlertService,
     protected router: Router,
-    private route: ActivatedRoute,
-  ) {
-  }
+  ) { }
 
   ngOnInit() {
     this.initForm();
@@ -40,21 +37,25 @@ export class UserConfirmsAccountComponent implements OnInit {
   initForm() {
     this.passwordCreationForm = this.formBuilder.group({
         password: ['', [Validators.required, Validators.minLength(8)]],
-        passwordConfirmation: ['', [Validators.required, Validators.minLength(8)]],
-      }, {validator: ValidateEqualPasswords});
+        passwordConfirmation: [''],
+      });
   }
 
   onSubmit() {
     this.submit = true;
     this.passwordCreationForm.markAllAsTouched();
 
-    if (this.passwordCreationForm.invalid) {
+    if (this.passwordCreationForm.invalid || !this.arePasswordsEqual()) {
       return;
     }
+
     this.loading = true;
     this.invalidCredentials = false;
     this.alertService.success('Utworzono nowe hasło', autoCloseOptions);
     this.router.navigate(['/' + APP_ROUTES.login]);
   }
 
+  public arePasswordsEqual(): Boolean {
+    return this.formControls.password.value === this.formControls.passwordConfirmation.value;
+  }
 }

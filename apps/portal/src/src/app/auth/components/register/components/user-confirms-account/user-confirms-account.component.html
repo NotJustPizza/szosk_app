@@ -52,6 +52,7 @@
             >
             </app-validation>
           </div>
+          <div *ngIf="this.submit && !arePasswordsEqual()" class="alert alert-danger validation-error">Hasła muszą być identyczne</div>
             <div class="text-center">
               <button
                 [disabled]="loading"
