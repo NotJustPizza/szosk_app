@@ -16,6 +16,13 @@ import { BaseRegister } from 'src/app/auth/models/base-register';
 })
 export class EmployeeRegisterComponent extends BaseRegister {
   instructorCheckbox = false;
+  organisations = [
+    { id: 1, name: 'ABC' },
+    { id: 2, name: 'XYZ' },
+    { id: 3, name: 'GFH' },
+    { id: 4, name: 'JKL' },
+    { id: 5, name: 'QWERTY' },
+  ];
 
   constructor(
     protected formBuilder: FormBuilder,
@@ -26,10 +33,21 @@ export class EmployeeRegisterComponent extends BaseRegister {
   ) {
     super(formBuilder, authService, alertService, router);
     this.initForm();
+    this.route.queryParams.subscribe(param => {
+      const organisationName = param['organisationName'];
+      if (organisationName) {
+        const organisation = [this.organisations.find(x => x.name.toLowerCase().trim() === organisationName.toLowerCase().trim())];
+        if (organisation[0] !== undefined) {
+          this.registerForm.controls['organisation'].setValue(organisation[0].id);
+          this.organisations = organisation;
+        }
+      }
+    });
   }
 
   private initForm() {
     this.registerForm = this.formBuilder.group({
+      organisation: ['', Validators.required],
       name: ['', [Validators.required, Validators.minLength(2)]],
       surname: ['', [Validators.required, Validators.minLength(2)]],
       pesel: ['', [Validators.required, ValidatePesel]],

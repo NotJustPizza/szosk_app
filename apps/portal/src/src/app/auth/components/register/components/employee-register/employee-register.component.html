@@ -15,6 +15,41 @@
               <h3 class="text-muted">Rejestracja pracownika</h3>
             </div>
             <form role="form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+              <div class="form-group">
+                <label>Ośrodek</label>
+                <ng-select
+                  formControlName="organisation"
+                  [items]="organisations"
+                  [multiple]="false"
+                  bindLabel="name"
+                  [selectableGroup]="true"
+                  [selectableGroupAsModel]="false"
+                  [closeOnSelect]="false"
+                  notFoundText="Nie znaleziono"
+                  bindValue="id"
+                  [closeOnSelect]="true"
+                >
+                  <ng-template
+                    ng-optgroup-tmp
+                    let-item="item"
+                    let-item$="item$"
+                    let-index="index"
+                  >
+                    <input
+                      id="item-{{ index }}"
+                      type="checkbox"
+                      formControlName="prodCode"
+                    />
+                    {{ item.name | uppercase }}
+                  </ng-template>
+                </ng-select>
+                <app-validation
+                  [control]="formControls.organisation"
+                  [submit]="submit"
+                  [requiredMessage]="'Ośrodek jest wymagany'"
+                >
+                </app-validation>
+              </div>
               <div class="row">
                 <div class="col">
                     <div class="form-group">
