@@ -48,13 +48,8 @@ class UserSerializer(BaseModelSerializer):
             'pesel',
             'name',
             'surname',
+            'email',
             'phone',
             'is_active',
             'reset_tokens'
         ]
-
-
-
-
-
-

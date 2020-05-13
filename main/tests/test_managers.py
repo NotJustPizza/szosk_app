@@ -1,4 +1,4 @@
-from .cases import BaseTestCase
+from .utils.cases import BaseTestCase
 from ..models import User
 from testfixtures import compare
 

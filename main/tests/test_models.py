@@ -1,36 +1,15 @@
-from .cases import ModelTestCase
-from ..models import User
+from .utils.cases import ModelTestCase
 
 
 class UserModelTestCase(ModelTestCase):
     users_count = 10
 
-    @classmethod
-    def setUpTestData(cls) -> None:
-        for i in range(cls.users_count):
-            name, surname = cls.fake.name_tuple()
-            password = cls.fake.password()
-
-            user = User(
-                pesel=cls.fake.pesel(),
-                password=password,
-                email=cls.fake.email(),
-                phone=cls.fake.e164(),
-                name=name,
-                surname=surname
-            )
-
-            user.set_password(password)
-            user.full_clean()
-            user.save()
-
-    @classmethod
-    def get_random_user(cls) -> User:
-        return User.objects.order_by("?").first()
+    def setUp(self) -> None:
+        super().setUp()
+        self.user, _ = self.create_user()
 
     def assertUserFieldRaises(self, field_name: str, field_value) -> None:
-        user = self.get_random_user()
-        self.assertFieldRaises(user, field_name, field_value)
+        self.assertFieldRaises(self.user, field_name, field_value)
 
     def test_pesel_field(self) -> None:
         self.assertUserFieldRaises('pesel', 22133)
@@ -60,13 +39,11 @@ class UserModelTestCase(ModelTestCase):
         self.assertUserFieldRaises('phone', '2222')
 
     def test_user_id_to_uuid(self) -> None:
-        user = self.get_random_user()
-        self.assertEqual(user.id, user.uuid)
+        self.assertEqual(self.user.id, self.user.uuid)
 
 
 class ResetTokenModelTestCase(ModelTestCase):
     @classmethod
     def setUpTestData(cls) -> None:
-        # Reuse test data from user
-        UserModelTestCase.setUpTestData()
-        super().setUpClass()
+        super().setUpTestData()
+        cls.user, _ = cls.create_user()

@@ -2,8 +2,10 @@ pip==20.0.2
 lazy-import==0.2.2
 gunicorn==20.0.4
 uvicorn==0.11.5
+requests==2.22.0
 python-dateutil==2.8.1
 rules==2.2
+holidays==0.10.2
 mypy==0.770
 coverage==5.1
 Faker==4.0.2
@@ -14,10 +16,10 @@ Django==3.0.4
 django-environ==0.4.5
 django-stubs==1.5.0
 django-phonenumber-field==4.0.0
+django-currentuser==0.5.0
 djangorestframework==3.11.0
 djangorestframework-stubs==1.1.0
 django-rest-knox==4.1.0
 drf-nested-routers==0.91
 drf-yasg==1.17.1
 drf-yasg-stubs==0.1.0
-requests==2.22.0

@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser
+from django_currentuser.db.models import CurrentUserField
 from phonenumber_field.modelfields import PhoneNumberField
 from uuid import uuid4, UUID
 from rules.contrib.models import RulesModel
@@ -12,9 +13,7 @@ from .validators import PeselValidator
 
 class BaseModel(RulesModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
-    created_by = models.OneToOneField(
-        'main.User',
-        null=True,
+    created_by = CurrentUserField(
         editable=False,
         on_delete=models.SET_NULL,
         # Disable backward relationship
