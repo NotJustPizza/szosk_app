@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'rules',
     'knox',
     'phonenumber_field',
+    'field_permissions',
     'apps.portal',
     'apps.organisations',
     'apps.categories',

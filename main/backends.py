@@ -7,6 +7,8 @@ logger = logging.getLogger('main.permissions')
 
 
 class ModelBackend(DjangoModelBackend):
+    supports_object_permissions = False
+
     # Skip group permissions checking
     def get_group_permissions(self, user_obj, obj: object = None) -> set:
         return set()
@@ -20,6 +22,8 @@ class ModelBackend(DjangoModelBackend):
 
 
 class ObjectBackend(ObjectPermissionBackend):
+    supports_object_permissions = True
+
     def has_perm(self, user, perm: str, *args, **kwargs) -> bool:
         result = super().has_perm(user, perm, *args, **kwargs)
         logger.debug(f'ObjectBackend: Checking if user: {user} has object permission: {perm}'

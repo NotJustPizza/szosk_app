@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser
 from django_currentuser.db.models import CurrentUserField
 from phonenumber_field.modelfields import PhoneNumberField
+from field_permissions.models import FieldPermissionModelMixin
 from uuid import uuid4, UUID
 from rules.contrib.models import RulesModel
 from . import rules
@@ -11,7 +12,7 @@ from .permissions import ModelPermissionsMixin
 from .validators import PeselValidator
 
 
-class BaseModel(RulesModel):
+class BaseModel(FieldPermissionModelMixin, RulesModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     created_by = CurrentUserField(
         editable=False,
@@ -39,6 +40,10 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     password = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
+
+    field_permissions = {
+        'pesel': rules.has_pesel_field_perm,
+    }
 
     objects = UserManager()
 

@@ -80,12 +80,16 @@ class UserViewSetTestCase(ViewSetTestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['uuid'], self.user.uuid)
+        # Check if pesel field is not included
+        self.assertNotIn('pesel', response.data[0])
 
     def test_list_users_as_superuser(self):
         response = self._list_users_request_helper(self.superuser)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 2)
+        # Check if pesel field is included
+        self.assertIn('pesel', response.data[0])
 
     def test_create_user_as_superuser(self):
         name, surname = self.fake.name_tuple()

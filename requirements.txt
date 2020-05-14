@@ -23,3 +23,5 @@ django-rest-knox==4.1.0
 drf-nested-routers==0.91
 drf-yasg==1.17.1
 drf-yasg-stubs==0.1.0
+# Direct source files
+git+git://github.com/notjustpizza/django-field-permissions@master#egg=field_permissions

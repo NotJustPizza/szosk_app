@@ -21,5 +21,11 @@ def is_organisation_owner(user,  obj):
     return obj.userorganisations.users.objects.get(user=user).is_owner
 
 
+@predicate
+def has_pesel_field_perm(user, obj, **options):
+    return is_superuser(user)
+
+
 has_user_perm = is_not_none & (is_self | is_superuser)
 has_token_perm = is_not_none & (is_object_user | is_superuser)
+
