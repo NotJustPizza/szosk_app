@@ -143,22 +143,3 @@ class PermissionViewSetMixin:
         except KeyError:
             # action is not set return default permission_classes
             return [permission() for permission in self.permission_classes]
-
-
-# Forked from field_permissions.api.rest_framework.FieldPermissionSerializerMixin
-class FieldPermissionSerializerMixin:
-    """
-    ModelSerializer logic for marking fields as ``read_only=True`` when a user is found not to have
-    change permissions.
-    """
-    def __init__(self, *args, **kwargs):
-        super(FieldPermissionSerializerMixin, self).__init__(*args, **kwargs)
-
-        if self.instance is not None and len(self.instance) == 1:
-            user = self.context['request'].user
-            model = self.Meta.model
-            model_field_names = [f.name for f in model._meta.get_fields()]  # this might be too broad
-
-            for name in model_field_names:
-                if name in self.fields and not self.instance[0].has_field_perm(user, field=name):
-                    self.fields[name].read_only = True
