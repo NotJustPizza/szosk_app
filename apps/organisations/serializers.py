@@ -1,0 +1,14 @@
+from main.serializers import BaseModelSerializer, UserSerializer
+from .models import Organisation
+
+
+class OrganisationSerializer(BaseModelSerializer):
+    users = UserSerializer(many=True, required=False)
+
+    class Meta:
+        model = Organisation
+        fields = [
+            'name',
+            'users',
+            'default_billing'
+        ]

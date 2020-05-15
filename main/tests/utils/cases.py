@@ -1,5 +1,6 @@
 from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
+from rest_framework import status
 from rest_framework.test import APIClient, APIRequestFactory
 from faker import Faker
 from faker_e164.providers import E164Provider
@@ -72,12 +73,34 @@ class ViewTestCase(BaseTestCase):
         return client
 
     @classmethod
-    def client_get(cls, endpoint, **kwargs):
-        return cls.create_client(**kwargs).get(endpoint)
+    def get_request(cls, endpoint, **kwargs):
+        return cls.create_client(**kwargs).get(endpoint, format='json')
 
     @classmethod
-    def client_post(cls, endpoint, data=None, **kwargs):
-        return cls.create_client(**kwargs).post(endpoint, data=data)
+    def post_request(cls, endpoint, data=None, **kwargs):
+        return cls.create_client(**kwargs).post(endpoint, data=data, format='json')
+
+    def post_request_with_object_asserts(
+            self,
+            endpoint: str,
+            obj_cls,
+            data: dict,
+            skip_asserts: list = None,
+            only_asserts: list = None,
+            **kwargs: dict
+    ):
+        response = self.post_request(endpoint, data=data, **kwargs)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        obj = obj_cls.objects.get(id=response.data['uuid'])
+
+        for key, value in data.items():
+            if only_asserts is None or key in only_asserts:
+                if skip_asserts is None or key not in skip_asserts:
+                    self.assertEqual(getattr(obj, key), value)
+
+        return response, obj
 
 
 class ViewSetTestCase(ViewTestCase):

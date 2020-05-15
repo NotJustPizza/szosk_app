@@ -23,7 +23,7 @@ def is_organisation_owner(user,  obj):
 
 @predicate
 def has_pesel_field_perm(user, obj, **options):
-    return is_superuser(user)
+    return is_self | is_superuser
 
 
 has_user_perm = is_not_none & (is_self | is_superuser)

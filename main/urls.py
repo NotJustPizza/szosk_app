@@ -24,6 +24,7 @@ from .views import (
     UserResetTokenViewSet
 )
 from .swagger import schema_view
+from apps.registers.urls import urlpatterns as registers_urlpatterns
 from apps.portal.views import home_view
 
 
@@ -38,6 +39,7 @@ urlpatterns = [
     path('api/v1/actions/login/', LoginView.as_view(), name='login'),
     path('api/v1/actions/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
+    path('api/v1/actions/', include(registers_urlpatterns)),
     path('api/v1/', include(router.urls)),
     path('api/v1/', include(users_router.urls)),
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),

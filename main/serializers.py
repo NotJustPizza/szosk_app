@@ -5,6 +5,25 @@ from field_permissions.api.rest_framework import FieldPermissionSerializerMixin
 from .models import User, ResetToken
 
 
+class UserPasswordSerializerMixin:
+    def create(self, validated_data):
+        user = super().create(validated_data)
+        user.set_password(validated_data['password'])
+        user.full_clean()
+        user.save()
+        return user
+
+    def update(self, instance, validated_data):
+        user = super().update(instance, validated_data)
+        try:
+            user.set_password(validated_data['password'])
+            user.full_clean()
+            user.save()
+        except KeyError:
+            pass
+        return user
+
+
 # Used by Swagger
 class AuthTokenRequestSerializer(AuthTokenSerializer):
     pass
