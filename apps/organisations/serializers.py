@@ -8,6 +8,7 @@ class OrganisationSerializer(BaseModelSerializer):
     class Meta:
         model = Organisation
         fields = [
+            'uuid',
             'name',
             'users',
             'default_billing'

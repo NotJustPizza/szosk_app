@@ -25,11 +25,13 @@ from .views import (
 )
 from .swagger import schema_view
 from apps.registers.urls import urlpatterns as registers_urlpatterns
+from apps.organisations.views import OrganisationViewSet
 from apps.portal.views import home_view
 
 
 router = DefaultRouter()
 router.register(r'users', UserViewSet, basename='user')
+router.register(r'organisations', OrganisationViewSet, basename='organisation')
 
 users_router = NestedSimpleRouter(router, r'users', lookup='user')
 users_router.register(r'reset-tokens', UserResetTokenViewSet)

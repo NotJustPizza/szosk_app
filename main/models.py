@@ -42,7 +42,9 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     is_staff = models.BooleanField(default=False)
 
     field_permissions = {
-        'pesel': rules.has_pesel_field_perm,
+        'pesel': {
+            'view': rules.is_not_authenticated | rules.is_self_or_superuser,
+        }
     }
 
     objects = UserManager()
@@ -54,10 +56,10 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
         ordering = ['surname', "name"]
 
         rules_permissions = {
-            "view": rules.has_user_perm,
-            "add": rules.has_user_perm,
-            "change": rules.has_user_perm,
-            "delete": rules.has_user_perm
+            "view": rules.is_self_or_superuser,
+            "add": rules.is_self_or_superuser,
+            "change": rules.is_self_or_superuser,
+            "delete": rules.is_self_or_superuser
         }
 
     def get_full_name(self) -> str:

@@ -1,5 +1,6 @@
 from django.db import models
 from main.models import BaseModel, User
+from . import rules
 
 
 class Organisation(BaseModel):
@@ -13,6 +14,13 @@ class Organisation(BaseModel):
     )
     default_billing = models.PositiveSmallIntegerField()
     is_active = models.BooleanField(default=False)
+
+    field_permissions = {
+        'default_billing': {
+            # TODO: Those permissions are to wide
+            'view': rules.is_not_authenticated | rules.is_self_or_superuser
+        }
+    }
 
 
 class UserOrganisation(BaseModel):
