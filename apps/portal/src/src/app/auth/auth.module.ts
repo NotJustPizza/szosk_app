@@ -9,6 +9,8 @@ import { SharedModule } from '../shared/shared.module';
 import { EmployeeCreatesUserComponent } from './components/register/components/employee-creates-user/employee-creates-user.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { RegisterComponent } from './components/register/components/register/register.component';
+import { UserConfirmsAccountComponent } from './components/register/components/user-confirms-account/user-confirms-account.component';
+import { EmployeeRegisterComponent } from './components/register/components/employee-register/employee-register';
 
 @NgModule({
   imports: [
@@ -23,7 +25,9 @@ import { RegisterComponent } from './components/register/components/register/reg
   declarations: [
     LoginComponent,
     RegisterComponent,
-    EmployeeCreatesUserComponent
+    EmployeeCreatesUserComponent,
+    UserConfirmsAccountComponent,
+    EmployeeRegisterComponent
   ],
   providers: []
 })
