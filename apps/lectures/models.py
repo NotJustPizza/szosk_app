@@ -25,7 +25,7 @@ class GroupLectureAttendance(BaseModel):
     student = models.ForeignKey(StudentProfile, models.CASCADE)
 
     class Meta:
-        db_table = "group_lecture_student_attendance"
+        db_table = "group_lecture_attendance"
 
 
 class PrivateLecture(BaseModel):

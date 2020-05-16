@@ -9,29 +9,29 @@ class Category(BaseModel):
     name = models.CharField(max_length=4, unique=True)
     instructors = models.ManyToManyField(
         InstructorProfile,
-        through='InstructorCategories',
+        through='InstructorCategory',
         through_fields=('category', 'instructor')
     )
-    organisations = models.ManyToManyField(Organisation, through='OrganisationCategories')
+    organisations = models.ManyToManyField(Organisation, through='OrganisationCategory')
     is_active = models.BooleanField(default=True)
 
 
-class OrganisationCategories(BaseModel):
+class OrganisationCategory(BaseModel):
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     category = models.ForeignKey(Category, models.CASCADE)
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "organisation_categories"
+        db_table = "organisation_category"
 
 
-class InstructorCategories(BaseModel):
+class InstructorCategory(BaseModel):
     instructor = models.ForeignKey(InstructorProfile, models.CASCADE)
     category = models.ForeignKey(Category, models.CASCADE)
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "instructor_categories"
+        db_table = "instructor_category"
 
 
 class VehicleCategories(BaseModel):

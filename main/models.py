@@ -38,7 +38,7 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     surname = models.CharField(max_length=64)
     phone = PhoneNumberField(blank=True, unique=True)
     password = models.CharField(max_length=255)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
 
     field_permissions = {

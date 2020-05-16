@@ -32,6 +32,8 @@ class BaseTestCase(DjangoTestCase):
             phone=cls.fake.e164(),
             name=name,
             surname=surname,
+            # We need user to be active in order to perform operations
+            is_active=True,
             # Disabled, as we generate it programmatically
             created_by=None
         )

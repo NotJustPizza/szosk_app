@@ -9,7 +9,7 @@ class Group(BaseModel):
     name = models.CharField(max_length=255)
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     category = models.ForeignKey(Category, models.PROTECT)
-    students = models.ManyToManyField(StudentProfile, through='StudentGroups')
+    students = models.ManyToManyField(StudentProfile, through='StudentGroup')
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -21,9 +21,9 @@ class Group(BaseModel):
         ]
 
 
-class StudentGroups(BaseModel):
+class StudentGroup(BaseModel):
     student = models.ForeignKey(StudentProfile, models.CASCADE)
     group = models.ForeignKey(Group, models.CASCADE)
 
     class Meta:
-        db_table = "student_groups"
+        db_table = "student_group"

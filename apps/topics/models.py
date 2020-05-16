@@ -7,40 +7,40 @@ from apps.lectures.models import GroupLecture, PrivateLecture
 
 class Topic(BaseModel):
     name = models.CharField(max_length=255, unique=True)
-    categories = models.ManyToManyField(Category, through='CategoryTopics')
-    group_lectures = models.ManyToManyField(GroupLecture, through='GroupLectureTopics')
-    student_lectures = models.ManyToManyField(PrivateLecture, through='PrivateLectureTopics')
-    students = models.ManyToManyField(StudentProfile, through='StudentTopics')
+    categories = models.ManyToManyField(Category, through='CategoryTopic')
+    group_lectures = models.ManyToManyField(GroupLecture, through='GroupLectureTopic')
+    student_lectures = models.ManyToManyField(PrivateLecture, through='PrivateLectureTopic')
+    students = models.ManyToManyField(StudentProfile, through='StudentTopic')
     is_active = models.BooleanField(default=True)
 
 
-class CategoryTopics(BaseModel):
+class CategoryTopic(BaseModel):
     category = models.ForeignKey(Category, models.CASCADE)
     topic = models.ForeignKey(Topic, models.CASCADE)
 
     class Meta:
-        db_table = "category_topics"
+        db_table = "category_topic"
 
 
-class GroupLectureTopics(BaseModel):
+class GroupLectureTopic(BaseModel):
     lecture = models.ForeignKey(GroupLecture, models.CASCADE)
     topic = models.ForeignKey(Topic, models.PROTECT)
 
     class Meta:
-        db_table = "group_lecture_topics"
+        db_table = "group_lecture_topic"
 
 
-class PrivateLectureTopics(BaseModel):
+class PrivateLectureTopic(BaseModel):
     lecture = models.ForeignKey(PrivateLecture, models.CASCADE)
     topic = models.ForeignKey(Topic, models.PROTECT)
 
     class Meta:
-        db_table = "student_lecture_topics"
+        db_table = "student_lecture_topic"
 
 
-class StudentTopics(BaseModel):
+class StudentTopic(BaseModel):
     student = models.ForeignKey(StudentProfile, models.CASCADE)
     topic = models.ForeignKey(Topic, models.PROTECT)
 
     class Meta:
-        db_table = "student_topics"
+        db_table = "student_topic"

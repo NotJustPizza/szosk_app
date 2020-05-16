@@ -28,6 +28,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         )
 
         self.assertTrue(new_profile.password)
+        self.assertFalse(new_profile.is_active)
         self.assertEqual(new_profile.created_by, None)
 
         return new_profile
@@ -52,8 +53,11 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         self.assertEqual(organisation.name, organisation_name)
         self.assertEqual(organisation.default_billing, default_billing)
+        self.assertFalse(organisation.is_active)
         self.assertEqual(organisation.created_by, user)
-        self.assertIn(organisation, user.user_organisations.all())
+        self.assertIn(organisation, user.user_organisation.all())
+        self.assertIn(organisation, user.user_organisation.filter(userorganisation__is_active=True))
+        self.assertIn(organisation, user.user_organisation.filter(userorganisation__is_owner=True))
 
     def test_register_student_action(self):
         # TODO: Generator for pkk
