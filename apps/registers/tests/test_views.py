@@ -3,9 +3,19 @@ from main.models import User
 from main.tests.utils.cases import ViewTestCase
 from apps.organisations.models import Organisation
 from apps.students.models import StudentProfile
+from apps.employees.models import EmployeeProfile
+from apps.instructors.models import InstructorProfile
 
 
 class RegisterActionsViewsTestCase(ViewTestCase):
+    def setUp(self):
+        super().setUp()
+        self.organisation = Organisation.objects.create(
+            # TODO: Replace it by generator
+            name='Some organisation',
+            default_billing=randint(1, 9999)
+        )
+
     def _test_register_profile_helper(self, endpoint, profile_cls, profile_fields: dict):
         name, surname = self.fake.name_tuple()
 
@@ -24,7 +34,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
             endpoint,
             profile_cls,
             data=fields,
-            skip_asserts=['password', 'organisation']
+            skip_asserts=['password', 'organisation', 'organisation_uuid']
         )
 
         self.assertTrue(new_profile.password)
@@ -38,7 +48,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         organisation_name = 'My Funny Organisation'
         default_billing = randint(1, 9999)
 
-        user = self._test_register_profile_helper(
+        owner = self._test_register_profile_helper(
             '/api/v1/actions/registers/owner',
             User,
             {
@@ -54,11 +64,52 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         self.assertEqual(organisation.name, organisation_name)
         self.assertEqual(organisation.default_billing, default_billing)
         self.assertFalse(organisation.is_active)
-        self.assertEqual(organisation.created_by, user)
-        self.assertIn(organisation, user.user_organisation.all())
-        self.assertIn(organisation, user.user_organisation.filter(userorganisation__is_active=True))
-        self.assertIn(organisation, user.user_organisation.filter(userorganisation__is_owner=True))
+        self.assertEqual(organisation.created_by, owner)
+        self.assertIn(organisation, owner.user_organisation.all())
+        self.assertIn(organisation, owner.user_organisation.filter(userorganisation__is_active=True))
+        self.assertIn(organisation, owner.user_organisation.filter(userorganisation__is_owner=True))
 
     def test_register_student_action(self):
+        student = self._test_register_profile_helper(
+            '/api/v1/actions/registers/student',
+            StudentProfile,
+            {
+                # TODO: Generator for pkk
+                'pkk': 'fail <3',
+                'organisation_uuid': self.organisation.uuid
+            }
+        )
+
+        self.assertIn(self.organisation, student.user_organisation.all())
+        self.assertIn(self.organisation, student.user_organisation.filter(userorganisation__is_active=False))
+
+    def test_register_employee_action(self):
+        employee = self._test_register_profile_helper(
+            '/api/v1/actions/registers/employee',
+            EmployeeProfile,
+            {
+                # TODO: Generator for positions
+                'position': 'Funny Position',
+                'organisation_uuid': self.organisation.uuid
+            }
+        )
+
+        self.assertIn(self.organisation, employee.user_organisation.all())
+        self.assertIn(self.organisation, employee.user_organisation.filter(userorganisation__is_active=False))
+
+    def test_register_instructor_action(self):
         # TODO: Generator for pkk
-        self._test_register_profile_helper('/api/v1/actions/registers/student', StudentProfile, {'pkk': 'fail <3'})
+        instructor = self._test_register_profile_helper(
+            '/api/v1/actions/registers/instructor',
+            InstructorProfile,
+            {
+                # TODO: Generator for irn
+                'irn': '32323578954',
+                # TODO: Generator for positions
+                'position': 'Funny Position',
+                'organisation_uuid': self.organisation.uuid
+            }
+        )
+
+        self.assertIn(self.organisation, instructor.user_organisation.all())
+        self.assertIn(self.organisation, instructor.user_organisation.filter(userorganisation__is_active=False))

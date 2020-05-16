@@ -3,24 +3,41 @@ from rest_framework import generics
 from rest_framework.decorators import authentication_classes, permission_classes
 from main.models import User
 from apps.students.models import StudentProfile
-from .serializers import RegisterStudentSerializer, RegisterOwnerSerializer
+from apps.employees.models import EmployeeProfile
+from apps.instructors.models import InstructorProfile
+from .serializers import (
+    RegisterStudentSerializer,
+    RegisterEmployeeSerializer,
+    RegisterInstructorSerializer,
+    RegisterOwnerSerializer
+)
 
 
 @authentication_classes([])
 @permission_classes([])
-class RegisterStudentView(mixins.CreateModelMixin, generics.GenericAPIView):
+class BaseRegisterView(mixins.CreateModelMixin, generics.GenericAPIView):
+    queryset = None
+    serializer_class = None
+
+    def post(self, request, *args, **kwargs):
+        return self.create(request, *args, **kwargs)
+
+
+class RegisterStudentView(BaseRegisterView):
     queryset = StudentProfile.objects.none()
     serializer_class = RegisterStudentSerializer
 
-    def post(self, request, *args, **kwargs):
-        return self.create(request, *args, **kwargs)
+
+class RegisterEmployeeView(BaseRegisterView):
+    queryset = EmployeeProfile.objects.none()
+    serializer_class = RegisterEmployeeSerializer
 
 
-@authentication_classes([])
-@permission_classes([])
-class RegisterOwnerView(mixins.CreateModelMixin, generics.GenericAPIView):
+class RegisterInstructorView(BaseRegisterView):
+    queryset = InstructorProfile.objects.none()
+    serializer_class = RegisterInstructorSerializer
+
+
+class RegisterOwnerView(BaseRegisterView):
     queryset = User.objects.none()
     serializer_class = RegisterOwnerSerializer
-
-    def post(self, request, *args, **kwargs):
-        return self.create(request, *args, **kwargs)

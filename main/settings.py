@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'apps.categories',
     'apps.students',
     'apps.groups',
+    'apps.employees',
     'apps.instructors',
     'apps.vehicles',
     'apps.drives',

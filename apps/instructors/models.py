@@ -1,8 +1,8 @@
 from django.db import models
-from main.models import User
+from apps.employees.models import EmployeeProfile
 
 
-class InstructorProfile(User):
+class InstructorProfile(EmployeeProfile):
     irn = models.CharField(max_length=100, unique=True)
 
     class Meta:

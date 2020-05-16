@@ -11,6 +11,7 @@ from apps.categories.models import Category
 class GroupLecture(BaseModel):
     name = models.CharField(max_length=255, unique=True)
     group = models.ForeignKey(Group, models.PROTECT)
+    instructor = models.ForeignKey(InstructorProfile, models.PROTECT)
     attendants = models.ManyToManyField(StudentProfile, through='GroupLectureAttendance')
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()

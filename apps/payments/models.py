@@ -1,6 +1,7 @@
 from django.db import models
 from apps.organisations.models import Organisation
 from apps.students.models import StudentProfile
+from apps.employees.models import EmployeeProfile
 from main.models import BaseModel
 
 
