@@ -67,4 +67,3 @@ class UserResetTokenViewSet(GuardedModelViewSet):
 
     def get_queryset(self) -> QuerySet:
         return ResetToken.objects.filter(user=self.kwargs['user_pk'])
-

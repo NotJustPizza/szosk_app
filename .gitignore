@@ -27,7 +27,8 @@ htmlcov
 static/*
 
 # Ignored until beta version released
-**/migrations/*
+main/migrations
+apps/*/migrations
 
 ## Angluar stuff
 
