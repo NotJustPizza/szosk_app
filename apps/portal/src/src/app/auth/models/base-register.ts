@@ -2,8 +2,8 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { AuthService } from '../services/auth.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { Router } from '@angular/router';
-import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
+import { Router, ActivatedRoute } from '@angular/router';
+import { OrganisationService } from '../services/organisation.service';
 
 export class BaseRegister {
   public registerForm: FormGroup;
@@ -11,6 +11,9 @@ export class BaseRegister {
   public submit = false;
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
+
+  organisations = [];
+  organisationName = '';
 
   voivodeships = [
     { id: 1, name: 'Dolnośląskie' },
@@ -35,28 +38,31 @@ export class BaseRegister {
   constructor(
     protected formBuilder: FormBuilder,
     protected authService: AuthService,
+    protected organisationService: OrganisationService,
     protected alertService: AlertService,
     protected router: Router,
+    protected route: ActivatedRoute,
   ) {
     if (this.authService.getCurrentUser()) {
       this.router.navigate(['/']);
     }
+    this.organisationService.getOrganisations().subscribe(organisations => {
+      this.organisations = organisations;
+      this.route.queryParams.subscribe(param => {
+        const organisationName = param['organisationName'];
+        if (organisationName) {
+          const organisation = [this.organisations.find(x => x.name.toLowerCase().trim() === organisationName.toLowerCase().trim())];
+          if (organisation[0] !== undefined) {
+            this.registerForm.controls['organisation'].setValue(organisation[0].uuid);
+            this.organisations = organisation;
+          }
+        }
+      });
+    });
   }
 
   get formControls() {
     return this.registerForm.controls;
   }
 
-  onSubmit() {
-    this.submit = true;
-    this.registerForm.markAllAsTouched();
-
-    if (this.registerForm.invalid) {
-      return;
-    }
-    this.loading = true;
-    this.invalidCredentials = false;
-    this.alertService.success('Utworzono konto', autoCloseOptions);
-    this.router.navigate(['/' + APP_ROUTES.login]);
-  }
 }

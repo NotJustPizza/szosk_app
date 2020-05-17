@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { User, Roles } from '../models/user';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
@@ -33,6 +33,52 @@ export class AuthService {
     user.expiry = new Date(user.expiry);
 
     return user;
+  }
+
+  public registerStudent(pesel, password, name, surname, email, phone, pkk, organisationUuid,
+    addressVoivodeship, addressStreet, addressNumber,  addressCity, addressCode) {
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    const params = {
+      pesel: pesel,
+      password: password,
+      name: name,
+      surname: surname,
+      email: email,
+      phone: phone,
+      pkk: pkk,
+      organisation_uuid: organisationUuid,
+      address_voivodeship: addressVoivodeship,
+      address_street: addressStreet,
+      address_number: addressNumber,
+      address_city: addressCity,
+      address_code: addressCode
+    };
+    return this.http
+      .post(`${this.backendUrl}/api/v1/actions/registers/student`, params, options);
+  }
+
+  public registerEmployee(pesel, password, name, surname, email, phone, position, organisationUuid,
+    addressVoivodeship, addressStreet, addressNumber,  addressCity, addressCode, isInstructor, instructorNumber) {
+    const employeeType = isInstructor ? 'instructor' : 'employee';
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    const params = {
+      pesel: pesel,
+      password: password,
+      name: name,
+      surname: surname,
+      email: email,
+      phone: phone,
+      position: position,
+      organisation_uuid: organisationUuid,
+      address_voivodeship: addressVoivodeship,
+      address_street: addressStreet,
+      address_number: addressNumber,
+      address_city: addressCity,
+      address_code: addressCode,
+      irn: instructorNumber
+    };
+    return this.http
+      .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
   public login(username, password) {

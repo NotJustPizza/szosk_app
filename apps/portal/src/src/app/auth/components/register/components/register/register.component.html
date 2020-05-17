@@ -17,6 +17,41 @@
             <h3 class="text-muted">Zarejestruj się jako kursant</h3>
           </div>
           <form role="form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label>Ośrodek</label>
+              <ng-select
+                formControlName="organisation"
+                [items]="organisations"
+                [multiple]="false"
+                bindLabel="name"
+                [selectableGroup]="true"
+                [selectableGroupAsModel]="false"
+                [closeOnSelect]="false"
+                notFoundText="Nie znaleziono"
+                bindValue="uuid"
+                [closeOnSelect]="true"
+              >
+                <ng-template
+                  ng-optgroup-tmp
+                  let-item="item"
+                  let-item$="item$"
+                  let-index="index"
+                >
+                  <input
+                    id="item-{{ index }}"
+                    type="checkbox"
+                    formControlName="prodCode"
+                  />
+                  {{ item.name | uppercase }}
+                </ng-template>
+              </ng-select>
+              <app-validation
+                [control]="formControls.organisation"
+                [submit]="submit"
+                [requiredMessage]="'Ośrodek jest wymagany'"
+              >
+              </app-validation>
+            </div>
             <div class="row">
               <div class="col">
                 <span>
@@ -80,11 +115,11 @@
             </div>
 
             <div class="form-group">
-              <label>Numer profilu kandydata na kierowcę</label>
+              <label>Numer profilu kandydata na kierowcę (PKK)</label>
               <input
                 formControlName="pkk"
                 class="form-control"
-                placeholder="Numer profilu kandydata na kierowcę"
+                placeholder="Numer profilu kandydata na kierowcę (PKK)"
                 type="text"
               />
             <app-validation
@@ -242,7 +277,7 @@
                 [control]="formControls.phone"
                 [submit]="submit"
                 [requiredMessage]="'Numer telefonu jest wymagany'"
-                [invalidPhoneMessage]="'Podano nieprawidłowy numer telefonu'"
+                [invalidPhoneMessage]="'Numer telefonu powinien być postaci +<numer kierunkowy><numer>, na przykład +48123321231'"
               >
               </app-validation>
             </div>

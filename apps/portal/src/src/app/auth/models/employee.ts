@@ -1,4 +1,5 @@
 export class Employee {
+  organisation: string;
   id: number;
   name: string;
   surname: string;
@@ -15,9 +16,10 @@ export class Employee {
   instructor: boolean;
   instructorNumber: string;
 
-  constructor(name, surname, pesel, addressVoivodeship, addressStreet,
+  constructor(organisation, name, surname, pesel, addressVoivodeship, addressStreet,
               addressNumber, addressCity, addressCode, email, phone,
               permissions, position, instructor, instructorNumber) {
+  this.organisation = organisation;
   this.name = name;
   this.surname = surname;
   this.pesel = pesel;

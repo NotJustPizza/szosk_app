@@ -10,6 +10,7 @@ import { ValidateAddressCode } from '../../../../../shared/components/validation
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Employee } from 'src/app/auth/models/employee';
 import { BaseRegister } from 'src/app/auth/models/base-register';
+import { OrganisationService } from 'src/app/auth/services/organisation.service';
 
 @Component({
   selector: 'app-employee-creates-user',
@@ -32,12 +33,13 @@ export class EmployeeCreatesUserComponent extends BaseRegister {
   constructor(
     protected formBuilder: FormBuilder,
     protected authService: AuthService,
+    protected organisationService: OrganisationService,
     protected alertService: AlertService,
     protected router: Router,
-    private route: ActivatedRoute,
+    protected route: ActivatedRoute,
     private employeeService: EmployeeService
   ) {
-    super(formBuilder, authService, alertService, router);
+    super(formBuilder, authService, organisationService, alertService, router, route);
     this.initForm();
   }
 
@@ -46,6 +48,7 @@ export class EmployeeCreatesUserComponent extends BaseRegister {
     const employeeId = +this.route.snapshot.paramMap.get('id');
     this.editedEmployee = this.employeeService.getEmployee(employeeId);
 
+    const organisation = this.editedEmployee?.organisation || '';
     const name = this.editedEmployee?.name || '';
     const surname = this.editedEmployee?.surname || '';
     const pesel = this.editedEmployee?.pesel || '';
@@ -62,6 +65,7 @@ export class EmployeeCreatesUserComponent extends BaseRegister {
     const instructorNumber = this.editedEmployee?.instructorNumber || '';
 
     this.registerForm = this.formBuilder.group({
+      organisation: [organisation, Validators.required],
       name: [name, [Validators.required, Validators.minLength(2)]],
       surname: [surname, [Validators.required, Validators.minLength(2)]],
       pesel: [pesel, [Validators.required, ValidatePesel]],
@@ -73,9 +77,21 @@ export class EmployeeCreatesUserComponent extends BaseRegister {
       email: [email, [Validators.required, ValidateEmail]],
       phone: [phone, [Validators.required, ValidatePhone]],
       permissionsSelect: [permissionsSelect, Validators.required],
-      position: [position],
+      position: [position, [Validators.required, Validators.minLength(2)]],
       instructorCheckbox: [instructorCheckbox, Validators.required],
       instructorNumber: [instructorNumber, [Validators.minLength(6), Validators.maxLength(6)]],
     });
+  }
+
+  onSubmit() {
+    this.submit = true;
+    this.registerForm.markAllAsTouched();
+
+    if (this.registerForm.invalid) {
+      return;
+    }
+    this.loading = true;
+    this.invalidCredentials = false;
+    // TO DO when endpoint finished
   }
 }
