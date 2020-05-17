@@ -1,0 +1,61 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body">
+      <a
+        *ngIf="currentUser.canSee(staffPermissions)"
+        [routerLink]="['/' + APP_ROUTES.addStudentsGroup]"
+      >
+        <button class="btn btn-primary" type="button">Dodaj grupę</button>
+      </a>
+    </div>
+  </div>
+</div>
+<div class="container-fluid mt--5">
+  <div class="card shadow">
+    <div class="form-group">
+      <input class="form-control" placeholder="Wyszukaj" />
+      <div *ngFor="let group of groups; let i = index" class="groupDiv">
+        <div class="accordion">
+          <div class="card groupTab">
+            <div class="card-header groupHeader" id="headingOne">
+              <h2 class="mb-0">
+                <button
+                  class="btn btn-link"
+                  type="button"
+                  data-toggle="collapse"
+                  [attr.data-target]="'#groupCollapse' + i"
+                >
+                  {{ group.name }}
+                </button>
+              </h2>
+            </div>
+            <div id="{{ 'groupCollapse' + i }}" class="collapse">
+              <div class="card-body">
+                Kursanci:
+
+                <ng-select
+                  [(ngModel)]="group.students"
+                  [items]="allStudents"
+                  [multiple]="true"
+                  bindLabel="name"
+                  [selectableGroup]="true"
+                  [selectableGroupAsModel]="false"
+                  [closeOnSelect]="false"
+                  notFoundText="Nie przypisano jeszcze kursantów"
+                >
+                  <ng-template
+                    ng-optgroup-tmp
+                    let-item="item"
+                    let-item$="item$"
+                    let-index="index"
+                  >
+                  </ng-template>
+                </ng-select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
