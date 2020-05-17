@@ -6,29 +6,7 @@ from apps.organisations.serializers import OrganisationSerializer
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
-
-
-class UserOrganisationSerializerMixin:
-    def create(self, validated_data):
-        org_uuid = validated_data.pop('organisation_uuid')
-        user = super().create(validated_data)
-
-        organisation = Organisation.objects.get(id=org_uuid)
-
-        user_organisation = UserOrganisation.objects.create(
-            user=user,
-            organisation=organisation,
-            is_owner=False,
-            is_active=False
-        )
-        user_organisation.full_clean()
-        user_organisation.save()
-
-        return user
-
-
-class BaseProfileSerializer(UserPasswordSerializerMixin, UserOrganisationSerializerMixin, BaseModelSerializer):
-    pass
+from .base import BaseProfileSerializer
 
 
 class RegisterStudentSerializer(BaseProfileSerializer):

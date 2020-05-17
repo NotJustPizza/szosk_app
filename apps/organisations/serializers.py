@@ -13,3 +13,9 @@ class OrganisationSerializer(BaseModelSerializer):
             'users',
             'default_billing'
         ]
+        action_fields = {
+            'list': [
+                'uuid',
+                'name'
+            ]
+        }

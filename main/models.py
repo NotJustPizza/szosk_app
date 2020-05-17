@@ -42,9 +42,8 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     is_staff = models.BooleanField(default=False)
 
     field_permissions = {
-        'pesel': {
-            'view': rules.is_not_authenticated | rules.is_self_or_superuser,
-        }
+        # We need to allow access for users registering via form
+        'pesel': rules.is_not_authenticated | rules.is_self_or_superuser
     }
 
     objects = UserManager()

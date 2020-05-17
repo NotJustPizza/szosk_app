@@ -16,10 +16,8 @@ class Organisation(BaseModel):
     is_active = models.BooleanField(default=False)
 
     field_permissions = {
-        'default_billing': {
-            # TODO: Those permissions are to wide
-            'view': rules.is_not_authenticated | rules.is_self_or_superuser
-        }
+        # We need to allow access for users registering via form
+        'default_billing': rules.is_not_authenticated | rules.is_self_or_superuser
     }
 
 
