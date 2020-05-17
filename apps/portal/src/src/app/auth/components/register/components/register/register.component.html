@@ -80,6 +80,25 @@
             </div>
 
             <div class="form-group">
+              <label>Numer profilu kandydata na kierowcę</label>
+              <input
+                formControlName="pkk"
+                class="form-control"
+                placeholder="Numer profilu kandydata na kierowcę"
+                type="text"
+              />
+            <app-validation
+              [control]="formControls.pkk"
+              [submit]="submit"
+              [requiredMessage]="'Numer profilu kandydata na kierowcę jest wymagany'"
+              [minLengthMessage]="
+                'Numer profilu kandydata na kierowcę powinien skladać się z przynajmniej dwudziestu znaków'
+              "
+            >
+            </app-validation>
+          </div>
+
+            <div class="form-group">
               <label>Województwo</label>
               <ng-select
                 formControlName="addressVoivodeship"

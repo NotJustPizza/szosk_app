@@ -30,6 +30,7 @@ export class RegisterComponent extends BaseRegister {
       name: ['', [Validators.required, Validators.minLength(2)]],
       surname: ['', [Validators.required, Validators.minLength(2)]],
       pesel: ['', [Validators.required, ValidatePesel]],
+      pkk: ['', [Validators.required, Validators.minLength(20)]],
       addressVoivodeship: ['', Validators.required],
       addressStreet: ['', [Validators.required, Validators.minLength(2)]],
       addressNumber: ['', Validators.required],
