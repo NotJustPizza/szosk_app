@@ -6,6 +6,12 @@
   <div *ngIf="control.errors.minlength">
     {{ minLengthMessage }}
   </div>
+  <div *ngIf="control.errors.min">
+    {{ minMessage }}
+  </div>
+  <div *ngIf="control.errors.max">
+    {{ maxMessage }}
+  </div>
   <div *ngIf="!control.errors.required && control.errors.invalidPesel">
     {{ invalidPeselMessage }}
   </div>

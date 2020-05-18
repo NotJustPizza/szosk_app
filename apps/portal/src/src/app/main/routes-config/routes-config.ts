@@ -4,6 +4,7 @@ export enum APP_ROUTES {
   // auth
   register = 'rejestracja',
   employeeRegister = 'rejestracjaPracownika',
+  ownerRegister = 'rejestracjaWlasciciela',
   login = 'zaloguj',
   employeeCreatesUser = 'rejestracjaPrzezPracownika',
   newPassword = 'noweHaslo',

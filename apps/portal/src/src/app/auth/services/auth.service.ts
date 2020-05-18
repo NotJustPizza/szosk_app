@@ -35,6 +35,30 @@ export class AuthService {
     return user;
   }
 
+  public registerOwner(pesel, password, name, surname, email, phone, organisationName, defaultBilling,
+    addressVoivodeship, addressStreet, addressNumber,  addressCity, addressCode) {
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    const params = {
+      pesel: pesel,
+      password: password,
+      name: name,
+      surname: surname,
+      email: email,
+      phone: phone,
+      address_voivodeship: addressVoivodeship,
+      address_street: addressStreet,
+      address_number: addressNumber,
+      address_city: addressCity,
+      address_code: addressCode,
+      organisation: {
+        name: organisationName,
+        default_billing: defaultBilling
+      }
+    };
+    return this.http
+      .post(`${this.backendUrl}/api/v1/actions/registers/owner`, params, options);
+  }
+
   public registerStudent(pesel, password, name, surname, email, phone, pkk, organisationUuid,
     addressVoivodeship, addressStreet, addressNumber,  addressCity, addressCode) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
