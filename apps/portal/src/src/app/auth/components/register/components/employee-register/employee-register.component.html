@@ -334,23 +334,27 @@
                   >
                   </app-validation>
                 </div>
-                <div class="row my-4">
-                  <div class="col-12">
-                    <div
-                      class="custom-control custom-control-alternative custom-checkbox"
+                <div class="form-group">
+                  <label>Zgoda</label>
+                  <div class="custom-control custom-checkbox">
+                    <input
+                      formControlName="privacyPolicyCheckbox"
+                      id="privacyPolicyCheckboxId"
+                      class="custom-control-input"
+                      type="checkbox"
+                    />
+                    <label
+                      class="custom-control-label"
+                      for="privacyPolicyCheckboxId"
+                      >Akceptuję <a href="#!">Politykę Prywatności</a></label
                     >
-                      <input
-                        class="custom-control-input"
-                        id="customCheckRegister"
-                        type="checkbox"
-                      />
-                      <label class="custom-control-label" for="customCheckRegister">
-                        <span class="text-muted"
-                          >Akceptuję <a href="#!">Politykę Prywatności</a></span
-                        >
-                      </label>
                     </div>
-                  </div>
+                    <app-validation
+                    [control]="formControls.privacyPolicyCheckbox"
+                    [submit]="submit"
+                    [requiredMessage]="'Zgoda jest wymagana'"
+                  >
+                  </app-validation>
                 </div>
               <div class="text-center">
                 <button

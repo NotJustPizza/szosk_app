@@ -47,6 +47,7 @@ export class RegisterComponent extends BaseRegister {
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
+      privacyPolicyCheckbox: [false, Validators.requiredTrue]
     });
   }
 

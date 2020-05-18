@@ -48,8 +48,9 @@ export class EmployeeRegisterComponent extends BaseRegister {
       phone: ['', [Validators.required, ValidatePhone]],
       position: ['', [Validators.required, Validators.minLength(2)]],
       instructorCheckbox: [false, Validators.required],
-      instructorNumber: ['', [Validators.minLength(6), Validators.maxLength(6)]],
+      instructorNumber: ['', Validators.minLength(6)],
       password: ['', [Validators.required, Validators.minLength(8)]],
+      privacyPolicyCheckbox: [false, Validators.requiredTrue]
     });
   }
 
