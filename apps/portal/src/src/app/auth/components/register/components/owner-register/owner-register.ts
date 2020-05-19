@@ -35,20 +35,20 @@ export class OwnerRegisterComponent extends BaseRegister {
 
   private initForm() {
     this.registerForm = this.formBuilder.group({
-      name: [''],
-      surname: [''],
-      organisationName: [''],
-      defaultBilling: [''],
-      pesel: [''],
-      addressVoivodeship: [''],
-      addressStreet: [''],
-      addressNumber: [''],
-      addressCity: [''],
-      addressCode: [''],
-      email: [''],
-      phone: [''],
-      password: [''],
-      privacyPolicyCheckbox: [false]
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      surname: ['', [Validators.required, Validators.minLength(2)]],
+      organisationName: ['', [Validators.required, Validators.minLength(2)]],
+      defaultBilling: ['', [Validators.required, Validators.min(1), Validators.max(10000)]],
+      pesel: ['', [Validators.required, ValidatePesel]],
+      addressVoivodeship: ['', Validators.required],
+      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
+      addressNumber: ['', Validators.required],
+      addressCity: ['', [Validators.required, Validators.minLength(2)]],
+      addressCode: ['', [Validators.required, ValidateAddressCode]],
+      email: ['', [Validators.required, ValidateEmail]],
+      phone: ['', [Validators.required, ValidatePhone]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      privacyPolicyCheckbox: [false, Validators.requiredTrue]
     });
   }
 
