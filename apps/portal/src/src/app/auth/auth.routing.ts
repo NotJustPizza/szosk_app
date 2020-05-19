@@ -6,9 +6,11 @@ import { RegisterComponent } from './components/register/components/register/reg
 import { UserConfirmsAccountComponent } from './components/register/components/user-confirms-account/user-confirms-account.component';
 import { EmployeeRegisterComponent } from './components/register/components/employee-register/employee-register';
 import { OwnerRegisterComponent } from './components/register/components/owner-register/owner-register';
+import { StudentRegisterComponent } from './components/register/components/student-register/student-register.component';
 
 export const AuthRoutes: Routes = [
     { path: `${APP_ROUTES.register}`, component: RegisterComponent },
+    { path: `${APP_ROUTES.studentRegister}`, component: StudentRegisterComponent },
     { path: `${APP_ROUTES.employeeRegister}`, component: EmployeeRegisterComponent },
     { path: `${APP_ROUTES.ownerRegister}`, component: OwnerRegisterComponent },
     { path: `${APP_ROUTES.login}`, component: LoginComponent },

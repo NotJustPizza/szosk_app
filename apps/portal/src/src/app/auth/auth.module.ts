@@ -12,6 +12,7 @@ import { RegisterComponent } from './components/register/components/register/reg
 import { UserConfirmsAccountComponent } from './components/register/components/user-confirms-account/user-confirms-account.component';
 import { EmployeeRegisterComponent } from './components/register/components/employee-register/employee-register';
 import { OwnerRegisterComponent } from './components/register/components/owner-register/owner-register';
+import { StudentRegisterComponent } from './components/register/components/student-register/student-register.component';
 
 @NgModule({
   imports: [
@@ -27,6 +28,7 @@ import { OwnerRegisterComponent } from './components/register/components/owner-r
     LoginComponent,
     RegisterComponent,
     OwnerRegisterComponent,
+    StudentRegisterComponent,
     EmployeeCreatesUserComponent,
     UserConfirmsAccountComponent,
     EmployeeRegisterComponent
