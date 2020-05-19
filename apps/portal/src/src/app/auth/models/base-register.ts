@@ -4,6 +4,8 @@ import { AuthService } from '../services/auth.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { OrganisationService } from '../services/organisation.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 
 export class BaseRegister {
   public registerForm: FormGroup;
@@ -65,4 +67,69 @@ export class BaseRegister {
     return this.registerForm.controls;
   }
 
+  getAllFieldsErrors(fields) {
+    const result = {};
+    function recurse (cur, prop) {
+        if (Object(cur) !== cur) {
+            result[prop] = cur;
+        } else if (Array.isArray(cur)) {
+             for (let i = 0, l = cur.length; i < l; i++) {
+                 recurse(cur[i], prop);
+            if (l === 0) {
+                result[prop] = [];
+            }
+          }
+        } else {
+            let isEmpty = true;
+            // tslint:disable-next-line: forin
+            for (const p in cur) {
+                isEmpty = false;
+                recurse(cur[p], prop ? prop + '_' + p : p);
+            }
+            if (isEmpty && prop) {
+                result[prop] = {};
+            }
+        }
+    }
+    recurse(fields, '');
+    return result;
+}
+
+  showErrorMessage(fields) {
+    const errorsMap = {
+      'exists': {'message': 'Dane są już używane: ', 'fields': []},
+      'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
+      'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []}
+    };
+    const fieldNamesMap = {
+      'name': 'Imię',
+      'surname': 'Nazwisko',
+      'pesel': 'Pesel',
+      'email': 'Email',
+      'phone': 'Numer telefonu',
+      'irn': 'Numer uprawnień instruktora',
+      'organisation_name': 'Nazwa ośrodka',
+      'organisation_default_billing': 'Domyślna cena kursu (w zł)',
+    };
+    const fieldsErrors = this.getAllFieldsErrors(fields);
+    // tslint:disable-next-line: forin
+    for (const fieldKey in fieldsErrors) {
+      const error = fieldsErrors[fieldKey];
+      const fieldName = fieldKey in fieldNamesMap ? fieldNamesMap[fieldKey] : fieldKey;
+      for (const errorKey in errorsMap) {
+        if (error.includes(errorKey)) {
+          errorsMap[errorKey].fields.push(fieldName);
+        }
+      }
+    }
+    let errorMessage = '';
+    // tslint:disable-next-line: forin
+    for (const errorKey in errorsMap) {
+      const key = errorsMap[errorKey];
+      if (key.fields.length > 0) {
+        errorMessage = errorMessage.concat(key.message, key.fields, '. ');
+      }
+    }
+    this.alertService.error(errorMessage, autoCloseOptions);
+  }
 }

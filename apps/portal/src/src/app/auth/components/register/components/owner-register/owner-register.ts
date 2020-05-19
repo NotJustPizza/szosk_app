@@ -35,20 +35,20 @@ export class OwnerRegisterComponent extends BaseRegister {
 
   private initForm() {
     this.registerForm = this.formBuilder.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      surname: ['', [Validators.required, Validators.minLength(2)]],
-      organisationName: ['', [Validators.required, Validators.minLength(2)]],
-      defaultBilling: ['', [Validators.required, Validators.min(1), Validators.max(10000)]],
-      pesel: ['', [Validators.required, ValidatePesel]],
-      addressVoivodeship: ['', Validators.required],
-      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
-      addressNumber: ['', Validators.required],
-      addressCity: ['', [Validators.required, Validators.minLength(2)]],
-      addressCode: ['', [Validators.required, ValidateAddressCode]],
-      email: ['', [Validators.required, ValidateEmail]],
-      phone: ['', [Validators.required, ValidatePhone]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      privacyPolicyCheckbox: [false, Validators.requiredTrue]
+      name: [''],
+      surname: [''],
+      organisationName: [''],
+      defaultBilling: [''],
+      pesel: [''],
+      addressVoivodeship: [''],
+      addressStreet: [''],
+      addressNumber: [''],
+      addressCity: [''],
+      addressCode: [''],
+      email: [''],
+      phone: [''],
+      password: [''],
+      privacyPolicyCheckbox: [false]
     });
   }
 
@@ -68,26 +68,14 @@ export class OwnerRegisterComponent extends BaseRegister {
          this.formControls.addressStreet.value, this.formControls.addressNumber.value, this.formControls.addressCity.value,
          this.formControls.addressCode.value)
       .subscribe(
-        (response) => {
-          console.log(response);
-          this.alertService.success('Utworzono konto', autoCloseOptions);
-          this.router.navigate(['/' + APP_ROUTES.login]);
+        (response: Response) => {
+            this.alertService.success('Utworzono konto', autoCloseOptions);
+            this.router.navigate(['/' + APP_ROUTES.login]);
         },
         (error: HttpErrorResponse) => {
-          this.alertService.warn('Podano nieprawidłowe dane', autoCloseOptions);
-          console.log(error.error);
-          console.log(error.headers);
-          console.log(error.message);
-          console.log(error.name);
-          console.log(error.ok);
-          console.log(error.status);
-          console.log(error.statusText);
-          console.log(error.type);
-          console.log("Błąd");
           this.loading = false;
           this.invalidCredentials = true;
-        }
-      );
+          this.showErrorMessage(error.error);
+        });
   }
-
 }

@@ -67,25 +67,14 @@ export class StudentRegisterComponent extends BaseRegister {
          this.formControls.addressStreet.value, this.formControls.addressNumber.value, this.formControls.addressCity.value,
          this.formControls.addressCode.value)
       .subscribe(
-        (response) => {
-          console.log(response);
-          this.alertService.success('Utworzono konto', autoCloseOptions);
-          this.router.navigate(['/' + APP_ROUTES.login]);
+        (response: Response) => {
+            this.alertService.success('Utworzono konto', autoCloseOptions);
+            this.router.navigate(['/' + APP_ROUTES.login]);
         },
         (error: HttpErrorResponse) => {
-          this.alertService.warn('Podano nieprawidłowe dane', autoCloseOptions);
-          console.log(error.error);
-          console.log(error.headers);
-          console.log(error.message);
-          console.log(error.name);
-          console.log(error.ok);
-          console.log(error.status);
-          console.log(error.statusText);
-          console.log(error.type);
-          console.log("Błąd");
           this.loading = false;
           this.invalidCredentials = true;
-        }
-      );
+          this.showErrorMessage(error.error);
+        });
   }
 }
