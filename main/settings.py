@@ -45,16 +45,21 @@ INSTALLED_APPS = [
     'rules',
     'knox',
     'phonenumber_field',
+    'field_permissions',
     'apps.portal',
     'apps.organisations',
     'apps.categories',
-    'apps.messages',
-    'apps.payments',
-    'apps.instructors',
     'apps.students',
+    'apps.groups',
+    'apps.employees',
+    'apps.instructors',
     'apps.vehicles',
     'apps.drives',
     'apps.lectures',
+    'apps.topics',
+    'apps.registers',
+    'apps.payments',
+    'apps.messages',
     'main',
 ]
 
@@ -62,6 +67,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django_currentuser.middleware.ThreadLocalUserMiddleware',
 ]
 
 ROOT_URLCONF = 'main.urls'

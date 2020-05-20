@@ -12,13 +12,16 @@ import { TableComponent } from './components/table/table/table.component';
 import { ValidationComponent } from './components/validation/validation.component';
 import { AlertComponent } from './components/alert/alert.component';
 import { FiltersComponent } from './components/filters/filters.component';
+import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
 
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
     NgbModule,
-    FormsModule
+    FormsModule,
+    RecaptchaFormsModule,
+    RecaptchaModule.forRoot()
   ],
   declarations: [
     FooterComponent,
@@ -41,7 +44,9 @@ import { FiltersComponent } from './components/filters/filters.component';
     TableComponent,
     ValidationComponent,
     AlertComponent,
-    FiltersComponent
+    FiltersComponent,
+    RecaptchaFormsModule,
+    RecaptchaModule
   ]
 })
 export class SharedModule { }

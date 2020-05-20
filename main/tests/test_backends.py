@@ -1,22 +1,14 @@
 from django.contrib.auth.models import Permission
-from .cases import BaseTestCase
+from .utils.cases import BaseTestCase
 from ..backends import ModelBackend, ObjectBackend
 from ..models import User, ResetToken
 
 
 class ModelBackendTestCase(BaseTestCase):
-
     def setUp(self):
+        super().setUp()
         self.model_backend = ModelBackend()
-        name, surname = self.fake.name_tuple()
-        self.user = User.objects.create_user(
-            pesel=self.fake.pesel(),
-            password=self.fake.password(),
-            email=self.fake.email(),
-            phone=self.fake.e164(),
-            name=name,
-            surname=surname
-        )
+        self.user, _ = self.create_user()
 
     def __add_and_test_added_permissions_helper(self, app_label: str, permission_codename: str) -> None:
         permission = Permission.objects.get(codename=permission_codename)
@@ -60,29 +52,14 @@ class ModelBackendTestCase(BaseTestCase):
 
 
 class ObjectBackendTestCase(BaseTestCase):
-
     def setUp(self):
+        super().setUp()
         self.object_backend = ObjectBackend()
-        name, surname = self.fake.name_tuple()
-        self.user = User.objects.create_user(
-            pesel=self.fake.pesel(),
-            password=self.fake.password(),
-            email=self.fake.email(),
-            phone=self.fake.e164(),
-            name=name,
-            surname=surname
-        )
+
+        self.user, _ = self.create_user()
         self.reset_token = ResetToken(user=self.user)
 
-        other_name, other_surname = self.fake.name_tuple()
-        self.other_user = User.objects.create_user(
-            pesel=self.fake.pesel(),
-            password=self.fake.password(),
-            email=self.fake.email(),
-            phone=self.fake.e164(),
-            name=other_name,
-            surname=other_surname
-        )
+        self.other_user, _ = self.create_user()
         self.other_reset_token = ResetToken(user=self.other_user)
 
     def test_authenticate(self):

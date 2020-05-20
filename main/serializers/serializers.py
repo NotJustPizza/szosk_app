@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from rest_framework.authtoken.serializers import AuthTokenSerializer
-from rest_framework_nested import serializers as nested_serializers
-from .models import User, ResetToken
+from main.models import User, ResetToken
+from .base import BaseModelSerializer, BaseNestedModelSerializer
 
 
 # Used by Swagger
@@ -15,11 +15,7 @@ class AuthTokenResponseSerializer(serializers.Serializer):
     token = serializers.CharField(max_length=64, min_length=64)
 
 
-class BaseModelSerializer(serializers.HyperlinkedModelSerializer):
-    uuid = serializers.ReadOnlyField()
-
-
-class ResetTokenSerializer(nested_serializers.NestedHyperlinkedModelSerializer):
+class ResetTokenSerializer(BaseNestedModelSerializer):
     parent_lookup_kwargs = {
         'user_pk': 'user__id'
     }
@@ -36,7 +32,6 @@ class ResetTokenSerializer(nested_serializers.NestedHyperlinkedModelSerializer):
 
 
 class UserSerializer(BaseModelSerializer):
-    pesel = serializers.ReadOnlyField()
     is_active = serializers.ReadOnlyField()
     reset_tokens = ResetTokenSerializer(many=True, read_only=True)
 
@@ -48,13 +43,9 @@ class UserSerializer(BaseModelSerializer):
             'pesel',
             'name',
             'surname',
+            'email',
             'phone',
             'is_active',
             'reset_tokens'
         ]
-
-
-
-
-
 

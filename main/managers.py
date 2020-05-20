@@ -9,6 +9,7 @@ class UserManager(BaseUserManager):  # type: ignore
             raise ValueError('The given pesel must be set!')
         user = self.model(pesel=pesel, **extra_fields)
         user.set_password(password)
+        user.is_active = True
         user.full_clean()
         user.save(using=self._db)
         return user
