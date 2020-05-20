@@ -6,8 +6,20 @@
   padding: 0;
   margin: 0;
   border-bottom: 1px solid black;
+  cursor: pointer;
 }
 
 .groupDiv {
   padding-top: 10px;
+}
+
+.tab-content {
+  padding: 1.25rem;
+  border: 1px solid #e6ecf1;
+  border-radius: .25rem;
+  background-color: #f5f7f9;
+}
+
+.saveStudentsBtn {
+  margin-top: 28px;
 }
