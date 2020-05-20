@@ -48,7 +48,8 @@ export class StudentRegisterComponent extends BaseRegister {
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      privacyPolicyCheckbox: [false, Validators.requiredTrue]
+      privacyPolicyCheckbox: [false, Validators.requiredTrue],
+      captcha: [null, Validators.required]
     });
   }
 
@@ -59,6 +60,7 @@ export class StudentRegisterComponent extends BaseRegister {
     if (this.registerForm.invalid) {
       return;
     }
+
     this.loading = true;
     this.invalidCredentials = false;
     const student: StudentRegisterModel = {

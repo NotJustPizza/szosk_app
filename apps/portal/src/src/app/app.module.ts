@@ -11,6 +11,7 @@ import { AuthService } from './auth/services/auth.service';
 import { ErrorInterceptor } from './auth/helpers/error.interceptor';
 import { TokenInterceptor } from './auth/helpers/token.interceptor';
 import { CookieService } from 'ngx-cookie-service';
+import { RecaptchaV3Module, RECAPTCHA_SETTINGS, RecaptchaSettings, RECAPTCHA_LANGUAGE } from 'ng-recaptcha';
 
 @NgModule({
   imports: [
@@ -22,7 +23,8 @@ import { CookieService } from 'ngx-cookie-service';
     AppRoutingModule,
     LayoutModule,
     ReactiveFormsModule,
-    RouterModule
+    RouterModule,
+    RecaptchaV3Module,
   ],
   declarations: [
     AppComponent
@@ -32,6 +34,15 @@ import { CookieService } from 'ngx-cookie-service';
     CookieService,
     { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+    {
+      provide: RECAPTCHA_SETTINGS,
+      // This reCAPTCHA siteKey is for testing purposes only.
+      useValue: { siteKey: '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' } as RecaptchaSettings,
+    },
+    {
+      provide: RECAPTCHA_LANGUAGE,
+      useValue: 'pl',
+    },
   ],
   bootstrap: [AppComponent]
 })
