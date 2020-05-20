@@ -50,7 +50,8 @@ export class EmployeeRegisterComponent extends BaseRegister {
       instructorCheckbox: [false, Validators.required],
       instructorNumber: ['', Validators.minLength(6)],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      privacyPolicyCheckbox: [false, Validators.requiredTrue]
+      privacyPolicyCheckbox: [false, Validators.requiredTrue],
+      captcha: [null, Validators.required]
     });
   }
 

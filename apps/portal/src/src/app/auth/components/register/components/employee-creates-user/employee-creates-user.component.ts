@@ -79,7 +79,7 @@ export class EmployeeCreatesUserComponent extends BaseRegister {
       permissionsSelect: [permissionsSelect, Validators.required],
       position: [position, [Validators.required, Validators.minLength(2)]],
       instructorCheckbox: [instructorCheckbox, Validators.required],
-      instructorNumber: [instructorNumber, [Validators.minLength(6), Validators.maxLength(6)]],
+      instructorNumber: [instructorNumber, [Validators.minLength(6), Validators.maxLength(6)]]
     });
   }
 
