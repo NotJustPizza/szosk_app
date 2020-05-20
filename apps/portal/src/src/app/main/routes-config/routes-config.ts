@@ -3,7 +3,9 @@ import { Roles } from 'src/app/auth/models/user';
 export enum APP_ROUTES {
   // auth
   register = 'rejestracja',
+  studentRegister = 'rejestracjaKursanta',
   employeeRegister = 'rejestracjaPracownika',
+  ownerRegister = 'rejestracjaWlasciciela',
   login = 'zaloguj',
   employeeCreatesUser = 'rejestracjaPrzezPracownika',
   newPassword = 'noweHaslo',

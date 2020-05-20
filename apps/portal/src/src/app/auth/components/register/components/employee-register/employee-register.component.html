@@ -12,7 +12,7 @@
         <div class="card shadow">
           <div class="tab-content">
             <div class="text-center text-muted mb-4">
-              <h3 class="text-muted">Rejestracja pracownika</h3>
+              <h3 class="text-muted">Rejestracja pracownika ośrodka</h3>
             </div>
             <form role="form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
               <div class="form-group">
@@ -26,7 +26,7 @@
                   [selectableGroupAsModel]="false"
                   [closeOnSelect]="false"
                   notFoundText="Nie znaleziono"
-                  bindValue="id"
+                  bindValue="uuid"
                   [closeOnSelect]="true"
                 >
                   <ng-template
@@ -113,7 +113,7 @@
                 <ng-select
                   formControlName="addressVoivodeship"
                   [items]="voivodeships"
-                  [multiple]="true"
+                  [multiple]="false"
                   bindLabel="name"
                   [selectableGroup]="true"
                   [selectableGroupAsModel]="false"
@@ -252,9 +252,30 @@
                   <app-validation
                     [control]="formControls.position"
                     [submit]="submit"
+                    [requiredMessage]="'Stanowisko jest wymagane'"
+                    [minLengthMessage]="
+                     'Stanowisko powinno skladać się z przynajmniej dwóch znaków'
+                    "
                   >
                   </app-validation>
                 </div>
+
+                <div class="form-group">
+                  <label>Numer telefonu</label>
+                  <input
+                    formControlName="phone"
+                    class="form-control"
+                    placeholder="Numer telefonu"
+                    type="tel"
+                  />
+                <app-validation
+                  [control]="formControls.phone"
+                  [submit]="submit"
+                  [requiredMessage]="'Numer telefonu jest wymagany'"
+                  [invalidPhoneMessage]="'Numer telefonu powinien być postaci +<numer kierunkowy><numer>, na przykład +48123321231'"
+                >
+                </app-validation>
+              </div>
 
                 <div class="row">
                     <div class="col">
@@ -295,7 +316,46 @@
                         </div>
                     </div>
                   </div>
-
+                  <div class="form-group">
+                    <label>Hasło</label>
+                    <input
+                      formControlName="password"
+                      class="form-control"
+                      placeholder="Hasło"
+                      type="password"
+                    />
+                  <app-validation
+                    [control]="formControls.password"
+                    [submit]="submit"
+                    [requiredMessage]="'Hasło jest wymagane'"
+                    [minLengthMessage]="
+                      'Hasło powinno skladać się z przynajmniej ośmiu znaków'
+                    "
+                  >
+                  </app-validation>
+                </div>
+                <div class="form-group">
+                  <label>Zgoda</label>
+                  <div class="custom-control custom-checkbox">
+                    <input
+                      formControlName="privacyPolicyCheckbox"
+                      id="privacyPolicyCheckboxId"
+                      class="custom-control-input"
+                      type="checkbox"
+                    />
+                    <label
+                      class="custom-control-label"
+                      for="privacyPolicyCheckboxId"
+                      >Akceptuję <a href="#!">Politykę Prywatności</a></label
+                    >
+                    </div>
+                    <app-validation
+                    [control]="formControls.privacyPolicyCheckbox"
+                    [submit]="submit"
+                    [requiredMessage]="'Zgoda jest wymagana'"
+                  >
+                  </app-validation>
+                </div>
               <div class="text-center">
                 <button
                   [disabled]="loading"

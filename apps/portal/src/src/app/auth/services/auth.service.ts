@@ -1,13 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { User, Roles } from '../models/user';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { SESSION_COOKIE_NAME } from 'src/app/config';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { PlatformLocation } from '@angular/common';
+import { EmployeeRegisterModel } from '../models/employee-register-model';
+import { OwnerRegisterModel } from '../models/owner-register-model';
+import { StudentRegisterModel } from '../models/student-register-model';
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -33,6 +36,73 @@ export class AuthService {
     user.expiry = new Date(user.expiry);
 
     return user;
+  }
+
+  public registerOwner(owner: OwnerRegisterModel) {
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    const params = {
+      pesel: owner.pesel,
+      password: owner.password,
+      name: owner.name,
+      surname: owner.surname,
+      email: owner.email,
+      phone: owner.phone,
+      address_voivodeship: owner.addressVoivodeship,
+      address_street: owner.addressStreet,
+      address_number: owner.addressNumber,
+      address_city: owner.addressCity,
+      address_code: owner.addressCode,
+      organisation: {
+        name: owner.organisation.name,
+        default_billing: owner.organisation.default_billing
+      }
+    };
+    return this.http
+      .post(`${this.backendUrl}/api/v1/actions/registers/owner`, params, options);
+  }
+
+  public registerStudent(student: StudentRegisterModel) {
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    const params = {
+      pesel: student.pesel,
+      password: student.password,
+      name: student.name,
+      surname: student.surname,
+      email: student.email,
+      phone: student.phone,
+      address_voivodeship: student.addressVoivodeship,
+      address_street: student.addressStreet,
+      address_number: student.addressNumber,
+      address_city: student.addressCity,
+      address_code: student.addressCode,
+      organisation_uuid: student.organisationUuid,
+      pkk: student.pkk
+    };
+    return this.http
+      .post(`${this.backendUrl}/api/v1/actions/registers/student`, params, options);
+  }
+
+  public registerEmployee(employee: EmployeeRegisterModel) {
+    const employeeType = employee.instructor ? 'instructor' : 'employee';
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    const params = {
+      pesel: employee.pesel,
+      password: employee.password,
+      name: employee.name,
+      surname: employee.surname,
+      email: employee.email,
+      phone: employee.phone,
+      address_voivodeship: employee.addressVoivodeship,
+      address_street: employee.addressStreet,
+      address_number: employee.addressNumber,
+      address_city: employee.addressCity,
+      address_code: employee.addressCode,
+      organisation_uuid: employee.organisationUuid,
+      position: employee.position,
+      irn: employee.instructorNumber
+    };
+    return this.http
+      .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
   public login(username, password) {

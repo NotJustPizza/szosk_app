@@ -8,6 +8,11 @@ import { ValidatePhone } from '../../../../../shared/components/validation/valid
 import { ValidateAddressCode } from '../../../../../shared/components/validation/validators/addresscode-validator';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { BaseRegister } from 'src/app/auth/models/base-register';
+import { OrganisationService } from 'src/app/auth/services/organisation.service';
+import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
+import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
+import { HttpErrorResponse } from '@angular/common/http';
+import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
 
 @Component({
   selector: 'app-employee-register',
@@ -16,33 +21,16 @@ import { BaseRegister } from 'src/app/auth/models/base-register';
 })
 export class EmployeeRegisterComponent extends BaseRegister {
   instructorCheckbox = false;
-  organisations = [
-    { id: 1, name: 'ABC' },
-    { id: 2, name: 'XYZ' },
-    { id: 3, name: 'GFH' },
-    { id: 4, name: 'JKL' },
-    { id: 5, name: 'QWERTY' },
-  ];
-
   constructor(
     protected formBuilder: FormBuilder,
     protected authService: AuthService,
+    protected organisationService: OrganisationService,
     protected alertService: AlertService,
     protected router: Router,
-    private route: ActivatedRoute,
+    protected route: ActivatedRoute,
   ) {
-    super(formBuilder, authService, alertService, router);
+    super(formBuilder, authService, organisationService, alertService, router, route);
     this.initForm();
-    this.route.queryParams.subscribe(param => {
-      const organisationName = param['organisationName'];
-      if (organisationName) {
-        const organisation = [this.organisations.find(x => x.name.toLowerCase().trim() === organisationName.toLowerCase().trim())];
-        if (organisation[0] !== undefined) {
-          this.registerForm.controls['organisation'].setValue(organisation[0].id);
-          this.organisations = organisation;
-        }
-      }
-    });
   }
 
   private initForm() {
@@ -58,9 +46,53 @@ export class EmployeeRegisterComponent extends BaseRegister {
       addressCode: ['', [Validators.required, ValidateAddressCode]],
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
-      position: [''],
+      position: ['', [Validators.required, Validators.minLength(2)]],
       instructorCheckbox: [false, Validators.required],
-      instructorNumber: ['', [Validators.minLength(6), Validators.maxLength(6)]],
+      instructorNumber: ['', Validators.minLength(6)],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      privacyPolicyCheckbox: [false, Validators.requiredTrue]
     });
+  }
+
+  onSubmit() {
+    this.submit = true;
+    this.registerForm.markAllAsTouched();
+
+    if (this.registerForm.invalid) {
+      return;
+    }
+    this.loading = true;
+    this.invalidCredentials = false;
+    const employee: EmployeeRegisterModel = {
+      id: 0,
+      password: this.formControls.password.value,
+      name: this.formControls.name.value,
+      surname: this.formControls.surname.value,
+      pesel: this.formControls.pesel.value,
+      addressVoivodeship: this.formControls.addressVoivodeship.value,
+      addressStreet: this.formControls.addressStreet.value,
+      addressNumber: this.formControls.addressNumber.value,
+      addressCity: this.formControls.addressCity.value,
+      addressCode: this.formControls.addressCode.value,
+      email: this.formControls.email.value,
+      phone: this.formControls.phone.value,
+      organisationUuid: this.formControls.organisation.value,
+      permissions: [],
+      position: this.formControls.position.value,
+      instructor: this.formControls.instructorCheckbox.value,
+      instructorNumber: this.formControls.instructorNumber.value
+    };
+    this.authService
+      .registerEmployee(employee)
+      .subscribe(
+        (response: Response) => {
+            this.alertService.success('Utworzono konto', autoCloseOptions);
+            this.router.navigate(['/' + APP_ROUTES.login]);
+        },
+        (error: HttpErrorResponse) => {
+          this.loading = false;
+          this.invalidCredentials = true;
+          this.showErrorMessage(error.error);
+        });
   }
 }

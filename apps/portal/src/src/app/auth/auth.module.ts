@@ -11,6 +11,8 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { RegisterComponent } from './components/register/components/register/register.component';
 import { UserConfirmsAccountComponent } from './components/register/components/user-confirms-account/user-confirms-account.component';
 import { EmployeeRegisterComponent } from './components/register/components/employee-register/employee-register';
+import { OwnerRegisterComponent } from './components/register/components/owner-register/owner-register';
+import { StudentRegisterComponent } from './components/register/components/student-register/student-register.component';
 
 @NgModule({
   imports: [
@@ -25,6 +27,8 @@ import { EmployeeRegisterComponent } from './components/register/components/empl
   declarations: [
     LoginComponent,
     RegisterComponent,
+    OwnerRegisterComponent,
+    StudentRegisterComponent,
     EmployeeCreatesUserComponent,
     UserConfirmsAccountComponent,
     EmployeeRegisterComponent
