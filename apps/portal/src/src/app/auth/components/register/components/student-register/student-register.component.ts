@@ -12,6 +12,7 @@ import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { OrganisationService } from 'src/app/auth/services/organisation.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
+import { StudentRegisterModel } from 'src/app/auth/models/student-register-model';
 
 @Component({
   selector: 'app-student-register',
@@ -60,12 +61,24 @@ export class StudentRegisterComponent extends BaseRegister {
     }
     this.loading = true;
     this.invalidCredentials = false;
+    const student: StudentRegisterModel = {
+      id: 0,
+      password: this.formControls.password.value,
+      name: this.formControls.name.value,
+      surname: this.formControls.surname.value,
+      pesel: this.formControls.pesel.value,
+      addressVoivodeship: this.formControls.addressVoivodeship.value,
+      addressStreet: this.formControls.addressStreet.value,
+      addressNumber: this.formControls.addressNumber.value,
+      addressCity: this.formControls.addressCity.value,
+      addressCode: this.formControls.addressCode.value,
+      email: this.formControls.email.value,
+      phone: this.formControls.phone.value,
+      organisationUuid: this.formControls.organisation.value,
+      pkk: this.formControls.pkk.value
+    };
     this.authService
-      .registerStudent(this.formControls.pesel.value, this.formControls.password.value, this.formControls.name.value,
-         this.formControls.surname.value, this.formControls.email.value, this.formControls.phone.value,
-         this.formControls.pkk.value, this.formControls.organisation.value, this.formControls.addressVoivodeship.value,
-         this.formControls.addressStreet.value, this.formControls.addressNumber.value, this.formControls.addressCity.value,
-         this.formControls.addressCode.value)
+      .registerStudent(student)
       .subscribe(
         (response: Response) => {
             this.alertService.success('Utworzono konto', autoCloseOptions);

@@ -12,6 +12,7 @@ import { OrganisationService } from 'src/app/auth/services/organisation.service'
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { HttpErrorResponse } from '@angular/common/http';
+import { OwnerRegisterModel } from 'src/app/auth/models/owner-register-model';
 
 @Component({
   selector: 'app-owner-register',
@@ -61,12 +62,26 @@ export class OwnerRegisterComponent extends BaseRegister {
     }
     this.loading = true;
     this.invalidCredentials = false;
+    const owner: OwnerRegisterModel = {
+      id: 0,
+      password: this.formControls.password.value,
+      name: this.formControls.name.value,
+      surname: this.formControls.surname.value,
+      pesel: this.formControls.pesel.value,
+      addressVoivodeship: this.formControls.addressVoivodeship.value,
+      addressStreet: this.formControls.addressStreet.value,
+      addressNumber: this.formControls.addressNumber.value,
+      addressCity: this.formControls.addressCity.value,
+      addressCode: this.formControls.addressCode.value,
+      email: this.formControls.email.value,
+      phone: this.formControls.phone.value,
+      organisation: {
+        name: this.formControls.organisationName.value,
+        default_billing: this.formControls.defaultBilling.value
+      }
+    };
     this.authService
-      .registerOwner(this.formControls.pesel.value, this.formControls.password.value, this.formControls.name.value,
-         this.formControls.surname.value, this.formControls.email.value, this.formControls.phone.value,
-         this.formControls.organisationName.value, this.formControls.defaultBilling.value, this.formControls.addressVoivodeship.value,
-         this.formControls.addressStreet.value, this.formControls.addressNumber.value, this.formControls.addressCity.value,
-         this.formControls.addressCode.value)
+      .registerOwner(owner)
       .subscribe(
         (response: Response) => {
             this.alertService.success('Utworzono konto', autoCloseOptions);

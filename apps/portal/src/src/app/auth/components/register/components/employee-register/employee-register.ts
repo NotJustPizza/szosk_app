@@ -12,6 +12,7 @@ import { OrganisationService } from 'src/app/auth/services/organisation.service'
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { HttpErrorResponse } from '@angular/common/http';
+import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
 
 @Component({
   selector: 'app-employee-register',
@@ -20,7 +21,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 })
 export class EmployeeRegisterComponent extends BaseRegister {
   instructorCheckbox = false;
-
   constructor(
     protected formBuilder: FormBuilder,
     protected authService: AuthService,
@@ -63,12 +63,27 @@ export class EmployeeRegisterComponent extends BaseRegister {
     }
     this.loading = true;
     this.invalidCredentials = false;
+    const employee: EmployeeRegisterModel = {
+      id: 0,
+      password: this.formControls.password.value,
+      name: this.formControls.name.value,
+      surname: this.formControls.surname.value,
+      pesel: this.formControls.pesel.value,
+      addressVoivodeship: this.formControls.addressVoivodeship.value,
+      addressStreet: this.formControls.addressStreet.value,
+      addressNumber: this.formControls.addressNumber.value,
+      addressCity: this.formControls.addressCity.value,
+      addressCode: this.formControls.addressCode.value,
+      email: this.formControls.email.value,
+      phone: this.formControls.phone.value,
+      organisationUuid: this.formControls.organisation.value,
+      permissions: [],
+      position: this.formControls.position.value,
+      instructor: this.formControls.instructorCheckbox.value,
+      instructorNumber: this.formControls.instructorNumber.value
+    };
     this.authService
-      .registerEmployee(this.formControls.pesel.value, this.formControls.password.value, this.formControls.name.value,
-         this.formControls.surname.value, this.formControls.email.value, this.formControls.phone.value,
-         this.formControls.position.value, this.formControls.organisation.value, this.formControls.addressVoivodeship.value,
-         this.formControls.addressStreet.value, this.formControls.addressNumber.value, this.formControls.addressCity.value,
-         this.formControls.addressCode.value, this.formControls.instructorCheckbox.value, this.formControls.instructorNumber.value)
+      .registerEmployee(employee)
       .subscribe(
         (response: Response) => {
             this.alertService.success('Utworzono konto', autoCloseOptions);

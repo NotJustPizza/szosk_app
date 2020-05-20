@@ -8,6 +8,9 @@ import { Router } from '@angular/router';
 import { SESSION_COOKIE_NAME } from 'src/app/config';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { PlatformLocation } from '@angular/common';
+import { EmployeeRegisterModel } from '../models/employee-register-model';
+import { OwnerRegisterModel } from '../models/owner-register-model';
+import { StudentRegisterModel } from '../models/student-register-model';
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -35,71 +38,68 @@ export class AuthService {
     return user;
   }
 
-  public registerOwner(pesel, password, name, surname, email, phone, organisationName, defaultBilling,
-    addressVoivodeship, addressStreet, addressNumber,  addressCity, addressCode) {
+  public registerOwner(owner: OwnerRegisterModel) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
-      pesel: pesel,
-      password: password,
-      name: name,
-      surname: surname,
-      email: email,
-      phone: phone,
-      address_voivodeship: addressVoivodeship,
-      address_street: addressStreet,
-      address_number: addressNumber,
-      address_city: addressCity,
-      address_code: addressCode,
+      pesel: owner.pesel,
+      password: owner.password,
+      name: owner.name,
+      surname: owner.surname,
+      email: owner.email,
+      phone: owner.phone,
+      address_voivodeship: owner.addressVoivodeship,
+      address_street: owner.addressStreet,
+      address_number: owner.addressNumber,
+      address_city: owner.addressCity,
+      address_code: owner.addressCode,
       organisation: {
-        name: organisationName,
-        default_billing: defaultBilling
+        name: owner.organisation.name,
+        default_billing: owner.organisation.default_billing
       }
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/owner`, params, options);
   }
 
-  public registerStudent(pesel, password, name, surname, email, phone, pkk, organisationUuid,
-    addressVoivodeship, addressStreet, addressNumber,  addressCity, addressCode) {
+  public registerStudent(student: StudentRegisterModel) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
-      pesel: pesel,
-      password: password,
-      name: name,
-      surname: surname,
-      email: email,
-      phone: phone,
-      pkk: pkk,
-      organisation_uuid: organisationUuid,
-      address_voivodeship: addressVoivodeship,
-      address_street: addressStreet,
-      address_number: addressNumber,
-      address_city: addressCity,
-      address_code: addressCode
+      pesel: student.pesel,
+      password: student.password,
+      name: student.name,
+      surname: student.surname,
+      email: student.email,
+      phone: student.phone,
+      address_voivodeship: student.addressVoivodeship,
+      address_street: student.addressStreet,
+      address_number: student.addressNumber,
+      address_city: student.addressCity,
+      address_code: student.addressCode,
+      organisation_uuid: student.organisationUuid,
+      pkk: student.pkk
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/student`, params, options);
   }
 
-  public registerEmployee(pesel, password, name, surname, email, phone, position, organisationUuid,
-    addressVoivodeship, addressStreet, addressNumber,  addressCity, addressCode, isInstructor, instructorNumber) {
-    const employeeType = isInstructor ? 'instructor' : 'employee';
+  public registerEmployee(employee: EmployeeRegisterModel) {
+    const employeeType = employee.instructor ? 'instructor' : 'employee';
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
-      pesel: pesel,
-      password: password,
-      name: name,
-      surname: surname,
-      email: email,
-      phone: phone,
-      position: position,
-      organisation_uuid: organisationUuid,
-      address_voivodeship: addressVoivodeship,
-      address_street: addressStreet,
-      address_number: addressNumber,
-      address_city: addressCity,
-      address_code: addressCode,
-      irn: instructorNumber
+      pesel: employee.pesel,
+      password: employee.password,
+      name: employee.name,
+      surname: employee.surname,
+      email: employee.email,
+      phone: employee.phone,
+      address_voivodeship: employee.addressVoivodeship,
+      address_street: employee.addressStreet,
+      address_number: employee.addressNumber,
+      address_city: employee.addressCity,
+      address_code: employee.addressCode,
+      organisation_uuid: employee.organisationUuid,
+      position: employee.position,
+      irn: employee.instructorNumber
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);

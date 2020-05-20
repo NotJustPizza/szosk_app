@@ -8,7 +8,7 @@ import { ValidateEmail } from 'src/app/shared/components/validation/validators/e
 import { ValidatePhone } from '../../../../../shared/components/validation/validators/phone-validator';
 import { ValidateAddressCode } from '../../../../../shared/components/validation/validators/addresscode-validator';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { Employee } from 'src/app/auth/models/employee';
+import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
 import { BaseRegister } from 'src/app/auth/models/base-register';
 import { OrganisationService } from 'src/app/auth/services/organisation.service';
 
@@ -18,7 +18,7 @@ import { OrganisationService } from 'src/app/auth/services/organisation.service'
   styleUrls: ['./employee-creates-user.component.scss']
 })
 export class EmployeeCreatesUserComponent extends BaseRegister {
-  public editedEmployee: Employee;
+  public editedEmployee: EmployeeRegisterModel;
   permissions = [
     { id: 1, name: 'Permission 1' },
     { id: 2, name: 'Permission 2' },
@@ -48,7 +48,7 @@ export class EmployeeCreatesUserComponent extends BaseRegister {
     const employeeId = +this.route.snapshot.paramMap.get('id');
     this.editedEmployee = this.employeeService.getEmployee(employeeId);
 
-    const organisation = this.editedEmployee?.organisation || '';
+    const organisation = this.editedEmployee?.organisationUuid || '';
     const name = this.editedEmployee?.name || '';
     const surname = this.editedEmployee?.surname || '';
     const pesel = this.editedEmployee?.pesel || '';
