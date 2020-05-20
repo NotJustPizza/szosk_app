@@ -68,7 +68,7 @@ export const ROUTES: RouteInfo[] = [
   },
   {
     path: `/${APP_ROUTES.studentsGroups}`,
-    title: 'Grupy studentów',
+    title: 'Grupy kursantów',
     icon: 'fa fa-book text-orange',
     rolesAllowed: STAFF_PERMISSIONS,
   },

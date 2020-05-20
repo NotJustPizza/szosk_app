@@ -94,7 +94,7 @@ export const ROUTES_PERMISSIONS = [
   },
   {
     route: APP_ROUTES.studentsGroups,
-    name: 'Grupy studentów',
+    name: 'Grupy kursantów',
     roles: ANY_ROLE_PERMISSIONS
   },
   {
