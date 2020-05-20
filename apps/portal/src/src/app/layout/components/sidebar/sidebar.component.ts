@@ -66,6 +66,12 @@ export const ROUTES: RouteInfo[] = [
     icon: 'fa fa-book text-orange',
     rolesAllowed: ANY_ROLE_PERMISSIONS,
   },
+  {
+    path: `/${APP_ROUTES.studentsGroups}`,
+    title: 'Grupy kursantów',
+    icon: 'fa fa-book text-orange',
+    rolesAllowed: STAFF_PERMISSIONS,
+  },
 ];
 
 @Component({

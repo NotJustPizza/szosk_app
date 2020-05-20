@@ -20,6 +20,9 @@ import { CoursesComponent } from './components/courses/courses.component';
 import { CoursesService } from './components/courses/services/courses.service';
 import { PreviewComponent } from './components/courses/components/preview/preview.component';
 import { AddEditCourseComponent } from './components/courses/components/add-edit-course/add-edit-course.component';
+import { StudentsGroupsComponent } from './components/students-groups/students-groups.component';
+import { AddGroupComponent } from './components/students-groups/components/add-group/add-group.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @NgModule({
   imports: [
@@ -30,7 +33,8 @@ import { AddEditCourseComponent } from './components/courses/components/add-edit
     HttpClientModule,
     NgbModule,
     ClipboardModule,
-    SharedModule
+    SharedModule,
+    NgSelectModule
   ],
   declarations: [
     DashboardComponent,
@@ -44,7 +48,9 @@ import { AddEditCourseComponent } from './components/courses/components/add-edit
     DriveListComponent,
     CoursesComponent,
     PreviewComponent,
-    AddEditCourseComponent
+    AddEditCourseComponent,
+    StudentsGroupsComponent,
+    AddGroupComponent
   ],
   providers: [
     CoursesService

@@ -21,7 +21,9 @@ export enum APP_ROUTES {
   userProfile = 'profilUzytkownika',
   courses = 'kursy',
   editCourse = 'kursy/edycja',
-  addCourse = 'kursy/dodaj'
+  addCourse = 'kursy/dodaj',
+  studentsGroups = 'grupyKursantow',
+  addStudentsGroup = 'dodawanieGrupyKursantow'
 }
 
 export class RouteConfig {
@@ -89,5 +91,15 @@ export const ROUTES_PERMISSIONS = [
     route: APP_ROUTES.lectures,
     name: 'Zajęcia',
     roles: ANY_ROLE_PERMISSIONS
-  }
+  },
+  {
+    route: APP_ROUTES.studentsGroups,
+    name: 'Grupy kursantów',
+    roles: ANY_ROLE_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.addStudentsGroup,
+    name: 'Dodaj grupę',
+    roles: STAFF_PERMISSIONS
+  },
 ];
