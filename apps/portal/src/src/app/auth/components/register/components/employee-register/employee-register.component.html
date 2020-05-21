@@ -369,6 +369,8 @@
                   >
                   </app-validation>
                 </div>
+                <div *ngIf="invalidCredentials" class="alert alert-danger validation-error">{{responseErrorMessage}}
+                </div>
               <div class="text-center">
                 <button
                   [disabled]="loading"
