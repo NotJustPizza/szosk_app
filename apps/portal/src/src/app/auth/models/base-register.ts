@@ -13,6 +13,7 @@ export class BaseRegister {
   public submit = false;
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
+  public responseErrorMessage = '';
 
   organisations = [];
   organisationName = '';
@@ -130,6 +131,6 @@ export class BaseRegister {
         errorMessage = errorMessage.concat(key.message, key.fields, '. ');
       }
     }
-    this.alertService.error(errorMessage, autoCloseOptions);
+    this.responseErrorMessage = errorMessage;
   }
 }
