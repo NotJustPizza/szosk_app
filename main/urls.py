@@ -24,7 +24,7 @@ from .views import (
     UserResetTokenViewSet
 )
 from .swagger import schema_view
-from apps.registers.urls import urlpatterns as registers_urlpatterns
+from apps.registration.urls import urlpatterns as registers_urlpatterns
 from apps.organisations.views import OrganisationViewSet
 from apps.portal.views import home_view
 

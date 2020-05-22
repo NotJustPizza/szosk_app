@@ -57,7 +57,7 @@ INSTALLED_APPS = [
     'apps.drives',
     'apps.lectures',
     'apps.topics',
-    'apps.registers',
+    'apps.registration',
     'apps.payments',
     'apps.messages',
     'main',
