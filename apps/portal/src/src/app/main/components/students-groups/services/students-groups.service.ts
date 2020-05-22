@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Group } from "../models/group";
-import { BaseGroup } from "../models/BaseGroup";
+import { BaseGroup } from "../models/baseGroup";
 import { StudentsService } from "./students.service";
 import { cloneDeep } from "lodash";
 

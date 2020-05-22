@@ -5,7 +5,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { StudentsGroupsService } from '../../services/students-groups.service';
 import { Group } from '../../models/group';
-import { BaseGroup } from '../../models/BaseGroup';
+import { BaseGroup } from '../../models/baseGroup';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { StudentsService } from '../../services/students.service';
 
