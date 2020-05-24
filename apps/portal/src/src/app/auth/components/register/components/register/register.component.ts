@@ -34,7 +34,7 @@ export class RegisterComponent  extends BaseRegister {
     { name: 'defaultBilling', control: new FormControl('', [Validators.required, Validators.min(1), Validators.max(10000)]) },
   ]
    },
-   { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSumbmitEmployee, additionalFields: [
+   { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSubmitEmployee, additionalFields: [
     { name: 'organisation', control: new FormControl('', Validators.required) },
     { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
