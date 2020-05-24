@@ -117,7 +117,7 @@ export class RegisterComponent  extends BaseRegister {
       formControls.pkk.value
     );
     return authService
-      .registerStudent(student);
+      .registerStudent(student, formControls.captcha.value);
   }
 
   onSubmitOwner(formControls, authService, user: BaseRegisterModel) {
@@ -127,7 +127,7 @@ export class RegisterComponent  extends BaseRegister {
       formControls.defaultBilling.value
     );
     return authService
-      .registerOwner(owner);
+      .registerOwner(owner, formControls.captcha.value);
   }
 
   onSubmitEmployee(formControls, authService, user: BaseRegisterModel) {
@@ -140,7 +140,7 @@ export class RegisterComponent  extends BaseRegister {
       formControls.instructorNumber.value
     );
     return authService
-      .registerEmployee(employee);
+      .registerEmployee(employee, formControls.captcha.value);
   }
 
   onSubmit() {
