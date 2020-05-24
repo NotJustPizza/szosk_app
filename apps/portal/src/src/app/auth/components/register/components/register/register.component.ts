@@ -53,6 +53,19 @@ export class RegisterComponent  extends BaseRegister {
     protected route: ActivatedRoute,
   ) {
     super(formBuilder, authService, organisationService, alertService, router, route);
+    this.organisationService.getOrganisations().subscribe(organisations => {
+      this.organisations = organisations;
+      this.route.queryParams.subscribe(param => {
+        const organisationName = param['organisationName'];
+        if (organisationName) {
+          const organisation = [this.organisations.find(x => x.name.toLowerCase().trim() === organisationName.toLowerCase().trim())];
+          if (organisation[0] !== undefined) {
+            this.registerForm.controls['organisation'].setValue(organisation[0].uuid);
+            this.organisations = organisation;
+          }
+        }
+      });
+    });
     this.initForm();
     this.setFormType('student');
   }
@@ -70,7 +83,6 @@ export class RegisterComponent  extends BaseRegister {
     for (const field of this.formType.additionalFields) {
       this.registerForm.addControl(field.name, field.control);
     }
-    this.registerForm.updateValueAndValidity();
   }
 
   removeAdditionalControls() {
@@ -78,7 +90,6 @@ export class RegisterComponent  extends BaseRegister {
     for (const field of this.formType.additionalFields) {
       this.registerForm.removeControl(field.name);
     }
-    this.registerForm.updateValueAndValidity();
   }
 
   initForm() {
@@ -99,36 +110,36 @@ export class RegisterComponent  extends BaseRegister {
     });
   }
 
-  onSumbitStudent(user: BaseRegisterModel) {
+  onSumbitStudent(formControls, authService, user: BaseRegisterModel) {
     const student: StudentRegisterModel = new StudentRegisterModel(
       user,
-      this.formControls.organisation.value,
-      this.formControls.pkk.value
+      formControls.studentOrganisation.value,
+      formControls.pkk.value
     );
-    return this.authService
+    return authService
       .registerStudent(student);
   }
 
-  onSumbitOwner(user: BaseRegisterModel) {
+  onSumbitOwner(formControls, authService, user: BaseRegisterModel) {
     const owner: OwnerRegisterModel = new OwnerRegisterModel(
       user,
-      this.formControls.organisationName.value,
-      this.formControls.defaultBilling.value
+      formControls.organisationName.value,
+      formControls.defaultBilling.value
     );
-    return this.authService
+    return authService
       .registerOwner(owner);
   }
 
-  onSumbitEmployee(user: BaseRegisterModel) {
+  onSumbitEmployee(formControls, authService, user: BaseRegisterModel) {
     const employee: EmployeeRegisterModel = new EmployeeRegisterModel(
       user,
-      this.formControls.organisation.value,
+      formControls.organisation.value,
       [],
-      this.formControls.position.value,
-      this.formControls.instructorCheckbox.value,
-      this.formControls.instructorNumber.value
+      formControls.position.value,
+      formControls.instructorCheckbox.value,
+      formControls.instructorNumber.value
     );
-    return this.authService
+    return authService
       .registerEmployee(employee);
   }
 
@@ -156,7 +167,8 @@ export class RegisterComponent  extends BaseRegister {
       email: this.formControls.email.value,
       phone: this.formControls.phone.value,
     };
-    this.formType.onSubmit(user)
+
+    this.formType.onSubmit(this.formControls, this.authService, user)
       .subscribe(
         (response: Response) => {
             this.alertService.success('Utworzono konto', autoCloseOptions);

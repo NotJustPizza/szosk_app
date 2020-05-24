@@ -20,7 +20,9 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     this.addressCode = model.addressCode;
     this.email = model.email;
     this.phone = model.phone;
-    this.organisation.name = organisationName;
-    this.organisation.default_billing = defaultBilling;
+    this.organisation = {
+      name: organisationName,
+      default_billing: defaultBilling
+    };
   }
 }
