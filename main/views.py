@@ -5,6 +5,7 @@ from rest_framework.request import Request
 from rest_framework.views import View
 from knox.views import LoginView as KnoxLoginView
 from drf_yasg.utils import swagger_auto_schema
+from .utils import swagger_fake_view_queryset_guard
 from .auth import custom_login
 from .permissions import (
     PermissionViewSetMixin
@@ -43,6 +44,11 @@ class LoginView(KnoxLoginView):
 class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
     # Disabled trace and options
     http_method_names = ['get', 'head', 'post', 'put', 'patch', 'delete']
+
+    def __init__(self, *args, **kwargs):
+        # Fixes errors from Swagger not setting self.kwargs
+        self.get_queryset = swagger_fake_view_queryset_guard(self.get_queryset)
+        super().__init__(*args, **kwargs)
 
 
 class UserViewSet(GuardedModelViewSet):
