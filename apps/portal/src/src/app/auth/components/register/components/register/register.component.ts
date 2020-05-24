@@ -24,17 +24,17 @@ import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-mod
 })
 export class RegisterComponent  extends BaseRegister {
   formTypes =  [
-   { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSumbitStudent, additionalFields: [
+   { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSubmitStudent, additionalFields: [
      { name: 'studentOrganisation', control: new FormControl('', Validators.required) },
      { name: 'pkk', control: new FormControl('', [Validators.required, Validators.minLength(20)]) },
    ]
    },
-   { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSumbitOwner, additionalFields: [
+   { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner, additionalFields: [
     { name: 'organisationName', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'defaultBilling', control: new FormControl('', [Validators.required, Validators.min(1), Validators.max(10000)]) },
   ]
    },
-   { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSumbitEmployee, additionalFields: [
+   { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSumbmitEmployee, additionalFields: [
     { name: 'organisation', control: new FormControl('', Validators.required) },
     { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
@@ -110,7 +110,7 @@ export class RegisterComponent  extends BaseRegister {
     });
   }
 
-  onSumbitStudent(formControls, authService, user: BaseRegisterModel) {
+  onSubmitStudent(formControls, authService, user: BaseRegisterModel) {
     const student: StudentRegisterModel = new StudentRegisterModel(
       user,
       formControls.studentOrganisation.value,
@@ -120,7 +120,7 @@ export class RegisterComponent  extends BaseRegister {
       .registerStudent(student);
   }
 
-  onSumbitOwner(formControls, authService, user: BaseRegisterModel) {
+  onSubmitOwner(formControls, authService, user: BaseRegisterModel) {
     const owner: OwnerRegisterModel = new OwnerRegisterModel(
       user,
       formControls.organisationName.value,
@@ -130,7 +130,7 @@ export class RegisterComponent  extends BaseRegister {
       .registerOwner(owner);
   }
 
-  onSumbitEmployee(formControls, authService, user: BaseRegisterModel) {
+  onSubmitEmployee(formControls, authService, user: BaseRegisterModel) {
     const employee: EmployeeRegisterModel = new EmployeeRegisterModel(
       user,
       formControls.organisation.value,
