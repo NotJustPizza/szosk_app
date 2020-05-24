@@ -33,6 +33,18 @@
               <app-validation [control]="formControls.password" [submit]="submit" [requiredMessage]="'Hasło jest wymagane'">
               </app-validation>
             </div>
+            <div class="form-group">
+              <re-captcha
+                formControlName="captcha"
+                required
+              ></re-captcha>
+              <app-validation
+                [control]="formControls.captcha"
+                [submit]="submit"
+                [requiredMessage]="'Potwierdź, że nie jesteś robotem'"
+              >
+              </app-validation>
+            </div>
             <div *ngIf="invalidCredentials" class="alert alert-danger validation-error">Niepoprawny login lub hasło
             </div>
             <div class="text-center">

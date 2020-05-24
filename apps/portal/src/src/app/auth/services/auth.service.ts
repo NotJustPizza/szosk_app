@@ -108,11 +108,12 @@ export class AuthService {
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
-  public login(username, password) {
+  public login(username, password, captchaToken) {
     const options = { headers: { 'Content-Type': 'application/json' } };
     const params = {
       username: username,
       password: password,
+      captcha_token: captchaToken,
     };
     localStorage.removeItem(CURRENT_USER);
     return this.http
