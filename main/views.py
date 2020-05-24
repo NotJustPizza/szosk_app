@@ -41,7 +41,8 @@ class LoginView(KnoxLoginView):
 
 
 class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
-    pass
+    # Disabled trace and options
+    http_method_names = ['get', 'head', 'post', 'put', 'patch', 'delete']
 
 
 class UserViewSet(GuardedModelViewSet):
@@ -57,6 +58,11 @@ class UserViewSet(GuardedModelViewSet):
             return User.objects.all()
 
         return User.objects.filter(id=user.id)
+
+
+class OrganisationUserViewSet(UserViewSet):
+    def get_queryset(self) -> QuerySet:
+        return User.objects.filter(user_organisation__organisation=self.kwargs['organisation_pk'])
 
 
 class UserResetTokenViewSet(GuardedModelViewSet):

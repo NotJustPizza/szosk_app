@@ -109,7 +109,7 @@ class PermissionViewSetMixin:
         if handler.__func__ in extra_actions:
             if handler.detail:
                 obj = self.get_object()
-        elif self.action not in ("create", "list"):
+        elif self.action not in ("create", "list", "metadata"):
             obj = self.get_object()
 
         perm = self.get_queryset().model.get_perm(perm_type)
