@@ -1,3 +1,4 @@
+from rest_framework import serializers
 from apps.organisations.models import Organisation, UserOrganisation
 
 
@@ -6,7 +7,10 @@ class UserOrganisationSerializerMixin:
         org_uuid = validated_data.pop('organisation_uuid')
         user = super().create(validated_data)
 
-        organisation = Organisation.objects.get(id=org_uuid)
+        try:
+            organisation = Organisation.objects.get(id=org_uuid)
+        except Organisation.DoesNotExist:
+            raise serializers.ValidationError("Organisation doesn't exist")
 
         user_organisation = UserOrganisation.objects.create(
             user=user,
