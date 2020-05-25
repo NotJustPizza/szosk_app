@@ -45,11 +45,6 @@ class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
     # Disabled trace and options
     http_method_names = ['get', 'head', 'post', 'put', 'patch', 'delete']
 
-    def __init__(self, *args, **kwargs):
-        # Fixes errors from Swagger not setting self.kwargs
-        self.get_queryset = swagger_fake_view_queryset_guard(self.get_queryset)
-        super().__init__(*args, **kwargs)
-
 
 class UserViewSet(GuardedModelViewSet):
     queryset = User.objects.none()
@@ -57,6 +52,7 @@ class UserViewSet(GuardedModelViewSet):
     permission_type_map_overrides = {'list': None}
     permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
 
+    @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
         user = self.request.user
 
@@ -67,6 +63,7 @@ class UserViewSet(GuardedModelViewSet):
 
 
 class OrganisationUserViewSet(UserViewSet):
+    @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
         return User.objects.filter(user_organisation__organisation=self.kwargs['organisation_pk'])
 
@@ -77,5 +74,6 @@ class UserResetTokenViewSet(GuardedModelViewSet):
     permission_type_map_overrides = {'list': None}
     permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
 
+    @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
         return ResetToken.objects.filter(user=self.kwargs['user_pk'])

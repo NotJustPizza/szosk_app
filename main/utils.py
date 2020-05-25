@@ -25,5 +25,4 @@ def swagger_fake_view_queryset_guard(method):
             return self.queryset
         else:
             return method(self, *args, *kwargs)
-
     return new_method
