@@ -2,9 +2,6 @@ from random import randint
 from main.models import User
 from main.tests.utils.cases import ViewTestCase
 from apps.organisations.models import Organisation
-from apps.students.models import StudentProfile
-from apps.employees.models import EmployeeProfile
-from apps.instructors.models import InstructorProfile
 
 
 class RegisterActionsViewsTestCase(ViewTestCase):
@@ -16,8 +13,9 @@ class RegisterActionsViewsTestCase(ViewTestCase):
             default_billing=randint(1, 9999)
         )
 
-    def _test_register_profile_helper(self, endpoint, profile_cls, profile_fields: dict):
+    def _test_register_profile_helper(self, endpoint, profile_fields: dict):
         name, surname = self.fake.name_tuple()
+        self.fake.password()
 
         fields = {
             'pesel': self.fake.pesel(),
@@ -30,27 +28,28 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         fields.update(profile_fields)
 
-        response, new_profile = self.post_request_with_object_asserts(
+        response, user = self.post_request_with_object_asserts(
             endpoint,
-            profile_cls,
+            User,
             data=fields,
-            skip_asserts=['password', 'organisation', 'organisation_uuid']
+            # We skip fields that don't belong to User model
+            # and we skip password, cuz comparision of hashed value with raw will fail
+            skip_asserts=list(profile_fields.keys()) + ['password']
         )
 
-        self.assertTrue(new_profile.password)
-        self.assertFalse(new_profile.is_active)
-        self.assertEqual(new_profile.created_by, None)
+        self.assertTrue(user.password)
+        self.assertFalse(user.is_active)
+        self.assertEqual(user.created_by, None)
 
-        return new_profile
+        return user
 
     def test_register_owner_action(self):
         # TODO: Generator for names
         organisation_name = 'My Funny Organisation'
         default_billing = randint(1, 9999)
 
-        owner = self._test_register_profile_helper(
+        user = self._test_register_profile_helper(
             '/api/v1/actions/registers/owner',
-            User,
             {
                 'organisation': {
                     'name': organisation_name,
@@ -64,52 +63,60 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         self.assertEqual(organisation.name, organisation_name)
         self.assertEqual(organisation.default_billing, default_billing)
         self.assertFalse(organisation.is_active)
-        self.assertEqual(organisation.created_by, owner)
-        self.assertIn(organisation, owner.user_organisation.all())
-        self.assertIn(organisation, owner.user_organisation.filter(userorganisation__is_active=True))
-        self.assertIn(organisation, owner.user_organisation.filter(userorganisation__is_owner=True))
+        self.assertEqual(organisation.created_by, user)
+        self.assertIn(organisation, user.user_organisation.all())
+        self.assertIn(organisation, user.user_organisation.filter(userorganisation__is_active=True))
+        self.assertIn(organisation, user.user_organisation.filter(userorganisation__is_owner=True))
 
     def test_register_student_action(self):
-        student = self._test_register_profile_helper(
+        # TODO: Generator for pkk
+        pkk = '93458345732385423832'
+
+        user = self._test_register_profile_helper(
             '/api/v1/actions/registers/student',
-            StudentProfile,
             {
-                # TODO: Generator for pkk
-                'pkk': 'fail <3',
+                'pkk': pkk,
                 'organisation_uuid': self.organisation.uuid
             }
         )
 
-        self.assertIn(self.organisation, student.user_organisation.all())
-        self.assertIn(self.organisation, student.user_organisation.filter(userorganisation__is_active=False))
+        self.assertIn(self.organisation, user.user_organisation.all())
+        self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
+        self.assertEqual(user.studentprofile.pkk, pkk)
 
     def test_register_employee_action(self):
-        employee = self._test_register_profile_helper(
+        # TODO: Generator for positions
+        position = 'Funny Position'
+
+        user = self._test_register_profile_helper(
             '/api/v1/actions/registers/employee',
-            EmployeeProfile,
             {
-                # TODO: Generator for positions
-                'position': 'Funny Position',
+
+                'position': position,
                 'organisation_uuid': self.organisation.uuid
             }
         )
 
-        self.assertIn(self.organisation, employee.user_organisation.all())
-        self.assertIn(self.organisation, employee.user_organisation.filter(userorganisation__is_active=False))
+        self.assertIn(self.organisation, user.user_organisation.all())
+        self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
+        self.assertEqual(user.employeeprofile.position, position)
 
     def test_register_instructor_action(self):
-        # TODO: Generator for pkk
-        instructor = self._test_register_profile_helper(
+        # TODO: Generator for positions
+        position = 'Funny Position'
+        # TODO: Generator for irn
+        irn = '93458345732385423832'
+
+        user = self._test_register_profile_helper(
             '/api/v1/actions/registers/instructor',
-            InstructorProfile,
             {
-                # TODO: Generator for irn
-                'irn': '32323578954',
-                # TODO: Generator for positions
-                'position': 'Funny Position',
+                'irn': irn,
+                'position': position,
                 'organisation_uuid': self.organisation.uuid
             }
         )
 
-        self.assertIn(self.organisation, instructor.user_organisation.all())
-        self.assertIn(self.organisation, instructor.user_organisation.filter(userorganisation__is_active=False))
+        self.assertIn(self.organisation, user.user_organisation.all())
+        self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
+        self.assertEqual(user.employeeprofile.position, position)
+        self.assertEqual(user.employeeprofile.instructorprofile.irn, irn)
