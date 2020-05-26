@@ -79,6 +79,14 @@ class ViewTestCase(BaseTestCase):
         return cls.create_client(**kwargs).get(endpoint, format='json')
 
     @classmethod
+    def head_request(cls, endpoint, **kwargs):
+        return cls.create_client(**kwargs).head(endpoint, format='json')
+
+    @classmethod
+    def options_request(cls, endpoint, **kwargs):
+        return cls.create_client(**kwargs).options(endpoint, format='json')
+
+    @classmethod
     def post_request(cls, endpoint, data=None, **kwargs):
         return cls.create_client(**kwargs).post(endpoint, data=data, format='json')
 
