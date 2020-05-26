@@ -10,6 +10,7 @@ import { EmployeeCreatesUserComponent } from './components/register/components/e
 import { NgSelectModule } from '@ng-select/ng-select';
 import { RegisterComponent } from './components/register/components/register/register.component';
 import { UserConfirmsAccountComponent } from './components/register/components/user-confirms-account/user-confirms-account.component';
+import { NewPasswordRequestComponent } from './components/register/components/new-password-request/new-password-request.component';
 
 @NgModule({
   imports: [
@@ -25,6 +26,7 @@ import { UserConfirmsAccountComponent } from './components/register/components/u
     LoginComponent,
     RegisterComponent,
     EmployeeCreatesUserComponent,
+    NewPasswordRequestComponent,
     UserConfirmsAccountComponent,
   ],
   providers: []
