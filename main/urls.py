@@ -24,9 +24,12 @@ from .views import (
     UserResetTokenViewSet
 )
 from .swagger import schema_view
+from apps.portal.views import home_view
 from apps.registration.urls import urlpatterns as registers_urlpatterns
 from apps.organisations.views import OrganisationViewSet, UserOrganisationViewSet
-from apps.portal.views import home_view
+from apps.students.views import StudentProfileViewSet
+from apps.instructors.views import InstructorProfileViewSet
+from apps.drives.views import OrganisationDriveViewSet
 
 
 router = DefaultRouter()
@@ -34,11 +37,15 @@ router = DefaultRouter()
 router.register(r'organisations', OrganisationViewSet, basename='organisation')
 organisations_router = NestedSimpleRouter(router, r'organisations', lookup='organisation')
 organisations_router.register(r'users', OrganisationUserViewSet)
+organisations_router.register(r'drives', OrganisationDriveViewSet)
 
 router.register(r'users', UserViewSet, basename='user')
 users_router = NestedSimpleRouter(router, r'users', lookup='user')
+users_router.register(r'profile/student', StudentProfileViewSet)
+users_router.register(r'profile/instructor', InstructorProfileViewSet)
 users_router.register(r'reset-tokens', UserResetTokenViewSet)
 users_router.register(r'organisations', UserOrganisationViewSet)
+
 
 urlpatterns = [
     path('', home_view),

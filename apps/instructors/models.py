@@ -1,9 +1,15 @@
 from django.db import models
+from main.models import BaseModel
 from apps.employees.models import EmployeeProfile
 
 
-class InstructorProfile(EmployeeProfile):
-    irn = models.CharField(max_length=100, unique=True)
+class InstructorProfile(BaseModel):
+    employee = models.OneToOneField(
+        EmployeeProfile,
+        on_delete=models.CASCADE,
+        unique=True
+    )
+    irn = models.CharField(max_length=20, unique=True)
 
     class Meta:
         db_table = 'instructor_profile'
