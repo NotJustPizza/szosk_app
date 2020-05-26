@@ -1,5 +1,4 @@
 from rest_framework import serializers
-from rest_framework_nested.relations import NestedHyperlinkedIdentityField
 from main.serializers import BaseNestedModelSerializer
 from apps.organisations.models import Organisation
 from apps.categories.models import Category
@@ -9,7 +8,7 @@ from apps.vehicles.models import Vehicle
 from .models import Drive
 
 
-class OrganisationDriveSerializer(BaseNestedModelSerializer):
+class DriveSerializer(BaseNestedModelSerializer):
     organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.all())
     instructor = serializers.PrimaryKeyRelatedField(queryset=InstructorProfile.objects.all())
     student = serializers.PrimaryKeyRelatedField(queryset=StudentProfile.objects.all())
