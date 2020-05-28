@@ -43,7 +43,6 @@ class DriveViewSetTestCase(ViewSetTestCase):
         self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
 
-        # TODO: Add more fields to this test
         # TODO: Make each test remove tested property and check if there is no left at the end of test
         self.assertEqual(response.data[0]['uuid'], drive.uuid)
         self.assertEqual(response.data[0]['instructor'], drive.instructor.uuid)
@@ -51,7 +50,7 @@ class DriveViewSetTestCase(ViewSetTestCase):
         self.assertEqual(response.data[0]['student'], drive.student.uuid)
         self.assertEqual(response.data[0]['vehicle'], drive.vehicle.uuid)
         self.assertEqual(response.data[0]['category'], drive.category.uuid)
-        self.assertEqual(response.data[0]['start_date'], drive.start_date.isoformat()[:-6] + 'Z')
-        self.assertEqual(response.data[0]['end_date'], drive.end_date.isoformat()[:-6] + 'Z')
+        self.assertEqual(response.data[0]['start_date'], drive.formatted_date('start_date'))
+        self.assertEqual(response.data[0]['end_date'], drive.formatted_date('end_date'))
         self.assertEqual(response.data[0]['is_finalized'], drive.is_finalized)
         self.assertFalse(drive.is_finalized)
