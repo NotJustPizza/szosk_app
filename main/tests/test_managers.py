@@ -4,7 +4,6 @@ from testfixtures import compare
 
 
 class UserManagerTestCase(BaseTestCase):
-
     def __create_action_test_helper(self, method_name: str) -> [User, User]:
         name, surname = self.fake.name_tuple()
         pesel = self.fake.pesel()

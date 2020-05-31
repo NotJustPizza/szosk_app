@@ -15,8 +15,8 @@ class DriveViewSetTestCase(ViewSetTestCase):
         self.instructor = self.create_instructor()
         self.vehicle = self.create_vehicle(self.organisation)
 
-    def _test_create_drive(self):
-        return self.post_request_with_object_asserts(
+    def test_create_drive(self):
+        self.post_request_with_object_asserts(
             f'/api/v1/organisations/{self.organisation.uuid}/drives/',
             Drive,
             data={
@@ -29,14 +29,11 @@ class DriveViewSetTestCase(ViewSetTestCase):
                 'end_date': self.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
                 'is_finalized': False
             },
-
             auth_user=self.superuser
         )
 
     def test_list_drives(self):
-        # We need to create some drive first
-        # so we end-up with chained test
-        _, drive = self._test_create_drive()
+        drive = self.create_drive(organisation=self.organisation)
 
         response = self.get_request(f'/api/v1/organisations/{self.organisation.uuid}/drives/', auth_user=self.superuser)
 

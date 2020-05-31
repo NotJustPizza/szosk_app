@@ -41,8 +41,8 @@ organisations_router.register(r'drives', OrganisationDriveViewSet)
 
 router.register(r'users', UserViewSet, basename='user')
 users_router = NestedSimpleRouter(router, r'users', lookup='user')
-users_router.register(r'profile/student', StudentProfileViewSet)
-users_router.register(r'profile/instructor', InstructorProfileViewSet)
+users_router.register(r'profiles/student', StudentProfileViewSet)
+users_router.register(r'profiles/instructor', InstructorProfileViewSet)
 users_router.register(r'reset-tokens', UserResetTokenViewSet)
 users_router.register(r'organisations', UserOrganisationViewSet)
 

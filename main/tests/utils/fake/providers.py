@@ -1,8 +1,8 @@
-from datetime import date, timedelta
-from faker.providers import BaseProvider
-from faker.providers.person import Provider as PersonProvider
 import random
 import string
+from datetime import date, timedelta
+from faker.providers import BaseProvider
+from faker.providers.person.pl_PL import Provider as PersonProvider
 
 
 class PasswordProvider(BaseProvider):
@@ -47,6 +47,27 @@ class PeselProvider(BaseProvider):
         checksum = (10 - (checksum % 10)) % 10
 
         return checksum
+
+
+class CategoryProvider(BaseProvider):
+    categories = [
+        'A', 'A2', 'A1', 'AM', 'B', 'B2', 'B1', 'C', 'C1',
+        'D', 'D1', 'T', 'BE', 'CE', 'DE', 'C1E', 'D1E',
+    ]
+
+    def category(self):
+        return random.choice(self.categories)
+
+
+class InstructorProvider(BaseProvider):
+    def irn(self):
+        # TODO: Check if IRN should be 20 characters long
+        return str(random.randint(0, 10**20-1)).zfill(20)
+
+
+class StudentProvider(BaseProvider):
+    def pkk(self):
+        return str(random.randint(0, 10**20-1)).zfill(20)
 
 
 class NameProvider(PersonProvider):

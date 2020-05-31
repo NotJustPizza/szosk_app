@@ -9,6 +9,7 @@ class InstructorProfile(BaseModel):
         on_delete=models.CASCADE,
         unique=True
     )
+    # TODO: Check if IRN should be 20 characters long
     irn = models.CharField(max_length=20, unique=True)
 
     class Meta:
