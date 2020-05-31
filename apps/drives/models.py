@@ -8,6 +8,7 @@ from apps.categories.models import Category
 
 
 class Drive(BaseModel):
+    organisation = models.ForeignKey(Organisation, models.CASCADE)
     instructor = models.ForeignKey(InstructorProfile, models.PROTECT)
     student = models.ForeignKey(StudentProfile, models.PROTECT)
     vehicle = models.ForeignKey(Vehicle, models.SET_NULL, null=True)

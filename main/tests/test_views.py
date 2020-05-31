@@ -30,7 +30,7 @@ class AuthActionsViewsTestCase(ViewTestCase):
 
     def test_login_action(self):
         response = self._login_request_helper()
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(
             datetime.strptime(response.data['expiry'], '%Y-%m-%dT%H:%M:%S.%fZ').replace(microsecond=0),
             datetime.now().replace(microsecond=0) + timedelta(hours=1)
@@ -40,22 +40,22 @@ class AuthActionsViewsTestCase(ViewTestCase):
     def test_authorized_request(self):
         token = self._login_request_helper().data['token']
         response = self.get_request('/api/v1/', token=token)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertStatusEqual(response, status.HTTP_200_OK)
 
     # Test if root page returns 401 without token
     @prevent_request_warnings
     def test_unauthorized_request(self):
         response = self.get_request('/api/v1/')
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertStatusEqual(response, status.HTTP_401_UNAUTHORIZED)
 
     def test_logout_action(self):
         response = self._logout_request_helper(logout_all=False)
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertStatusEqual(response, status.HTTP_204_NO_CONTENT)
         self.test_unauthorized_request()
 
     def test_logout_all_action(self):
         response = self._logout_request_helper(logout_all=True)
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertStatusEqual(response, status.HTTP_204_NO_CONTENT)
         self.test_unauthorized_request()
 
 
@@ -64,9 +64,7 @@ class UserViewSetTestCase(ViewSetTestCase):
         super().setUp()
         self.user, _ = self.create_user()
         self.other_user, _ = self.create_user()
-        self.superuser, _ = self.create_user()
-        self.superuser.is_superuser = True
-        self.superuser.save()
+        self.superuser, _ = self.create_superuser()
 
     def _list_users_request_helper(self, user):
         return self.get_request('/api/v1/users/', auth_user=user)
@@ -74,16 +72,23 @@ class UserViewSetTestCase(ViewSetTestCase):
     def test_list_users(self) -> None:
         response = self._list_users_request_helper(self.user)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['uuid'], self.user.uuid)
         # Check if pesel field is included
-        self.assertEqual(response.data[0]['pesel'], self.user.pesel)
+        self.assertNotIn('pesel', response.data[0])
+
+    def test_retrieve_user(self):
+        response = self.get_request(f'/api/v1/users/{self.user.uuid}/', auth_user=self.user)
+
+        self.assertStatusEqual(response, status.HTTP_200_OK)
+        self.assertEqual(response.data['uuid'], self.user.uuid)
+        self.assertEqual(response.data['pesel'], self.user.pesel)
 
     def test_list_users_as_superuser(self):
         response = self._list_users_request_helper(self.superuser)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 3)
         # Check if pesel field is included
         self.assertIn('pesel', response.data[0])

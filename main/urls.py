@@ -15,26 +15,37 @@ Including another URLconf
 """
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import path, re_path, include
-from rest_framework.routers import DefaultRouter
-from rest_framework_nested.routers import NestedSimpleRouter
 from knox.views import LogoutView, LogoutAllView
+from .routers import DefaultRouter, NestedSimpleRouter
 from .views import (
     LoginView,
     UserViewSet,
+    OrganisationUserViewSet,
     UserResetTokenViewSet
 )
 from .swagger import schema_view
-from apps.registers.urls import urlpatterns as registers_urlpatterns
-from apps.organisations.views import OrganisationViewSet
 from apps.portal.views import home_view
+from apps.registration.urls import urlpatterns as registers_urlpatterns
+from apps.organisations.views import OrganisationViewSet, UserOrganisationViewSet
+from apps.students.views import StudentProfileViewSet
+from apps.instructors.views import InstructorProfileViewSet
+from apps.drives.views import OrganisationDriveViewSet
 
 
 router = DefaultRouter()
-router.register(r'users', UserViewSet, basename='user')
-router.register(r'organisations', OrganisationViewSet, basename='organisation')
 
+router.register(r'organisations', OrganisationViewSet, basename='organisation')
+organisations_router = NestedSimpleRouter(router, r'organisations', lookup='organisation')
+organisations_router.register(r'users', OrganisationUserViewSet)
+organisations_router.register(r'drives', OrganisationDriveViewSet)
+
+router.register(r'users', UserViewSet, basename='user')
 users_router = NestedSimpleRouter(router, r'users', lookup='user')
+users_router.register(r'profile/student', StudentProfileViewSet)
+users_router.register(r'profile/instructor', InstructorProfileViewSet)
 users_router.register(r'reset-tokens', UserResetTokenViewSet)
+users_router.register(r'organisations', UserOrganisationViewSet)
+
 
 urlpatterns = [
     path('', home_view),
@@ -43,6 +54,7 @@ urlpatterns = [
     path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
     path('api/v1/actions/', include(registers_urlpatterns)),
     path('api/v1/', include(router.urls)),
+    path('api/v1/', include(organisations_router.urls)),
     path('api/v1/', include(users_router.urls)),
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui')

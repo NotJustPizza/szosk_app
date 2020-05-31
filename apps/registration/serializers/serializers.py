@@ -10,11 +10,23 @@ from .base import BaseProfileSerializer
 
 
 class RegisterStudentSerializer(BaseProfileSerializer):
+    pkk = serializers.CharField(max_length=20, min_length=20, write_only=True)
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
 
+    def create(self, validated_data):
+        pkk = validated_data.pop('pkk')
+        user = super().create(validated_data)
+
+        profile = StudentProfile(user=user, pkk=pkk)
+        profile.created_by = user
+        profile.full_clean()
+        profile.save()
+
+        return user
+
     class Meta:
-        model = StudentProfile
+        model = User
         fields = [
             'uuid',
             'pkk',
@@ -29,11 +41,23 @@ class RegisterStudentSerializer(BaseProfileSerializer):
 
 
 class RegisterEmployeeSerializer(BaseProfileSerializer):
+    position = serializers.CharField(write_only=True)
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
 
+    def create(self, validated_data):
+        position = validated_data.pop('position')
+        user = super().create(validated_data)
+
+        profile = EmployeeProfile(user=user, position=position)
+        profile.created_by = user
+        profile.full_clean()
+        profile.save()
+
+        return user
+
     class Meta:
-        model = EmployeeProfile
+        model = User
         fields = [
             'uuid',
             'pesel',
@@ -47,12 +71,25 @@ class RegisterEmployeeSerializer(BaseProfileSerializer):
         ]
 
 
-class RegisterInstructorSerializer(BaseProfileSerializer):
+class RegisterInstructorSerializer(RegisterEmployeeSerializer):
+    irn = serializers.CharField(max_length=20, min_length=20, write_only=True)
+    position = serializers.CharField(write_only=True)
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
 
+    def create(self, validated_data):
+        irn = validated_data.pop('irn')
+        user = super().create(validated_data)
+
+        profile = InstructorProfile(employee=user.employeeprofile, irn=irn)
+        profile.created_by = user
+        profile.full_clean()
+        profile.save()
+
+        return user
+
     class Meta:
-        model = InstructorProfile
+        model = User
         fields = [
             'uuid',
             'pesel',
@@ -63,7 +100,7 @@ class RegisterInstructorSerializer(BaseProfileSerializer):
             'phone',
             'position',
             'password',
-            'organisation_uuid'
+            'organisation_uuid',
         ]
 
 

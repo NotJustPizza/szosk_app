@@ -5,6 +5,7 @@ from rest_framework.request import Request
 from rest_framework.views import View
 from knox.views import LoginView as KnoxLoginView
 from drf_yasg.utils import swagger_auto_schema
+from .utils import swagger_fake_view_queryset_guard
 from .auth import custom_login
 from .permissions import (
     PermissionViewSetMixin
@@ -41,7 +42,8 @@ class LoginView(KnoxLoginView):
 
 
 class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
-    pass
+    # Disabled trace and options
+    http_method_names = ['get', 'head', 'post', 'put', 'patch', 'delete']
 
 
 class UserViewSet(GuardedModelViewSet):
@@ -50,6 +52,7 @@ class UserViewSet(GuardedModelViewSet):
     permission_type_map_overrides = {'list': None}
     permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
 
+    @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
         user = self.request.user
 
@@ -59,11 +62,18 @@ class UserViewSet(GuardedModelViewSet):
         return User.objects.filter(id=user.id)
 
 
+class OrganisationUserViewSet(UserViewSet):
+    @swagger_fake_view_queryset_guard
+    def get_queryset(self) -> QuerySet:
+        return User.objects.filter(user_organisation__organisation=self.kwargs['organisation_pk'])
+
+
 class UserResetTokenViewSet(GuardedModelViewSet):
     queryset = ResetToken.objects.none()
     serializer_class = ResetTokenSerializer
     permission_type_map_overrides = {'list': None}
     permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
 
+    @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
         return ResetToken.objects.filter(user=self.kwargs['user_pk'])

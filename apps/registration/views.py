@@ -18,6 +18,7 @@ from .serializers import (
 class BaseRegisterView(mixins.CreateModelMixin, generics.GenericAPIView):
     queryset = None
     serializer_class = None
+    http_method_names = ['post']
 
     def post(self, request, *args, **kwargs):
         return self.create(request, *args, **kwargs)
