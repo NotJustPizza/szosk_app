@@ -11,6 +11,11 @@ import { cloneDeep } from 'lodash';
 import { StudentsGroupModel } from './models/students-group-model';
 import { GroupsService } from './services/groups.service';
 import { NgSelectStudent } from './models/ng-select-student';
+import { User } from 'src/app/auth/models/user';
+import { AuthService } from 'src/app/auth/services/auth.service';
+import { Group } from './models/group';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { PreviewComponent } from './components/preview/preview.component';
 
 @Component({
   selector: 'app-students-groups',
@@ -20,7 +25,7 @@ import { NgSelectStudent } from './models/ng-select-student';
 export class StudentsGroupsComponent implements OnInit {
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   public APP_ROUTES = APP_ROUTES;
-
+  public currentUser: User;
   public groups: StudentsGroupModel[];
   private groupsCopy: StudentsGroupModel[];
   public allStudents: NgSelectStudent[];
@@ -32,10 +37,13 @@ export class StudentsGroupsComponent implements OnInit {
   constructor(
     private groupService: GroupsService,
     private studentsService: StudentsService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private authService: AuthService,
+    private modalService: NgbModal
   ) {}
 
   ngOnInit() {
+    this.currentUser = this.authService.getCurrentUser();
     this.groups = this.groupService
       .getAll()
       .map((x) => new StudentsGroupModel(x));
@@ -122,5 +130,21 @@ export class StudentsGroupsComponent implements OnInit {
       }
     }
     return true;
+  }
+
+  openModal(group: Group, e) {
+    e.stopPropagation();
+    e.preventDefault();
+    const modalRef = this.modalService.open(PreviewComponent);
+    modalRef.componentInstance.group = group;
+  }
+
+  public deleteGroup(id: number, e) {
+    e.stopPropagation();
+    e.preventDefault();
+    this.groupService.delete(id);
+    this.alertService.success('Usunięto kurs', autoCloseOptions);
+    this.groups = this.groups.filter(x => x.id !== id);
+    this.groupsCopy = this.groupsCopy.filter(x => x.id !== id);
   }
 }

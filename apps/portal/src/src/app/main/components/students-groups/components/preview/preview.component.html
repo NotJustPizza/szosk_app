@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h5 class="modal-title">Modal title</h5>
+  <h5 class="modal-title">{{group.name}}</h5>
   <button
     type="button"
     class="close"
@@ -10,16 +10,16 @@
   </button>
 </div>
 <div class="modal-body">
-  <p>Kurs kategorii: {{ course.category }}</p>
-  <p>Instruktor: {{ course.instructor }}</p>
-  <p>Terminy spotkań: {{ course.meetingDates }}</p>
+  <p>Kurs kategorii: {{ group.category }}</p>
+  <p>Instruktor: {{ group.instructor }}</p>
+  <p>Terminy spotkań: {{ group.meetingDates }}</p>
   <p>Sposób prowadzenia zajęć:
-    <span *ngFor="let way of course.conductingWays; let i=index"><span *ngIf="i == 1">, </span>{{CONDUCTING_WAYS[way]}}</span>
+    <span *ngFor="let way of group.conductingWays; let i=index"><span *ngIf="i == 1">, </span>{{CONDUCTING_WAYS[way]}}</span>
   </p>
   <hr />
   <h5>Metoda płatności</h5>
   <div
-    *ngFor="let paymentType of course.paymentTypes; let i = index"
+    *ngFor="let paymentType of group.paymentTypes; let i = index"
     class="custom-control custom-radio mb-3"
   >
     <input
@@ -33,7 +33,7 @@
       PAYMENT_TYPES[paymentType]
     }}</label>
   </div>
-  <p>Kwota: {{ course.paymentAmount }}</p>
+  <p>Kwota: {{ group.paymentAmount }}</p>
 </div>
 <div class="modal-footer">
   <button
@@ -45,15 +45,15 @@
     Zamknij
   </button>
   <button
-    *ngIf="!course.isAlreadyBought"
-    [disabled]="!course.availability"
+    *ngIf="!group.isAlreadyBought"
+    [disabled]="!group.availability"
     (click)="buy()"
     type="button"
     class="btn btn-primary"
   >
     Kup teraz
   </button>
-  <p *ngIf="course.isAlreadyBought">
+  <p *ngIf="group.isAlreadyBought">
     Ten kurs został już przez ciebie zakupiony
   </p>
 </div>

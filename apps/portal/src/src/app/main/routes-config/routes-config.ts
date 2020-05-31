@@ -17,11 +17,9 @@ export enum APP_ROUTES {
   payments = 'platnosci',
   lectures = 'zajecia',
   userProfile = 'profilUzytkownika',
-  courses = 'kursy',
-  editCourse = 'kursy/edycja',
-  addCourse = 'kursy/dodaj',
   studentsGroups = 'grupyKursantow',
-  addStudentsGroup = 'dodawanieGrupyKursantow'
+  addStudentsGroup = 'grupyKursantow/dodaj',
+  editStudentsGroup = 'grupyKursantow/edycja'
 }
 
 export class RouteConfig {
@@ -38,21 +36,6 @@ export const ROUTES_PERMISSIONS = [
     route: APP_ROUTES.dashboard,
     name: 'Dashboard',
     roles: ANY_ROLE_PERMISSIONS
-  },
-  {
-    route: APP_ROUTES.courses,
-    name: 'Kursy',
-    roles: ANY_ROLE_PERMISSIONS
-  },
-  {
-    route: APP_ROUTES.addCourse,
-    name: 'Dodaj kurs',
-    roles: STAFF_PERMISSIONS
-  },
-  {
-    route: APP_ROUTES.editCourse,
-    name: 'Edytuj kurs',
-    roles: STAFF_PERMISSIONS
   },
   {
     route: APP_ROUTES.students,
@@ -98,6 +81,11 @@ export const ROUTES_PERMISSIONS = [
   {
     route: APP_ROUTES.addStudentsGroup,
     name: 'Dodaj grupę',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editStudentsGroup,
+    name: 'Edytuj grupę',
     roles: STAFF_PERMISSIONS
   },
 ];
