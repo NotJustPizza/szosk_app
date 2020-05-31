@@ -1,87 +1,107 @@
-import { Component, OnInit } from "@angular/core";
-import { User } from "src/app/auth/models/user";
+import { Component, OnInit } from '@angular/core';
 import {
   STAFF_PERMISSIONS,
   APP_ROUTES,
-} from "../../routes-config/routes-config";
-import { AuthService } from "src/app/auth/services/auth.service";
-import { StudentsGroupsService } from "./services/students-groups.service";
-import { StudentsService } from "./services/students.service";
-import { StudentsGroups } from "./models/studentsGroups";
-import { AlertService } from "../../../shared/services/alert.service";
-import { autoCloseOptions } from "../../../shared/models/alert/alert-options";
+} from '../../routes-config/routes-config';
+import { StudentsService } from './services/students.service';
+import { AlertService } from '../../../shared/services/alert.service';
+import { autoCloseOptions } from '../../../shared/models/alert/alert-options';
 
-import { cloneDeep } from "lodash";
+import { cloneDeep } from 'lodash';
+import { StudentsGroupModel } from './models/students-group-model';
+import { GroupsService } from './services/groups.service';
+import { NgSelectStudent } from './models/ng-select-student';
 
 @Component({
-  selector: "app-students-groups",
-  templateUrl: "./students-groups.component.html",
-  styleUrls: ["./students-groups.component.scss"],
+  selector: 'app-students-groups',
+  templateUrl: './students-groups.component.html',
+  styleUrls: ['./students-groups.component.scss'],
 })
 export class StudentsGroupsComponent implements OnInit {
-  public currentUser: User;
-  public staffPermissions = STAFF_PERMISSIONS;
+  public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   public APP_ROUTES = APP_ROUTES;
-  public groups: StudentsGroups[];
-  public allStudents: any;
-  public groupsCopy: StudentsGroups[];
-  public showAll = false;
-  public searchValue = "";
+
+  public groups: StudentsGroupModel[];
+  private groupsCopy: StudentsGroupModel[];
+  public allStudents: NgSelectStudent[];
+
+  public collapseGroups = false;
+  public searchValue = '';
   public filterNullResult = false;
 
   constructor(
-    private authService: AuthService,
-    private groupService: StudentsGroupsService,
+    private groupService: GroupsService,
     private studentsService: StudentsService,
     private alertService: AlertService
   ) {}
 
   ngOnInit() {
-    this.currentUser = this.authService.getCurrentUser();
-    this.groups = this.groupService.getGroups() as StudentsGroups[];
+    this.groups = this.groupService
+      .getAll()
+      .map((x) => new StudentsGroupModel(x));
     this.groupsCopy = cloneDeep(this.groups);
-    this.allStudents = this.studentsService.getSimpleStudents();
+    this.allStudents = this.studentsService
+      .getAll()
+      .map((x) => new NgSelectStudent(x));
   }
 
-  public saveGroupStudents(group: StudentsGroups) {
-    this.groupService.editGroup(group);
-    group.edit = false;
+  public saveGroupStudents(group: StudentsGroupModel) {
+    this.groupService.edit(group.mapToStudentsGroup());
+    group.isEdited = false;
     const copy = this.groupsCopy.find((x) => x.id == group.id);
     copy.students = group.students;
-    this.alertService.success("Zapisano kursantów", autoCloseOptions);
+    this.alertService.success('Zapisano kursantów', autoCloseOptions);
   }
 
-  public onChangeStudents(group: StudentsGroups) {
+  public onChangeStudents(group: StudentsGroupModel) {
     const oldStudents =
       this.groupsCopy.find((x) => x.id === group.id).students || [];
     if (this.areStudentsEdited(oldStudents, group.students)) {
-      group.edit = false;
+      group.isEdited = false;
     } else {
-      group.edit = true;
+      group.isEdited = true;
     }
   }
 
   public onSearchClick() {
-    if (this.searchValue === "") {
+    const searchValue = this.searchValue.toLowerCase();
+
+    if (searchValue === '') {
       this.groups = cloneDeep(this.groupsCopy);
-      this.showAll = false;
+      this.collapseGroups = false;
       this.filterNullResult = false;
+
+      for (let student of this.allStudents) {
+        student.color = false;
+      }
       return;
     }
 
-    const students = this.allStudents
-      .filter((x) => x.name.toLowerCase().includes(this.searchValue))
-      .map((x) => x.id);
-    const result = this.groupsCopy.filter((x) =>
-      x.students?.find((y) => students.includes(y.id))
+    const filteredStudents = this.allStudents.filter((x) =>
+      x.name.toLowerCase().includes(searchValue)
+    );
+    this.addColor(filteredStudents);
+    this.refreshGroups(filteredStudents);
+  }
+
+  private refreshGroups(filteredStudents: NgSelectStudent[]) {
+    const filteredStudentsIds = filteredStudents.map((x) => x.id);
+    const filteredGroups = this.groupsCopy.filter((x) =>
+      x.students?.find((y) => filteredStudentsIds.includes(y.id))
     );
 
-    if (result.length) {
-      this.groups = cloneDeep(result);
-      this.showAll = true;
+    if (filteredGroups.length) {
+      this.groups = cloneDeep(filteredGroups);
+      this.collapseGroups = true;
     } else {
       this.groups = [];
       this.filterNullResult = true;
+    }
+  }
+
+  private addColor(filteredStudents: NgSelectStudent[]) {
+    for (const student of this.allStudents) {
+      student.color = filteredStudents.includes(student);
     }
   }
 

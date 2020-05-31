@@ -1,15 +1,15 @@
 import { Injectable } from "@angular/core";
 import { Group } from "../models/group";
-import { BaseGroup } from "../models/BaseGroup";
 import { StudentsService } from "./students.service";
 import { cloneDeep } from "lodash";
+import { AddGroup } from "../models/add-group";
 
 @Injectable({
   providedIn: "root",
 })
-export class StudentsGroupsService {
-  private students = this.studentsService.getSimpleStudents();
-  private groups = [
+export class GroupsService {
+  private students = this.studentsService.getAll();
+  private groups: Group[] = [
     {
       id: 1,
       name: "2020/07 grupa_1 (B)",
@@ -50,23 +50,23 @@ export class StudentsGroupsService {
   constructor(private studentsService: StudentsService) {}
 
   // todo
-  public getGroups() {
+  public getAll() {
     return cloneDeep(this.groups);
   }
 
   // todo
-  public addGroup(group: BaseGroup) {
+  public add(group: AddGroup) {
     const groupFromDb: Group = {
       id: this.groups.length + 1,
       name: group.name,
-      students: this.studentsService.getSimpleStudentsByIds(group.students),
+      students: this.studentsService.getByIds(group.students),
     };
     this.groups.push(groupFromDb);
     return true;
   }
 
   // todo
-  public editGroup(groupToEdit: Group) {
+  public edit(groupToEdit: Group) {
     const group = this.groups.find((x) => x.id === groupToEdit.id);
     group.students = groupToEdit.students;
     group.name = groupToEdit.name;
