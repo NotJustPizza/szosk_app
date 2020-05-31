@@ -16,13 +16,10 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { ClipboardModule } from 'ngx-clipboard';
 import { SharedModule } from '../shared/shared.module';
 import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
-import { CoursesComponent } from './components/courses/courses.component';
-import { CoursesService } from './components/courses/services/courses.service';
-import { PreviewComponent } from './components/courses/components/preview/preview.component';
-import { AddEditCourseComponent } from './components/courses/components/add-edit-course/add-edit-course.component';
+import { PreviewComponent } from './components/students-groups/components/preview/preview.component';
 import { StudentsGroupsComponent } from './components/students-groups/students-groups.component';
-import { AddGroupComponent } from './components/students-groups/components/add-group/add-group.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
 
 @NgModule({
   imports: [
@@ -46,14 +43,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
     PaymentsComponent,
     VehiclesComponent,
     DriveListComponent,
-    CoursesComponent,
     PreviewComponent,
-    AddEditCourseComponent,
     StudentsGroupsComponent,
-    AddGroupComponent
+    AddEditGroupComponent
   ],
-  providers: [
-    CoursesService
-  ]
 })
 export class MainModule { }

@@ -19,12 +19,6 @@ export const ROUTES: RouteInfo[] = [
     rolesAllowed: STAFF_PERMISSIONS,
   },
   {
-    path: `/${APP_ROUTES.courses}`,
-    title: 'Kursy',
-    icon: 'ni-tv-2 text-primary',
-    rolesAllowed: ANY_ROLE_PERMISSIONS,
-  },
-  {
     path: `/${APP_ROUTES.students}`,
     title: 'Kursanci',
     icon: 'fa fa-address-book text-blue',

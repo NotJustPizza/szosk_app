@@ -1,16 +1,8 @@
-<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
-  <div class="container-fluid">
-    <div class="header-body">
-      <a
-        *ngIf="currentUser.canSee(staffPermissions)"
-        [routerLink]="['/' + APP_ROUTES.addStudentsGroup]"
-      >
-        <button class="btn btn-primary" type="button">Dodaj grupę</button>
-      </a>
-    </div>
-  </div>
-</div>
-
+<app-page-header
+  [addBtnPermissions]="STAFF_PERMISSIONS"
+  [addBtnRedirectPath]="['/' + APP_ROUTES.addStudentsGroup]"
+  [addBtnText]="'Dodaj grupę'"
+></app-page-header>
 <div class="container-fluid mt--5">
   <div class="row">
     <div class="col-sm-2"></div>
@@ -36,26 +28,49 @@
               <div class="accordion">
                 <div class="card groupTab">
                   <div
-                    class="card-header groupHeader"
+                    class="card-header groupHeader row"
                     id="headingOne"
                     data-toggle="collapse"
                     [attr.data-target]="'#groupCollapse' + i"
                   >
-                    <h2 class="mb-0">
+                    <h2 class="mb-0 col-sm-10">
                       <button class="btn btn-link" type="button">
                         {{ group.name }}
                       </button>
                     </h2>
+                    <div class="col-sm-2 padding-top-10">
+                      <a [routerLink]="['/' + APP_ROUTES.editStudentsGroup + '/' + group.id]">
+                        <i
+                          *ngIf="currentUser.canSee(STAFF_PERMISSIONS)"
+                          class="fa fa-edit text-success padding-right-10"
+                          placement="top"
+                          ngbTooltip="Edytuj"
+                        ></i>
+                      </a>
+                      <i
+                        *ngIf="currentUser.canSee(STAFF_PERMISSIONS)"
+                        (click)="deleteGroup(group.id, $event)"
+                        class="fa fa-times text-warning padding-right-10 pointer"
+                        placement="top"
+                        ngbTooltip="Usuń"
+                      ></i>
+                      <button
+                        (click)="openModal(group, $event)"
+                        class="btn btn-primary btn-sm"
+                        data-toggle="modal"
+                      >
+                        Podgląd
+                      </button>
+                    </div>
                   </div>
                   <div
                     id="{{ 'groupCollapse' + i }}"
-                    [className]="showAll ? 'collapse show' : 'collapse'"
+                    [className]="collapseGroups ? 'collapse show' : 'collapse'"
                   >
                     <div class="card-body">
                       <div class="row">
                         <div class="col-sm-8">
                           Kursanci:
-
                           <ng-select
                             (change)="onChangeStudents(group)"
                             [(ngModel)]="group.students"
@@ -68,17 +83,46 @@
                             notFoundText="Nie przypisano jeszcze kursantów"
                           >
                             <ng-template
-                              ng-optgroup-tmp
+                              ng-label-tmp
                               let-item="item"
-                              let-item$="item$"
-                              let-index="index"
+                              let-clear="clear"
                             >
+                              <div
+                                [className]="item.color ? 'colorStudent' : ''"
+                              >
+                                <span class="ng-value-label">{{
+                                  item.name
+                                }}</span>
+                                <span
+                                  class="ng-value-icon right"
+                                  (click)="clear(item)"
+                                  >×</span
+                                >
+                              </div>
+                            </ng-template>
+                            <ng-template
+                              ng-option-tmp
+                              let-item="item"
+                              let-index="index"
+                              let-search="searchTerm"
+                            >
+                              <div
+                                [className]="
+                                  item.color
+                                    ? 'colorStudent customNgOption'
+                                    : 'customNgOption'
+                                "
+                              >
+                                <span class="ng-value-label">{{
+                                  item.name
+                                }}</span>
+                              </div>
                             </ng-template>
                           </ng-select>
                         </div>
                         <div class="col-sm-4">
                           <button
-                            *ngIf="group.edit"
+                            *ngIf="group.isEdited"
                             (click)="saveGroupStudents(group)"
                             class="btn btn-primary btn-sm saveStudentsBtn"
                           >

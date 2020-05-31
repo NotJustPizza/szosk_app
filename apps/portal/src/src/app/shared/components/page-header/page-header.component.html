@@ -1,0 +1,9 @@
+<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="header-body">
+      <a *ngIf="currentUser.canSee(addBtnPermissions)" [routerLink]="addBtnRedirectPath">
+        <button class="btn btn-primary" type="button">{{addBtnText}}</button>
+      </a>
+    </div>
+  </div>
+</div>

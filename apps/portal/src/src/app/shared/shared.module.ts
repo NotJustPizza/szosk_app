@@ -13,6 +13,8 @@ import { ValidationComponent } from './components/validation/validation.componen
 import { AlertComponent } from './components/alert/alert.component';
 import { FiltersComponent } from './components/filters/filters.component';
 import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
+import { PageHeaderComponent } from './components/page-header/page-header.component';
+import { AddPageComponent } from './components/add-page/add-page.component';
 
 @NgModule({
   imports: [
@@ -33,7 +35,9 @@ import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
     ValidationComponent,
     ValidationComponent,
     AlertComponent,
-    FiltersComponent
+    FiltersComponent,
+    PageHeaderComponent,
+    AddPageComponent
   ],
   exports: [
     FooterComponent,
@@ -46,7 +50,9 @@ import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
     AlertComponent,
     FiltersComponent,
     RecaptchaFormsModule,
-    RecaptchaModule
+    RecaptchaModule,
+    PageHeaderComponent,
+    AddPageComponent
   ]
 })
 export class SharedModule { }
