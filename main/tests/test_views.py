@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from rest_framework import status
 from rest_framework.response import Response
-from ..models import User
+from ..models import User, ResetToken
 from .utils.cases import ViewTestCase, ViewSetTestCase
 from .utils.decorators import prevent_request_warnings
 
@@ -57,6 +57,29 @@ class AuthActionsViewsTestCase(ViewTestCase):
         response = self._logout_request_helper(logout_all=True)
         self.assertStatusEqual(response, status.HTTP_204_NO_CONTENT)
         self.test_unauthorized_request()
+
+    # TODO: Add more scenarios (failing ones and corner cases)
+    def test_reset_using_pesel_action(self):
+        response = self.post_request(
+            f'/api/v1/actions/reset-password/',
+            data={
+                'pesel': self.user.pesel
+            }
+        )
+        self.assertStatusEqual(response, status.HTTP_201_CREATED)
+        self.assertIn('message', response.data)
+        self.assertTrue(ResetToken.objects.filter(user=self.user).exists())
+
+    def test_reset_using_email_action(self):
+        response = self.post_request(
+            f'/api/v1/actions/reset-password/',
+            data={
+                'email': self.user.email
+            }
+        )
+        self.assertStatusEqual(response, status.HTTP_201_CREATED)
+        self.assertIn('message', response.data)
+        self.assertTrue(ResetToken.objects.filter(user=self.user).exists())
 
 
 class UserViewSetTestCase(ViewSetTestCase):

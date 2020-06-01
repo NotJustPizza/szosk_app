@@ -1,8 +1,11 @@
 from django.db.models import QuerySet
+from django.core.validators import ValidationError
+from rest_framework import status
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.request import Request
-from rest_framework.views import View
+from rest_framework.response import Response
+from rest_framework.views import View, APIView
 from knox.views import LoginView as KnoxLoginView
 from drf_yasg.utils import swagger_auto_schema
 from .utils import swagger_fake_view_queryset_guard
@@ -13,6 +16,7 @@ from .permissions import (
 from .models import User, ResetToken
 from .serializers import (
     UserSerializer,
+    ResetPasswordSerializer,
     ResetTokenSerializer,
     AuthTokenRequestSerializer,
     AuthTokenResponseSerializer,
@@ -39,6 +43,61 @@ class LoginView(KnoxLoginView):
         user = serializer.validated_data['user']
         custom_login(request, user)
         return super(LoginView, self).post(request, format=None)
+
+
+class ResetPasswordView(APIView):
+    """
+    Reset user password
+    """
+    serializer_class = ResetPasswordSerializer
+    permission_classes = (AllowAny,)
+
+    @swagger_auto_schema(
+        request_body=ResetPasswordSerializer,
+        responses={
+            201: 'Reset token sent.',
+            400: 'Unable to reset password. Check provided data.',
+            403: 'Maximum amount of attempts exceeded. Please try again later.'
+        }
+    )
+    def post(self, request: Request, format=None):
+        serializer = self.serializer_class(data=request.data)
+
+        if serializer.is_valid():
+            data = serializer.validated_data
+
+            # Try to get user from provided data
+            if 'email' in data:
+                email = data['email']
+                try:
+                    user = User.objects.get(email=email)
+                except User.DoesNotExist:
+                    user = None
+            elif 'pesel' in data:
+                pesel = data['pesel']
+                try:
+                    user = User.objects.get(pesel=pesel)
+                except User.DoesNotExist:
+                    user = None
+            else:
+                user = None
+
+            if user is not None:
+                # Create new token and send it
+                # TODO: Token sending
+                token = ResetToken(user=user)
+                token.save()
+
+                return Response(
+                    {'message': 'Reset token sent.'},
+                    status.HTTP_201_CREATED
+                )
+
+        # We weren't able to get user using provided data or fields failed validation
+        return Response(
+            {'message': 'Unable to reset password. Check provided data.'},
+            status.HTTP_400_BAD_REQUEST
+        )
 
 
 class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
