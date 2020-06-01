@@ -16,6 +16,7 @@ import { StudentRegisterModel } from 'src/app/auth/models/student-register-model
 import { BaseRegisterModel } from 'src/app/auth/models/base-register-model';
 import { OwnerRegisterModel } from 'src/app/auth/models/owner-register-model';
 import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
+import { ValidateNip } from 'src/app/shared/components/validation/validators/nip-validator';
 
 @Component({
   selector: 'app-register',
@@ -26,19 +27,29 @@ export class RegisterComponent  extends BaseRegister {
   formTypes =  [
    { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSubmitStudent, additionalFields: [
      { name: 'studentOrganisation', control: new FormControl('', Validators.required) },
-     { name: 'pkk', control: new FormControl('', [Validators.required, Validators.minLength(20)]) },
+     { name: 'pkk', control: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(20)]) },
    ]
    },
    { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner, additionalFields: [
+    { name: 'organisationAddressVoivodeship', control: new FormControl('', Validators.required) },
+    { name: 'organisationAddressStreet', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
+    { name: 'organisationAddressNumber', control: new FormControl('', Validators.required) },
+    { name: 'organisationAddressCity', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
+    { name: 'organisationAddressCode', control: new FormControl('', [Validators.required, ValidateAddressCode]) },
+    { name: 'organisationEmail', control: new FormControl('', [Validators.required, ValidateEmail]) },
+    { name: 'organisationPhone', control: new FormControl('', [Validators.required, ValidatePhone]) },
+    { name: 'organisationNip', control: new FormControl('', [Validators.required, ValidateNip]) },
     { name: 'organisationName', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'defaultBilling', control: new FormControl('', [Validators.required, Validators.min(1), Validators.max(10000)]) },
+    { name: 'organisationWorkingHoursFrom', control: new FormControl('', Validators.required) },
+    { name: 'organisationWorkingHoursTo', control: new FormControl('', Validators.required) },
   ]
    },
    { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSubmitEmployee, additionalFields: [
     { name: 'organisation', control: new FormControl('', Validators.required) },
     { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
-    { name: 'instructorNumber', control: new FormControl('', Validators.minLength(6)) },
+    { name: 'instructorNumber', control: new FormControl('', [Validators.maxLength(20), Validators.minLength(20)]) },
   ]
    },
   ];
@@ -76,6 +87,7 @@ export class RegisterComponent  extends BaseRegister {
     this.addAdditionalControls();
     this.loading = false;
     this.invalidCredentials = true;
+    this.responseErrorMessage = '';
   }
 
   addAdditionalControls() {
@@ -94,7 +106,7 @@ export class RegisterComponent  extends BaseRegister {
 
   initForm() {
     this.registerForm = this.formBuilder.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
+      name: ['', [Validators.required, Validators.minLength(2)], ],
       surname: ['', [Validators.required, Validators.minLength(2)]],
       pesel: ['', [Validators.required, ValidatePesel]],
       addressVoivodeship: ['', Validators.required],
@@ -124,7 +136,17 @@ export class RegisterComponent  extends BaseRegister {
     const owner: OwnerRegisterModel = new OwnerRegisterModel(
       user,
       formControls.organisationName.value,
-      formControls.defaultBilling.value
+      formControls.defaultBilling.value,
+      formControls.organisationAddressVoivodeship.value,
+      formControls.organisationAddressStreet.value,
+      formControls.organisationAddressNumber.value,
+      formControls.organisationAddressCity.value,
+      formControls.organisationAddressCode.value,
+      formControls.organisationEmail.value,
+      formControls.organisationPhone.value,
+      formControls.organisationNip.value,
+      formControls.organisationWorkingHoursFrom.value,
+      formControls.organisationWorkingHoursTo.value
     );
     return authService
       .registerOwner(owner, formControls.captcha.value);
@@ -143,11 +165,24 @@ export class RegisterComponent  extends BaseRegister {
       .registerEmployee(employee, formControls.captcha.value);
   }
 
+  public areHoursCorrect(): Boolean {
+    const timeFromSplitted = this.formControls.organisationWorkingHoursFrom.value.split(':');
+    const timeToSplitted = this.formControls.organisationWorkingHoursTo.value.split(':');
+    if (timeFromSplitted.length < 2 || timeToSplitted.length < 2) {
+      return false;
+    }
+    const hoursFrom = timeFromSplitted[0];
+    const minutesFrom = timeFromSplitted[1];
+    const hoursTo = timeToSplitted[0];
+    const minutesTo = timeToSplitted[1];
+    return hoursFrom > hoursTo ? false : minutesFrom > minutesTo ? false : true;
+  }
+
   onSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
 
-    if (this.registerForm.invalid) {
+    if (this.registerForm.invalid || (this.formType.name === 'owner' && !this.areHoursCorrect())) {
       return;
     }
 

@@ -54,7 +54,17 @@ export class AuthService {
       address_code: owner.addressCode,
       organisation: {
         name: owner.organisation.name,
-        default_billing: owner.organisation.default_billing
+        default_billing: owner.organisation.defaultBilling,
+        address_voivodeship: owner.organisation.addressVoivodeship,
+        address_street: owner.organisation.addressStreet,
+        address_number: owner.organisation.addressNumber,
+        address_city: owner.organisation.addressCity,
+        address_code: owner.organisation.addressCode,
+        email: owner.organisation.email,
+        phone: owner.organisation.phone,
+        nip: owner.organisation.nip,
+        workingHoursFrom: owner.organisation.workingHoursFrom,
+        workingHoursTo: owner.organisation.workingHoursTo
       },
       captcha_token: captchaToken
     };
