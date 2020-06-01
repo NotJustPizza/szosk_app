@@ -61,8 +61,10 @@ class CategoryProvider(BaseProvider):
 
 class InstructorProvider(BaseProvider):
     def irn(self):
-        # TODO: Check if IRN should be 20 characters long
-        return str(random.randint(0, 10**20-1)).zfill(20)
+        city = str().join(random.choices(string.ascii_lowercase, k=random.randint(6)))
+        number = str(random.randint(0, 9999)).zfill(4)
+
+        return city + number
 
 
 class StudentProvider(BaseProvider):
