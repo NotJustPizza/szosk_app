@@ -12,8 +12,6 @@ import { ErrorInterceptor } from './auth/helpers/error.interceptor';
 import { TokenInterceptor } from './auth/helpers/token.interceptor';
 import { CookieService } from 'ngx-cookie-service';
 import { RecaptchaV3Module, RECAPTCHA_SETTINGS, RecaptchaSettings, RECAPTCHA_LANGUAGE } from 'ng-recaptcha';
-import { CalendarModule, DateAdapter } from 'angular-calendar';
-import { SchedulerModule } from 'angular-calendar-scheduler';
 
 @NgModule({
   imports: [
@@ -27,8 +25,6 @@ import { SchedulerModule } from 'angular-calendar-scheduler';
     ReactiveFormsModule,
     RouterModule,
     RecaptchaV3Module,
-    CalendarModule,
-    SchedulerModule.forRoot({ locale: 'en', headerDateFormat: 'daysRange' }),
   ],
   declarations: [
     AppComponent
