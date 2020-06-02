@@ -23,7 +23,6 @@ import { RecaptchaV3Module, RECAPTCHA_SETTINGS, RecaptchaSettings, RECAPTCHA_LAN
     AppRoutingModule,
     LayoutModule,
     ReactiveFormsModule,
-    RouterModule,
     RecaptchaV3Module,
   ],
   declarations: [

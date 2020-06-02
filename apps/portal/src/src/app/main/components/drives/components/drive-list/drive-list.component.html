@@ -3,8 +3,26 @@
     <div class="header-body">
     </div>
   </div>
-</div><div class="container-fluid mt--5">
+</div>
+<div class="container-fluid mt--5">
   <div class="card shadow">
     <app-table [title]="'Jazdy'" [data]=drivesListTable></app-table>
+    <full-calendar #calendar
+      [header] = "calendarOptions.header"
+      [plugins]="calendarOptions.plugins"
+      [allDaySlot]="false"
+      [slotEventOverlap]="true"
+      [selectable]="calendarOptions.selectable"
+      [firstDay]="1"
+      [titleFormat]="calendarOptions.titleFormat"
+      [timeZone]="calendarOptions.timeZone"
+      [minTime]="calendarOptions.minTime"
+      [maxTime]="calendarOptions.maxTime"
+      [slotDuration]="calendarOptions.slotDuration"
+      [locale]="calendarOptions.locale"
+      [events]="calendarOptions.events"
+      (eventClick)="calendarOptions.eventClick($event)"
+      (dateClick)="calendarOptions.dateClick($event)">
+    ></full-calendar>
   </div>
 </div>
