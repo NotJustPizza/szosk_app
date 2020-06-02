@@ -21,6 +21,10 @@ class ResetPasswordSerializer(serializers.Serializer):
     pesel = serializers.CharField(write_only=True, required=False, validators=[PeselValidator()])
 
 
+class NewPasswordSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True)
+
+
 class ResetTokenSerializer(BaseNestedModelSerializer):
     parent_lookup_kwargs = {
         'user_pk': 'user__id'

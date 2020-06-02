@@ -219,6 +219,7 @@ REST_FRAMEWORK = {
 }
 
 REST_KNOX = {
+    'TOKEN_LIMIT_PER_USER': 10,
     'TOKEN_TTL': timedelta(hours=1),
     'AUTO_REFRESH': True,
 }

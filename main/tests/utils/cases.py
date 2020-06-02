@@ -13,7 +13,7 @@ from apps.vehicles.models import Vehicle
 from apps.drives.models import Drive
 from ..utils.fake import fake
 from ...settings import TIME_ZONE
-from ...models import BaseModel, User
+from ...models import BaseModel, User, ResetToken
 
 
 class BaseTestCase(DjangoTestCase):
@@ -55,6 +55,13 @@ class BaseTestCase(DjangoTestCase):
         user.save()
 
         return user, password
+
+    @classmethod
+    def create_reset_token(cls, user):
+        return cls._create_model_instance(
+            ResetToken,
+            user=user
+        )
 
     @classmethod
     def create_superuser(cls):

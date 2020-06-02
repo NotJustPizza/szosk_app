@@ -59,9 +59,9 @@ class AuthActionsViewsTestCase(ViewTestCase):
         self.test_unauthorized_request()
 
     # TODO: Add more scenarios (failing ones and corner cases)
-    def test_reset_using_pesel_action(self):
+    def test_reset_password_using_pesel_action(self):
         response = self.post_request(
-            f'/api/v1/actions/reset-password/',
+            '/api/v1/actions/password/reset/',
             data={
                 'pesel': self.user.pesel
             }
@@ -70,9 +70,9 @@ class AuthActionsViewsTestCase(ViewTestCase):
         self.assertIn('message', response.data)
         self.assertTrue(ResetToken.objects.filter(user=self.user).exists())
 
-    def test_reset_using_email_action(self):
+    def test_reset_password_using_email_action(self):
         response = self.post_request(
-            f'/api/v1/actions/reset-password/',
+            '/api/v1/actions/password/reset/',
             data={
                 'email': self.user.email
             }
@@ -80,6 +80,24 @@ class AuthActionsViewsTestCase(ViewTestCase):
         self.assertStatusEqual(response, status.HTTP_201_CREATED)
         self.assertIn('message', response.data)
         self.assertTrue(ResetToken.objects.filter(user=self.user).exists())
+
+    def test_new_password_action(self):
+        token = self.create_reset_token(self.user)
+        password = self.fake.password()
+
+        response = self.post_request(
+            f'/api/v1/actions/password/new/{token.token}',
+            data={
+                'password': password
+            }
+        )
+
+        self.assertStatusEqual(response, status.HTTP_201_CREATED)
+        self.assertIn('message', response.data)
+
+        # Adjust password to new one and rerun login test
+        self.user_password = password
+        self.test_login_action()
 
 
 class UserViewSetTestCase(ViewSetTestCase):

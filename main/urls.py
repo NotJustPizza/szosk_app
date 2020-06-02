@@ -20,6 +20,7 @@ from .routers import DefaultRouter, NestedSimpleRouter
 from .views import (
     LoginView,
     ResetPasswordView,
+    NewPasswordView,
     UserViewSet,
     OrganisationUserViewSet,
     UserResetTokenViewSet
@@ -53,7 +54,8 @@ urlpatterns = [
     path('api/v1/actions/login/', LoginView.as_view(), name='login'),
     path('api/v1/actions/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
-    path('api/v1/actions/reset-password/', ResetPasswordView.as_view(), name='reset-password'),
+    path('api/v1/actions/password/reset/', ResetPasswordView.as_view(), name='reset-password'),
+    path('api/v1/actions/password/new/<uuid:token>', NewPasswordView.as_view(), name='reset-password'),
     path('api/v1/actions/', include(registers_urlpatterns)),
     path('api/v1/', include(router.urls)),
     path('api/v1/', include(organisations_router.urls)),
