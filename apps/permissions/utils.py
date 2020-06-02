@@ -4,7 +4,7 @@ from .models import EmployeePermission
 
 
 def create_allowed_organisations_subquery(employee, perm_codename):
-    # Get view permission
+    # Get permission by codename
     permission = Permission.objects.get(codename=perm_codename)
 
     # Get organisations that user has access to
