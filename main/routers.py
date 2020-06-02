@@ -1,6 +1,5 @@
 from rest_framework import routers
 from rest_framework_nested import routers as nested_routers
-from rest_framework import viewsets, mixins
 
 
 # Workarounds for improperly supported head action

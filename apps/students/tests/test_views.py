@@ -11,7 +11,7 @@ class StudentViewSetTestCase(ViewSetTestCase):
         # TODO: Add billings to user in order to test hours_limit
 
     def test_retrieve_student(self):
-        response = self.get_request(f'/api/v1/users/{self.student.user.uuid}/profiles/student/', auth_user=self.superuser)
+        response = self.get_request(f'/api/v1/users/{self.student.user.uuid}/student_profiles/', auth_user=self.superuser)
 
         # TODO: Add more fields to this test
         self.assertStatusEqual(response, status.HTTP_200_OK)

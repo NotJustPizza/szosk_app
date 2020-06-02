@@ -34,8 +34,8 @@ class LoginView(KnoxLoginView):
         request_body=AuthTokenRequestSerializer,
         responses={
             200: AuthTokenResponseSerializer,
-            400: {'non_field_errors': ['Unable to log in with provided credentials.']},
-            403: {'error': 'Maximum amount of tokens allowed per user exceeded.'}
+            400: "{'non_field_errors': ['Unable to log in with provided credentials.']}",
+            403: "{'error': 'Maximum amount of tokens allowed per user exceeded.'}"
         }
     )
     def post(self, request: Request, format=None) -> View:
@@ -56,9 +56,9 @@ class ResetPasswordView(APIView):
     @swagger_auto_schema(
         request_body=ResetPasswordSerializer,
         responses={
-            201: {'message': 'Reset token sent.'},
-            400: {'error': 'Unable to reset password. Check provided data.'},
-            403: {'error': 'Maximum amount of attempts exceeded. Please try again later.'}
+            201: "{'message': 'Reset token sent.'}",
+            400: "{'error': 'Unable to reset password. Check provided data.'}",
+            403: "{'error': 'Maximum amount of attempts exceeded. Please try again later.'}"
         }
     )
     # TODO: Implement rate limit
@@ -109,9 +109,9 @@ class NewPasswordView(APIView):
     @swagger_auto_schema(
         request_body=NewPasswordSerializer,
         responses={
-            201: {'message': 'Password updated successfully.'},
-            400: {'error': 'Unable to set new password. Try different one.'},
-            404: {'error': 'Your link is invalid or already expired.'}
+            201: "{'message': 'Password updated successfully.'}",
+            400: "{'error': 'Unable to set new password. Try different one.'}",
+            404: "{'error': 'Your link is invalid or already expired.'}"
         }
     )
     def post(self, request, *args, **kwargs):

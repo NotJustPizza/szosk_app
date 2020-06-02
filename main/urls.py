@@ -31,7 +31,7 @@ from apps.registration.urls import urlpatterns as registers_urlpatterns
 from apps.organisations.views import OrganisationViewSet, UserOrganisationViewSet
 from apps.students.views import StudentProfileViewSet
 from apps.instructors.views import InstructorProfileViewSet
-from apps.drives.views import OrganisationDriveViewSet
+from apps.drives.views import OrganisationDriveViewSet, InstructorDriveViewSet
 
 
 router = DefaultRouter()
@@ -43,10 +43,14 @@ organisations_router.register(r'drives', OrganisationDriveViewSet)
 
 router.register(r'users', UserViewSet, basename='user')
 users_router = NestedSimpleRouter(router, r'users', lookup='user')
-users_router.register(r'profiles/student', StudentProfileViewSet)
-users_router.register(r'profiles/instructor', InstructorProfileViewSet)
 users_router.register(r'reset-tokens', UserResetTokenViewSet)
 users_router.register(r'organisations', UserOrganisationViewSet)
+users_router.register(r'student_profiles', StudentProfileViewSet)
+users_router.register(r'instructor_profiles', InstructorProfileViewSet)
+
+router.register(r'instructor_profiles', InstructorProfileViewSet, basename='instructor')
+instructor_router = NestedSimpleRouter(router, r'instructor_profiles', lookup='instructor')
+instructor_router.register(r'drives', InstructorDriveViewSet)
 
 
 urlpatterns = [
@@ -60,6 +64,7 @@ urlpatterns = [
     path('api/v1/', include(router.urls)),
     path('api/v1/', include(organisations_router.urls)),
     path('api/v1/', include(users_router.urls)),
+    path('api/v1/', include(instructor_router.urls)),
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui')
 ] + staticfiles_urlpatterns()

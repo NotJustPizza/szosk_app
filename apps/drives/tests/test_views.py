@@ -32,7 +32,7 @@ class DriveViewSetTestCase(ViewSetTestCase):
             auth_user=self.superuser
         )
 
-    def test_list_drives(self):
+    def test_list_organisation_drives(self):
         drive = self.create_drive(organisation=self.organisation)
 
         response = self.get_request(f'/api/v1/organisations/{self.organisation.uuid}/drives/', auth_user=self.superuser)
@@ -44,4 +44,18 @@ class DriveViewSetTestCase(ViewSetTestCase):
         # TODO: Make each test remove tested property and check if there is no left at the end of test
         self.assertEqual(response.data[0]['uuid'], drive.uuid)
         self.assertEqual(response.data[0]['instructor'], drive.instructor.uuid)
+        self.assertEqual(response.data[0]['organisation'], drive.organisation.uuid)
+
+    def test_list_instructor_drives(self):
+        drive = self.create_drive(instructor=self.instructor)
+
+        response = self.get_request(
+            f'/api/v1/instructor_profiles/{self.instructor.uuid}/drives/',
+            auth_user=self.superuser
+        )
+
+        # TODO: Add more fields to this test
+        # TODO: Make each test remove tested property and check if there is no left at the end of test
+        self.assertEqual(response.data[0]['uuid'], drive.uuid)
+        self.assertEqual(response.data[0]['instructor'], self.instructor.uuid)
         self.assertEqual(response.data[0]['organisation'], drive.organisation.uuid)
