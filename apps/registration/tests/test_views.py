@@ -76,7 +76,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         self.assertIn(self.organisation, user.user_organisation.all())
         self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
-        self.assertEqual(user.studentprofile.pkk, pkk)
+        self.assertEqual(user.student.pkk, pkk)
 
     def test_register_employee_action(self):
         position = self.fake.job()
@@ -92,7 +92,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         self.assertIn(self.organisation, user.user_organisation.all())
         self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
-        self.assertEqual(user.employeeprofile.position, position)
+        self.assertEqual(user.employee.position, position)
 
     def test_register_instructor_action(self):
         position = self.fake.job()
@@ -109,5 +109,5 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         self.assertIn(self.organisation, user.user_organisation.all())
         self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
-        self.assertEqual(user.employeeprofile.position, position)
-        self.assertEqual(user.employeeprofile.instructorprofile.irn, irn)
+        self.assertEqual(user.employee.position, position)
+        self.assertEqual(user.employee.instructor.irn, irn)

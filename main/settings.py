@@ -42,10 +42,12 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'drf_yasg',
+    'django_filters',
     'rules',
     'knox',
     'phonenumber_field',
     'field_permissions',
+    'apps.permissions',
     'apps.portal',
     'apps.organisations',
     'apps.categories',
@@ -118,8 +120,8 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = 'main.User'
 
 AUTHENTICATION_BACKENDS = (
-    'main.backends.ObjectBackend',
-    'main.backends.ModelBackend'
+    'apps.permissions.backends.ObjectBackend',
+    'apps.permissions.backends.ModelBackend'
 )
 
 
@@ -208,14 +210,17 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
-        'main.permissions.ModelPermissions'
+        'apps.permissions.permissions.ObjectPermissions'
     ),
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer'
     ],
     'DEFAULT_PARSER_CLASSES': [
         'rest_framework.parsers.JSONParser',
-    ]
+    ],
+    'DEFAULT_FILTER_BACKENDS': (
+        'rest_framework_filters.backends.RestFrameworkFilterBackend',
+    ),
 }
 
 REST_KNOX = {

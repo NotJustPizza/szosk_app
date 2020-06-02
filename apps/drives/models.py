@@ -15,4 +15,5 @@ class Drive(BaseModel):
     category = models.ForeignKey(Category, models.PROTECT)
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
+    is_approved = models.BooleanField(default=False)
     is_finalized = models.BooleanField(default=False)

@@ -2,6 +2,7 @@ from dateutil import tz
 from rest_framework import status
 from main.settings import TIME_ZONE
 from main.tests.utils.cases import ViewSetTestCase
+from apps.permissions.models import EmployeePermission
 from apps.drives.models import Drive
 
 
@@ -17,9 +18,10 @@ class DriveViewSetTestCase(ViewSetTestCase):
 
     def test_create_drive(self):
         self.post_request_with_object_asserts(
-            f'/api/v1/organisations/{self.organisation.uuid}/drives/',
+            f'/api/v1/drives/',
             Drive,
             data={
+                'organisation': self.organisation.uuid,
                 'instructor': self.instructor.uuid,
                 'student': self.student.uuid,
                 'vehicle': self.vehicle.uuid,
@@ -32,30 +34,46 @@ class DriveViewSetTestCase(ViewSetTestCase):
             auth_user=self.superuser
         )
 
-    def test_list_organisation_drives(self):
-        drive = self.create_drive(organisation=self.organisation)
+    def test_list_drives(self, filters=None, auth_user=None):
+        # We always need at least on drive
+        drive = self.create_drive(
+            organisation=self.organisation,
+            instructor=self.instructor,
+        )
 
-        response = self.get_request(f'/api/v1/organisations/{self.organisation.uuid}/drives/', auth_user=self.superuser)
+        if auth_user is None:
+            auth_user = self.superuser
 
+        if filters is not None:
+            # We add second drive to check if filter works
+            drive = self.create_drive(**filters)
+            filters_query = '?'
+
+            for key, value in filters.items():
+                filters_query += f'{key}={value.uuid}&'
+        else:
+            filters_query = ''
+
+        response = self.get_request(f'/api/v1/drives/{filters_query}', auth_user=auth_user)
         self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
-
-        # TODO: Add more fields to this test
-        # TODO: Make each test remove tested property and check if there is no left at the end of test
         self.assertEqual(response.data[0]['uuid'], drive.uuid)
         self.assertEqual(response.data[0]['instructor'], drive.instructor.uuid)
         self.assertEqual(response.data[0]['organisation'], drive.organisation.uuid)
 
+        return drive, response
+
+    def test_list_organisation_drives(self):
+        self.test_list_drives(filters={'organisation': self.create_organisation()})
+
     def test_list_instructor_drives(self):
-        drive = self.create_drive(instructor=self.instructor)
+        self.test_list_drives(filters={'instructor': self.create_instructor()})
 
-        response = self.get_request(
-            f'/api/v1/instructor_profiles/{self.instructor.uuid}/drives/',
-            auth_user=self.superuser
-        )
+    def test_list_drives_as_instructor(self):
+        self.test_list_drives(auth_user=self.instructor.employee.user)
 
-        # TODO: Add more fields to this test
-        # TODO: Make each test remove tested property and check if there is no left at the end of test
-        self.assertEqual(response.data[0]['uuid'], drive.uuid)
-        self.assertEqual(response.data[0]['instructor'], self.instructor.uuid)
-        self.assertEqual(response.data[0]['organisation'], drive.organisation.uuid)
+    def test_list_drives_as_employee(self):
+        employee = self.create_employee()
+        self.create_employee_permission(employee, self.organisation, 'view_drive')
+
+        self.test_list_drives(auth_user=employee.user)

@@ -82,7 +82,7 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
         irn = validated_data.pop('irn')
         user = super().create(validated_data)
 
-        profile = InstructorProfile(employee=user.employeeprofile, irn=irn)
+        profile = InstructorProfile(employee=user.employee, irn=irn)
         profile.created_by = user
         profile.full_clean()
         profile.save()

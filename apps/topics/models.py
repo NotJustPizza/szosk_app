@@ -19,7 +19,7 @@ class CategoryTopic(BaseModel):
     topic = models.ForeignKey(Topic, models.CASCADE)
 
     class Meta:
-        db_table = "category_topic"
+        db_table = "topics_category_topic"
 
 
 class GroupLectureTopic(BaseModel):
@@ -27,7 +27,7 @@ class GroupLectureTopic(BaseModel):
     topic = models.ForeignKey(Topic, models.PROTECT)
 
     class Meta:
-        db_table = "group_lecture_topic"
+        db_table = "topics_group_lecture_topic"
 
 
 class PrivateLectureTopic(BaseModel):
@@ -35,7 +35,7 @@ class PrivateLectureTopic(BaseModel):
     topic = models.ForeignKey(Topic, models.PROTECT)
 
     class Meta:
-        db_table = "student_lecture_topic"
+        db_table = "topics_student_lecture_topic"
 
 
 class StudentTopic(BaseModel):
@@ -43,4 +43,4 @@ class StudentTopic(BaseModel):
     topic = models.ForeignKey(Topic, models.PROTECT)
 
     class Meta:
-        db_table = "student_topic"
+        db_table = "topics_student_topic"

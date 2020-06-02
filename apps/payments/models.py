@@ -28,7 +28,7 @@ class PaymentType(BaseModel):
 
     class Meta:
         ordering = ['name']
-        db_table = "payment_type"
+        db_table = "payments_payment_type"
 
 
 class Payment(BaseModel):

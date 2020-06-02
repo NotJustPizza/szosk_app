@@ -1,30 +1,38 @@
-from main.utils import swagger_fake_view_queryset_guard
+from django.db.models import Q
 from main.views import GuardedModelViewSet
+from apps.permissions.utils import create_allowed_organisations_subquery
+from apps.employees.models import EmployeeProfile
+from apps.instructors.models import InstructorProfile
+from apps.students.models import StudentProfile
 from .serializers import DriveSerializer
 from .models import Drive
 
 
-class OrganisationDriveViewSet(GuardedModelViewSet):
+class DriveViewSet(GuardedModelViewSet):
     queryset = Drive.objects.none()
     serializer_class = DriveSerializer
+    filterset_fields = ('organisation', 'instructor', 'student')
 
-    def create(self, request, *args, **kwargs):
-        request.data['organisation'] = self.kwargs['organisation_pk']
-        return super().create(request, *args, **kwargs)
-
-    @swagger_fake_view_queryset_guard
     def get_queryset(self):
-        return Drive.objects.filter(organisation=self.kwargs['organisation_pk'])
+        user = self.request.user
 
+        if user.is_superuser:
+            return Drive.objects.all()
+        else:
+            student = None
+            instructor = None
 
-class InstructorDriveViewSet(GuardedModelViewSet):
-    queryset = Drive.objects.none()
-    serializer_class = DriveSerializer
+            try:
+                student = user.student
+            except StudentProfile.DoesNotExist:
+                pass
 
-    def create(self, request, *args, **kwargs):
-        request.data['instructor'] = self.kwargs['instructor_pk']
-        return super().create(request, *args, **kwargs)
+            try:
+                instructor = user.employee.instructor
+            except (InstructorProfile.DoesNotExist, EmployeeProfile.DoesNotExist):
+                pass
 
-    @swagger_fake_view_queryset_guard
-    def get_queryset(self):
-        return Drive.objects.filter(instructor=self.kwargs['instructor_pk'])
+            return Drive.objects.filter(
+                (Q(student__isnull=False) & Q(student=student))
+                | (Q(organisation__in=create_allowed_organisations_subquery(user.employee, 'view_drive')))
+                | (Q(instructor__isnull=False) & Q(instructor=instructor)))

@@ -8,7 +8,7 @@ from field_permissions.models import FieldPermissionModelMixin
 from . import rules
 from .utils import datetime_tomorrow
 from .managers import UserManager
-from .permissions import ModelPermissionsMixin
+from apps.permissions.mixins import ModelPermissionsMixin
 from .validators import PeselValidator
 
 

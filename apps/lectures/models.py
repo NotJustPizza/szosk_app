@@ -18,7 +18,7 @@ class GroupLecture(BaseModel):
     is_finalized = models.BooleanField(default=False)
 
     class Meta:
-        db_table = "group_lecture"
+        db_table = "lectures_group_lecture"
 
 
 class GroupLectureAttendance(BaseModel):
@@ -26,7 +26,7 @@ class GroupLectureAttendance(BaseModel):
     student = models.ForeignKey(StudentProfile, models.CASCADE)
 
     class Meta:
-        db_table = "group_lecture_attendance"
+        db_table = "lectures_group_lecture_attendance"
 
 
 class PrivateLecture(BaseModel):
@@ -38,4 +38,4 @@ class PrivateLecture(BaseModel):
     is_finalized = models.BooleanField(default=False)
 
     class Meta:
-        db_table = "private_lecture"
+        db_table = "lectures_private_lecture"

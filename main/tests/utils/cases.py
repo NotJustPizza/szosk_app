@@ -2,8 +2,10 @@ from random import randint
 from dateutil import tz
 from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import Permission
 from rest_framework import status
 from rest_framework.test import APIClient, APIRequestFactory
+from apps.permissions.models import EmployeePermission
 from apps.organisations.models import Organisation
 from apps.categories.models import Category
 from apps.students.models import StudentProfile
@@ -90,6 +92,15 @@ class BaseTestCase(DjangoTestCase):
         )
 
     @classmethod
+    def create_employee_permission(cls, employee, organisation, permission_codename):
+        return cls._create_model_instance(
+            EmployeePermission,
+            employee=employee,
+            organisation=organisation,
+            permission=Permission.objects.get(codename=permission_codename)
+        )
+
+    @classmethod
     def create_instructor(cls):
         employee = cls.create_employee()
         return cls._create_model_instance(
@@ -103,14 +114,16 @@ class BaseTestCase(DjangoTestCase):
         return cls._create_model_instance(
             Organisation,
             name=cls.fake.company(),
-            default_billing=randint(0, 9999)
+            default_billing=randint(0, 9999),
+            is_active=True
         )
 
     @classmethod
     def create_category(cls):
         return cls._create_model_instance(
             Category,
-            name=cls.fake.category()
+            name=cls.fake.category(),
+            is_active=True
         )
 
     @classmethod

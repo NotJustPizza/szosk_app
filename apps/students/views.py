@@ -1,5 +1,4 @@
 from rest_framework.response import Response
-from main.utils import swagger_fake_view_queryset_guard
 from main.views import GuardedModelViewSet
 from .serializers import StudentProfileSerializer
 from .models import StudentProfile
@@ -9,9 +8,14 @@ class StudentProfileViewSet(GuardedModelViewSet):
     queryset = StudentProfile.objects.none()
     serializer_class = StudentProfileSerializer
 
-    @swagger_fake_view_queryset_guard
     def get_queryset(self):
-        return StudentProfile.objects.filter(user=self.kwargs['user_pk'])
+        # TODO: Extend it to allow instructors and owners to see their students
+        user = self.request.user
+
+        if user.is_superuser:
+            return StudentProfile.objects.all()
+        else:
+            return StudentProfile.objects.filter(user=user)
 
     # Return first record only assuming that we will have one profile per user
     def list(self, request, *args, **kwargs):

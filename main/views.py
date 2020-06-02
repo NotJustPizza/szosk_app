@@ -1,27 +1,17 @@
 from django.db.models import QuerySet
-from django.core.validators import ValidationError
 from rest_framework import status
 from rest_framework.viewsets import ModelViewSet
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import View, APIView
 from knox.views import LoginView as KnoxLoginView
 from drf_yasg.utils import swagger_auto_schema
+from apps.permissions.mixins import PermissionViewSetMixin
+from . import serializers
 from .utils import swagger_fake_view_queryset_guard
 from .auth import custom_login
-from .permissions import (
-    PermissionViewSetMixin
-)
 from .models import User, ResetToken
-from .serializers import (
-    UserSerializer,
-    ResetPasswordSerializer,
-    NewPasswordSerializer,
-    ResetTokenSerializer,
-    AuthTokenRequestSerializer,
-    AuthTokenResponseSerializer,
-)
 
 
 class LoginView(KnoxLoginView):
@@ -31,15 +21,15 @@ class LoginView(KnoxLoginView):
     permission_classes = (AllowAny,)
 
     @swagger_auto_schema(
-        request_body=AuthTokenRequestSerializer,
+        request_body=serializers.AuthTokenRequestSerializer,
         responses={
-            200: AuthTokenResponseSerializer,
+            200: serializers.AuthTokenResponseSerializer,
             400: "{'non_field_errors': ['Unable to log in with provided credentials.']}",
             403: "{'error': 'Maximum amount of tokens allowed per user exceeded.'}"
         }
     )
     def post(self, request: Request, format=None) -> View:
-        serializer = AuthTokenRequestSerializer(data=request.data)
+        serializer = serializers.AuthTokenRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data['user']
         custom_login(request, user)
@@ -50,11 +40,11 @@ class ResetPasswordView(APIView):
     """
     Reset user password
     """
-    serializer_class = ResetPasswordSerializer
+    serializer_class = serializers.ResetPasswordSerializer
     permission_classes = (AllowAny,)
 
     @swagger_auto_schema(
-        request_body=ResetPasswordSerializer,
+        request_body=serializers.ResetPasswordSerializer,
         responses={
             201: "{'message': 'Reset token sent.'}",
             400: "{'error': 'Unable to reset password. Check provided data.'}",
@@ -103,11 +93,11 @@ class ResetPasswordView(APIView):
 
 
 class NewPasswordView(APIView):
-    serializer_class = NewPasswordSerializer
+    serializer_class = serializers.NewPasswordSerializer
     permission_classes = (AllowAny,)
 
     @swagger_auto_schema(
-        request_body=NewPasswordSerializer,
+        request_body=serializers.NewPasswordSerializer,
         responses={
             201: "{'message': 'Password updated successfully.'}",
             400: "{'error': 'Unable to set new password. Try different one.'}",
@@ -145,9 +135,8 @@ class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
 
 class UserViewSet(GuardedModelViewSet):
     queryset = User.objects.none()
-    serializer_class = UserSerializer
-    permission_type_map_overrides = {'list': None}
-    permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
+    serializer_class = serializers.UserSerializer
+    filterset_fields = ('organisation', 'pesel', 'email')
 
     @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
@@ -159,17 +148,9 @@ class UserViewSet(GuardedModelViewSet):
         return User.objects.filter(id=user.id)
 
 
-class OrganisationUserViewSet(UserViewSet):
-    @swagger_fake_view_queryset_guard
-    def get_queryset(self) -> QuerySet:
-        return User.objects.filter(user_organisation__organisation=self.kwargs['organisation_pk'])
-
-
 class UserResetTokenViewSet(GuardedModelViewSet):
     queryset = ResetToken.objects.none()
-    serializer_class = ResetTokenSerializer
-    permission_type_map_overrides = {'list': None}
-    permission_classes_by_action_overrides = {'list': (IsAuthenticated,)}
+    serializer_class = serializers.ResetTokenSerializer
 
     @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:

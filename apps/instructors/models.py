@@ -8,7 +8,8 @@ class InstructorProfile(BaseModel):
     employee = models.OneToOneField(
         EmployeeProfile,
         on_delete=models.CASCADE,
-        unique=True
+        unique=True,
+        related_name='instructor'
     )
     irn = models.CharField(max_length=7, unique=True, validators=[IRNValidator()])
 

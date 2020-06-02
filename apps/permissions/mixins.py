@@ -1,51 +1,13 @@
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth.models import PermissionsMixin as DjangoModelPermissionsMixin
-from rest_framework.permissions import DjangoObjectPermissions, DjangoModelPermissions, IsAuthenticated
-
-import logging
-
-logger = logging.getLogger('main.permissions')
-
-
-class ObjectPermissions(DjangoObjectPermissions):
-    SAFE_METHODS = ('GET', 'HEAD', 'OPTIONS')
-
-    perms_map = {
-        'GET': ['%(app_label)s.view_%(model_name)s'],
-        'OPTIONS': ['%(app_label)s.view_%(model_name)s'],
-        'HEAD': ['%(app_label)s.view_%(model_name)s'],
-        'POST': ['%(app_label)s.add_%(model_name)s'],
-        'PUT': ['%(app_label)s.change_%(model_name)s'],
-        'PATCH': ['%(app_label)s.change_%(model_name)s'],
-        'DELETE': ['%(app_label)s.delete_%(model_name)s'],
-    }
-
-    def has_permission(self, request, view) -> bool:
-        logger.debug(f'ObjectPermissions: Skipped checking permissions for user: {request.user}'
-                     f' to view: {view} with result: True')
-
-        return True
-
-    def has_object_permission(self, request, view, obj) -> bool:
-        result = super().has_object_permission(request, view, obj)
-        logger.debug(f'ObjectPermissions: Checking object permissions for user: {request.user}'
-                     f' to view: {view} with object: {obj} and result: {result}')
-
-        return result
-
-
-class ModelPermissions(DjangoModelPermissions):
-    def has_permission(self, request, view) -> bool:
-        result = super().has_permission(request, view)
-        logger.debug(f'ModelPermissions: Checking permissions for user: {request.user}'
-                     f' to view: {view} with result: {result}')
-
-        return result
+from .permissions import ObjectPermissions
 
 
 class ModelPermissionsMixin(DjangoModelPermissionsMixin):
-    # Disabled group permissions
+    # Disabled default permissions
     groups = None
+    user_permissions = None
 
     class Meta:
         abstract = True
@@ -54,7 +16,7 @@ class ModelPermissionsMixin(DjangoModelPermissionsMixin):
 # Forked from rules.contrib.rest_framework.AutoPermissionViewSetMixin
 class PermissionViewSetMixin:
     permission_type_map = {
-        'list':  'view',
+        'list':  None,
         'retrieve': 'view',
         'metadata': 'view',
         'create': 'add',
@@ -66,7 +28,7 @@ class PermissionViewSetMixin:
 
     # Replace model perms by object only perms for all actions except "list"
     permission_classes_by_action = {
-        'list': (IsAuthenticated, ModelPermissions),
+        'list': (IsAuthenticated,),
         'retrieve': (IsAuthenticated, ObjectPermissions),
         'metadata': (IsAuthenticated, ObjectPermissions),
         'create': (IsAuthenticated, ObjectPermissions),
@@ -76,6 +38,9 @@ class PermissionViewSetMixin:
     }
 
     permission_classes_by_action_overrides = {}
+
+    def get_queryset(self):
+        raise NotImplementedError('Please re-implement self.queryset() in order to restrict access.')
 
     # Same as in original class, except for self.permission_type_map replaced by get_permission_type_map
     def initial(self, *args, **kwargs):
@@ -138,8 +103,8 @@ class PermissionViewSetMixin:
 
     def get_permissions(self):
         try:
-            # return permission_classes depending on `action`
+            # Return permission_classes depending on `action`
             return [permission() for permission in self.get_permissions_classes_by_action()[self.action]]
         except KeyError:
-            # action is not set return default permission_classes
+            # Action is not set, return default permission_classes
             return [permission() for permission in self.permission_classes]

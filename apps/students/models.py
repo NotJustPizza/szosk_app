@@ -7,7 +7,8 @@ class StudentProfile(BaseModel):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
-        unique=True
+        unique=True,
+        related_name='student'
     )
     pkk = models.CharField(max_length=20, unique=True, validators=[PKKalidator()])
 

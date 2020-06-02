@@ -8,7 +8,8 @@ class OrganisationSerializer(BaseModelSerializer):
         fields = [
             'uuid',
             'name',
-            'default_billing'
+            'default_billing',
+            'is_active'
         ]
         action_fields = {
             'list': [
