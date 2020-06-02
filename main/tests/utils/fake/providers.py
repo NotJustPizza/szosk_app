@@ -61,7 +61,7 @@ class CategoryProvider(BaseProvider):
 
 class InstructorProvider(BaseProvider):
     def irn(self):
-        city = str().join(random.choices(string.ascii_lowercase, k=random.randint(6)))
+        city = str().join(random.choices(string.ascii_lowercase, k=random.randint(2, 3)))
         number = str(random.randint(0, 9999)).zfill(4)
 
         return city + number
