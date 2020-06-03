@@ -6,8 +6,8 @@ from django.contrib.auth.models import Permission
 from rest_framework import status
 from rest_framework.test import APIClient, APIRequestFactory
 from apps.permissions.models import EmployeePermission
+from apps.categories.models import Category, OrganisationCategory, InstructorCategory
 from apps.organisations.models import Organisation, UserOrganisation
-from apps.categories.models import Category
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
@@ -133,21 +133,58 @@ class BaseTestCase(DjangoTestCase):
 
     @classmethod
     def create_category(cls):
+        # Workaround to fix conflicts caused by small categories list
+        for i in range(10):
+            try:
+                return cls._create_model_instance(
+                    Category,
+                    name=cls.fake.category(),
+                    is_active=True
+                )
+            except ValidationError:
+                pass
+        raise Exception("Our awesome code wasn't able to create new unique category.")
+
+    @classmethod
+    def create_organisation_category(cls, organisation=None, category=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        if category is None:
+            category = cls.create_category()
+
         return cls._create_model_instance(
-            Category,
-            name=cls.fake.category(),
+            OrganisationCategory,
+            organisation=organisation,
+            category=category,
             is_active=True
         )
 
     @classmethod
-    def create_vehicle(cls, organisation=None):
+    def create_instructor_category(cls, instructor=None, category=None):
+        if instructor is None:
+            instructor = cls.create_instructor()
+        if category is None:
+            category = cls.create_category()
+
+        return cls._create_model_instance(
+            InstructorCategory,
+            instructor=instructor,
+            category=category,
+            is_active=True
+        )
+
+    @classmethod
+    def create_vehicle(cls, organisation=None, category=None):
         if organisation is None:
             organisation = cls.create_organisation()
+        if category is None:
+            category = cls.create_category()
 
         return cls._create_model_instance(
             Vehicle,
             name=cls.fake.vehicle_year_make_model(),
-            organisation=organisation
+            organisation=organisation,
+            category=category
         )
 
     @classmethod

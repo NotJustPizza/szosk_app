@@ -2,10 +2,10 @@ from dateutil import tz
 from rest_framework import status
 from main.settings import TIME_ZONE
 from main.tests.utils.cases import ViewSetTestCase
-from apps.permissions.models import EmployeePermission
 from apps.drives.models import Drive
 
 
+# TODO: Add Trailers to tests
 class DriveViewSetTestCase(ViewSetTestCase):
     def setUp(self):
         super().setUp()

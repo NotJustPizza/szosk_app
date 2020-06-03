@@ -27,6 +27,7 @@ from .views import (
 from .swagger import schema_view
 from apps.portal.views import home_view
 from apps.registration.urls import urlpatterns as registers_urlpatterns
+from apps.categories.views import CategoryViewSet
 from apps.organisations.views import OrganisationViewSet
 from apps.students.views import StudentProfileViewSet
 from apps.employees.views import EmployeeProfileViewSet
@@ -35,6 +36,7 @@ from apps.drives.views import DriveViewSet
 
 
 router = DefaultRouter()
+router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'organisations', OrganisationViewSet, basename='organisation')
 router.register(r'drives', DriveViewSet, basename='drive')
 router.register(r'profiles/employees', EmployeeProfileViewSet, basename='employee')
