@@ -1,5 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
 @import "./app//shared/components/validation/validation.component.scss";
+@import "../node_modules/@ng-select/ng-select/scss/default.theme.scss";
 @import '~@fullcalendar/core/main.css';
 @import '~@fullcalendar/daygrid/main.css';
 @import '~@fullcalendar/timegrid/main.css';

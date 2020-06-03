@@ -25,6 +25,7 @@ import { BrowserModule } from '@angular/platform-browser';
     AppRoutingModule,
     LayoutModule,
     ReactiveFormsModule,
+    RouterModule,
     RecaptchaV3Module,
   ],
   declarations: [
