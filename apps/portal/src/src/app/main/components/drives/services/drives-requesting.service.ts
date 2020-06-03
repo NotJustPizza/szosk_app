@@ -2,12 +2,11 @@ import { Injectable } from '@angular/core';
 import { Student } from '../models/student';
 import { Instructor } from '../models/instructor';
 import { Drive } from '../models/drive';
-import { DriveEvent } from '../models/drive-event';
 
 @Injectable({
   providedIn: 'root',
 })
-export class DrivesService {
+export class DrivesRequestingService {
   private students: Student[] = [
     { id: 1, firstName: 'Oskar', lastName: 'Lis' } as Student,
     { id: 2, firstName: 'Mikołaj', lastName: 'Górecki' } as Student,
@@ -30,15 +29,20 @@ export class DrivesService {
 
   private drives: Drive[] = [
     {id: 1, instructor: this.getInstructorById(1), student: this.getStudentById(1), vehicle: 'Ford Mondeo (DOA 00709)',
-    category: 'A', startDate: new Date(2020, 6, 3, 9), endDate: new Date(2020, 6, 3, 10), isAccepted: true, isFinalized: false }
+    category: 'A', startDate: new Date(2020, 5, 3, 9), endDate: new Date(2020, 5, 3, 10), isAccepted: true, isFinalized: false } as Drive
   ];
 
   constructor() {}
 
   // todo
-  getNotFinalizedByInstructorId(id: number) {
+
+  public getAllInstructors() {
+    return this.instructors;
+  }
+
+  getNotFinalizedByInstructorId(instructorId: number): Drive[] {
     return this.drives
-      .filter((x) => x.id === id && x.isFinalized === false);
+      .filter((x) => x.instructor.id === instructorId && x.isFinalized === false);
   }
 
   getInstructorById(id: number) {
@@ -51,7 +55,28 @@ export class DrivesService {
       .filter((x) => x.id === id)[0];
   }
 
-  public getInstructorEvents(id: number) {
-    return this.getNotFinalizedByInstructorId(id);
+  public getInstructorEvents(instructorId: number) {
+    const instructorDrives: Drive[] = this.getNotFinalizedByInstructorId(instructorId);
+    const driveEvents = [];
+    // tslint:disable-next-line: forin
+    for (const drive of instructorDrives) {
+      const eventTitle = drive.isAccepted ? 'Termin zarezerwowany' : 'Termin oczekujący';
+      const eventColor = drive.isAccepted ? '#ff8484' : '#c5ff68';
+      driveEvents.push({id: drive.id, title: eventTitle,
+      start: drive.startDate, end: drive.endDate, color: eventColor});
+    }
+    return driveEvents;
+  }
+
+  public createDrive(instructorId: number, studentId: number, startDate: Date, category: string) {
+    const instructor = this.getInstructorById(instructorId);
+    const student = this.getStudentById(studentId);
+    const endDate = new Date(startDate);
+    endDate.setHours(startDate.getHours() + 1);
+    return new Drive(this.drives.length + 1, instructor, student, 'vehicle', category, startDate, endDate, false, false);
+  }
+
+  public addInstructorEvent(drive: Drive) {
+    this.drives.push(drive);
   }
 }

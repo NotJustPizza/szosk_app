@@ -24,4 +24,12 @@ export class Drive {
     this.isAccepted = isAccepted;
     this.isFinalized = isFinalized;
   }
+
+  startDateTimeString() {
+    return this.startDate.toLocaleDateString() + ', godzina ' + this.startDate.toLocaleTimeString();
+  }
+
+  endDateTimeString() {
+    return this.endDate.toLocaleDateString() + ', godzina ' + this.endDate.toLocaleTimeString();
+  }
 }

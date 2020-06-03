@@ -1,0 +1,49 @@
+<div class="modal-header">
+  <h5 class="modal-title">Potwierdzenie rezerwacji terminu jazdy</h5>
+  <button
+    type="button"
+    class="close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  >
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <p>Instruktor: {{ drive.instructor.firstName }} {{ drive.instructor.lastName }}</p>
+  <p>Data rozpoczęcia: {{ drive.startDateTimeString() }}</p>
+  <p>Data zakończenia: {{ drive.endDateTimeString() }}</p>
+  <h5>Kategoria</h5>
+  <div
+    *ngFor="let category of drive.instructor.categories; let i = index"
+    class="custom-control custom-radio mb-3"
+  >
+    <input
+      [(ngModel)]="choosenCategory"
+      value="{{ category }}"
+      class="custom-control-input"
+      id="{{ 'category' + i }}"
+      type="radio"
+    />
+    <label class="custom-control-label" for="{{ 'category' + i }}">{{
+      category
+    }}</label>
+  </div>
+</div>
+<div class="modal-footer">
+  <button
+    (click)="activeModal.dismiss()"
+    type="button"
+    class="btn btn-secondary"
+    data-dismiss="modal"
+  >
+    Zamknij
+  </button>
+  <button
+    (click)="confirm()"
+    type="button"
+    class="btn btn-primary"
+  >
+    Zarezerwuj termin
+  </button>
+</div>

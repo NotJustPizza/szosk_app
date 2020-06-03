@@ -17,10 +17,11 @@ import { ClipboardModule } from 'ngx-clipboard';
 import { SharedModule } from '../shared/shared.module';
 import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
 import { PreviewComponent } from './components/students-groups/components/preview/preview.component';
+import { DriveRequestPreviewComponent } from './components/drives/components/drive-list/drive-request-preview/drive-request-preview.component';
 import { StudentsGroupsComponent } from './components/students-groups/students-groups.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
-import {FullCalendarModule} from '@fullcalendar/angular';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 @NgModule({
     imports: [
@@ -45,6 +46,7 @@ import {FullCalendarModule} from '@fullcalendar/angular';
     PaymentsComponent,
     VehiclesComponent,
     DriveListComponent,
+    DriveRequestPreviewComponent,
     PreviewComponent,
     StudentsGroupsComponent,
     AddEditGroupComponent
