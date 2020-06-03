@@ -3,7 +3,6 @@ from main.tests.utils.cases import ViewSetTestCase
 from ..models import Category
 
 
-# TODO: Add Trailers to tests
 class CategoryViewSetTestCase(ViewSetTestCase):
     def setUp(self):
         super().setUp()
