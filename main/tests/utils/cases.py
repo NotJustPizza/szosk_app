@@ -6,7 +6,7 @@ from django.contrib.auth.models import Permission
 from rest_framework import status
 from rest_framework.test import APIClient, APIRequestFactory
 from apps.permissions.models import EmployeePermission
-from apps.organisations.models import Organisation
+from apps.organisations.models import Organisation, UserOrganisation
 from apps.categories.models import Category
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
@@ -35,6 +35,15 @@ class BaseTestCase(DjangoTestCase):
         return instance
 
     @classmethod
+    def create_organisation(cls):
+        return cls._create_model_instance(
+            Organisation,
+            name=cls.fake.company(),
+            default_billing=randint(0, 9999),
+            is_active=True
+        )
+
+    @classmethod
     def create_user(cls) -> tuple:
         name, surname = cls.fake.name_tuple()
         password = cls.fake.password()
@@ -57,6 +66,19 @@ class BaseTestCase(DjangoTestCase):
         user.save()
 
         return user, password
+
+    @classmethod
+    def create_user_organisation(cls, user=None, organisation=None):
+        if user is None:
+            user = cls.create_user()
+        if organisation is None:
+            organisation = cls.create_organisation()
+
+        return cls._create_model_instance(
+            UserOrganisation,
+            user=user,
+            organisation=organisation
+        )
 
     @classmethod
     def create_reset_token(cls, user):
@@ -107,15 +129,6 @@ class BaseTestCase(DjangoTestCase):
             InstructorProfile,
             employee=employee,
             irn=cls.fake.irn()
-        )
-
-    @classmethod
-    def create_organisation(cls):
-        return cls._create_model_instance(
-            Organisation,
-            name=cls.fake.company(),
-            default_billing=randint(0, 9999),
-            is_active=True
         )
 
     @classmethod
