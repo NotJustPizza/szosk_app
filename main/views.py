@@ -33,7 +33,13 @@ class LoginView(KnoxLoginView):
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data['user']
         custom_login(request, user)
-        return super(LoginView, self).post(request, format=None)
+        return super().post(request, format=None)
+
+    # Replaces user object by uuid and ensures that it's always returned
+    def get_post_response_data(self, request, token, instance):
+        data = super().get_post_response_data(request, token, instance)
+        data['user'] = request.user.uuid
+        return data
 
 
 class ResetPasswordView(APIView):

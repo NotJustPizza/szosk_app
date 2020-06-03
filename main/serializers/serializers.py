@@ -12,6 +12,7 @@ class AuthTokenRequestSerializer(AuthTokenSerializer):
 
 # Used by Swagger
 class AuthTokenResponseSerializer(serializers.Serializer):
+    user = serializers.UUIDField()
     expiry = serializers.DateTimeField()
     token = serializers.CharField(max_length=64, min_length=64)
 
