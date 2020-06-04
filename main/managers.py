@@ -10,6 +10,8 @@ class UserManager(BaseUserManager):  # type: ignore
         user = self.model(pesel=pesel, **extra_fields)
         user.set_password(password)
         user.is_active = True
+        # Disabled, as we generate it programmatically
+        user.created_by = None
         user.full_clean()
         user.save(using=self._db)
         return user

@@ -7,11 +7,7 @@ from apps.organisations.models import Organisation
 class RegisterActionsViewsTestCase(ViewTestCase):
     def setUp(self):
         super().setUp()
-        self.organisation = Organisation.objects.create(
-            # TODO: Replace it by generator
-            name='Some organisation',
-            default_billing=randint(1, 9999)
-        )
+        self.organisation = self.create_organisation()
 
     def _test_register_profile_helper(self, endpoint, profile_fields: dict):
         name, surname = self.fake.name_tuple()
@@ -44,8 +40,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         return user
 
     def test_register_owner_action(self):
-        # TODO: Generator for names
-        organisation_name = 'My Funny Organisation'
+        organisation_name = self.fake.company()
         default_billing = randint(1, 9999)
 
         user = self._test_register_profile_helper(
@@ -69,8 +64,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         self.assertIn(organisation, user.user_organisation.filter(userorganisation__is_owner=True))
 
     def test_register_student_action(self):
-        # TODO: Generator for pkk
-        pkk = '93458345732385423832'
+        pkk = self.fake.pkk()
 
         user = self._test_register_profile_helper(
             '/api/v1/actions/registers/student',
@@ -82,11 +76,10 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         self.assertIn(self.organisation, user.user_organisation.all())
         self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
-        self.assertEqual(user.studentprofile.pkk, pkk)
+        self.assertEqual(user.student.pkk, pkk)
 
     def test_register_employee_action(self):
-        # TODO: Generator for positions
-        position = 'Funny Position'
+        position = self.fake.job()
 
         user = self._test_register_profile_helper(
             '/api/v1/actions/registers/employee',
@@ -99,13 +92,11 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         self.assertIn(self.organisation, user.user_organisation.all())
         self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
-        self.assertEqual(user.employeeprofile.position, position)
+        self.assertEqual(user.employee.position, position)
 
     def test_register_instructor_action(self):
-        # TODO: Generator for positions
-        position = 'Funny Position'
-        # TODO: Generator for irn
-        irn = '93458345732385423832'
+        position = self.fake.job()
+        irn = self.fake.irn()
 
         user = self._test_register_profile_helper(
             '/api/v1/actions/registers/instructor',
@@ -118,5 +109,5 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         self.assertIn(self.organisation, user.user_organisation.all())
         self.assertIn(self.organisation, user.user_organisation.filter(userorganisation__is_active=False))
-        self.assertEqual(user.employeeprofile.position, position)
-        self.assertEqual(user.employeeprofile.instructorprofile.irn, irn)
+        self.assertEqual(user.employee.position, position)
+        self.assertEqual(user.employee.instructor.irn, irn)

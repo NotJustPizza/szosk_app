@@ -42,11 +42,14 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'drf_yasg',
-    'rules',
     'knox',
+    'rules',
+    'django_filters',
+    'django_countries',
     'phonenumber_field',
     'field_permissions',
-    'apps.portal',
+    'apps.permissions',
+    'apps.locations',
     'apps.organisations',
     'apps.categories',
     'apps.students',
@@ -60,6 +63,7 @@ INSTALLED_APPS = [
     'apps.registration',
     'apps.payments',
     'apps.messages',
+    'apps.portal',
     'main',
 ]
 
@@ -118,8 +122,8 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = 'main.User'
 
 AUTHENTICATION_BACKENDS = (
-    'main.backends.ObjectBackend',
-    'main.backends.ModelBackend'
+    'apps.permissions.backends.ObjectBackend',
+    'apps.permissions.backends.ModelBackend'
 )
 
 
@@ -208,18 +212,23 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
-        'main.permissions.ModelPermissions'
+        'apps.permissions.permissions.ObjectPermissions'
     ),
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer'
     ],
     'DEFAULT_PARSER_CLASSES': [
         'rest_framework.parsers.JSONParser',
-    ]
+    ],
+    'DEFAULT_FILTER_BACKENDS': (
+        'rest_framework_filters.backends.RestFrameworkFilterBackend',
+    ),
 }
 
 REST_KNOX = {
+    'TOKEN_LIMIT_PER_USER': 10,
     'TOKEN_TTL': timedelta(hours=1),
+    'MIN_REFRESH_INTERVAL': 0,
     'AUTO_REFRESH': True,
 }
 

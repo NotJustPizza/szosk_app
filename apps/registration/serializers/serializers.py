@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from main.serializers import UserPasswordSerializerMixin, BaseModelSerializer
 from main.models import User
+from main.validators import PKKalidator, IRNValidator
 from apps.organisations.models import Organisation, UserOrganisation
 from apps.organisations.serializers import OrganisationSerializer
 from apps.students.models import StudentProfile
@@ -10,7 +11,7 @@ from .base import BaseProfileSerializer
 
 
 class RegisterStudentSerializer(BaseProfileSerializer):
-    pkk = serializers.CharField(max_length=20, min_length=20, write_only=True)
+    pkk = serializers.CharField(min_length=20, max_length=20, write_only=True, validators=[PKKalidator()])
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
 
@@ -72,7 +73,7 @@ class RegisterEmployeeSerializer(BaseProfileSerializer):
 
 
 class RegisterInstructorSerializer(RegisterEmployeeSerializer):
-    irn = serializers.CharField(max_length=20, min_length=20, write_only=True)
+    irn = serializers.CharField(min_length=6, max_length=7, write_only=True, validators=[IRNValidator()])
     position = serializers.CharField(write_only=True)
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
@@ -81,7 +82,7 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
         irn = validated_data.pop('irn')
         user = super().create(validated_data)
 
-        profile = InstructorProfile(employee=user.employeeprofile, irn=irn)
+        profile = InstructorProfile(employee=user.employee, irn=irn)
         profile.created_by = user
         profile.full_clean()
         profile.save()

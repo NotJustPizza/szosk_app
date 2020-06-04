@@ -2,17 +2,13 @@ from django.db import models
 from main.models import BaseModel, User
 from apps.organisations.models import Organisation
 from apps.instructors.models import InstructorProfile
-from apps.vehicles.models import Vehicle
 
 
 class Category(BaseModel):
     name = models.CharField(max_length=4, unique=True)
-    instructors = models.ManyToManyField(
-        InstructorProfile,
-        through='InstructorCategory',
-        through_fields=('category', 'instructor')
-    )
+    instructors = models.ManyToManyField(InstructorProfile, through='InstructorCategory')
     organisations = models.ManyToManyField(Organisation, through='OrganisationCategory')
+    trailers = models.ManyToManyField('vehicles.Trailer', through='TrailerCategories')
     is_active = models.BooleanField(default=True)
 
 
@@ -34,8 +30,8 @@ class InstructorCategory(BaseModel):
         db_table = "instructor_category"
 
 
-class VehicleCategories(BaseModel):
-    vehicle = models.ForeignKey(Vehicle, models.CASCADE)
+class TrailerCategories(BaseModel):
+    trailer = models.ForeignKey('vehicles.Trailer', models.CASCADE)
     category = models.ForeignKey(Category, models.CASCADE)
     is_active = models.BooleanField(default=True)
 

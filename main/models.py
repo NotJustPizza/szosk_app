@@ -1,19 +1,19 @@
+from uuid import uuid4, UUID
+from rules.contrib.models import RulesModel
 from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser
 from django_currentuser.db.models import CurrentUserField
 from phonenumber_field.modelfields import PhoneNumberField
 from field_permissions.models import FieldPermissionModelMixin
-from uuid import uuid4, UUID
-from rules.contrib.models import RulesModel
 from . import rules
 from .utils import datetime_tomorrow
 from .managers import UserManager
-from .permissions import ModelPermissionsMixin
+from apps.permissions.mixins import ModelPermissionsMixin
 from .validators import PeselValidator
 
 
 class BaseModel(FieldPermissionModelMixin, RulesModel):
-    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    id = models.UUIDField(editable=False, primary_key=True, default=uuid4)
     created_by = CurrentUserField(
         editable=False,
         on_delete=models.SET_NULL,
@@ -76,7 +76,8 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
 
 
 class ResetToken(BaseModel):
-    token = models.CharField(max_length=255, unique=True)
+    # It needs to be different from uuid in order to hide it in resources
+    token = models.UUIDField(editable=False, unique=True, default=uuid4)
     valid_by = models.DateTimeField(default=datetime_tomorrow)
     user = models.ForeignKey(User, models.CASCADE, related_name='reset_tokens')
 

@@ -1,7 +1,7 @@
 from django.contrib.auth.models import Permission
-from .utils.cases import BaseTestCase
+from main.tests.utils.cases import BaseTestCase
+from main.models import User, ResetToken
 from ..backends import ModelBackend, ObjectBackend
-from ..models import User, ResetToken
 
 
 class ModelBackendTestCase(BaseTestCase):

@@ -10,4 +10,4 @@ class InstructorProfileViewSet(GuardedModelViewSet):
 
     @swagger_fake_view_queryset_guard
     def get_queryset(self):
-        InstructorProfile.objects.get(user=self.kwargs['user_pk'])
+        InstructorProfile.objects.get(employee__user=self.kwargs['user_pk'])

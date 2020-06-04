@@ -10,6 +10,7 @@ class Billing(BaseModel):
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     student = models.ForeignKey(StudentProfile, models.PROTECT)
     billing = models.PositiveSmallIntegerField()
+    drive_hours = models.PositiveSmallIntegerField()
     due_date = models.DateTimeField()
 
     class Meta:
@@ -27,7 +28,7 @@ class PaymentType(BaseModel):
 
     class Meta:
         ordering = ['name']
-        db_table = "payment_type"
+        db_table = "payments_payment_type"
 
 
 class Payment(BaseModel):

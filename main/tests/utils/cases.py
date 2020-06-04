@@ -1,42 +1,47 @@
 from random import randint
+from dateutil import tz
 from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import Permission
 from rest_framework import status
 from rest_framework.test import APIClient, APIRequestFactory
-from faker import Faker
-from faker_e164.providers import E164Provider
-from apps.organisations.models import Organisation
-from apps.categories.models import Category
+from apps.permissions.models import EmployeePermission
+from apps.categories.models import Category, OrganisationCategory, InstructorCategory
+from apps.organisations.models import Organisation, UserOrganisation
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
 from apps.vehicles.models import Vehicle
-from ...models import BaseModel, User
-from .fake import PasswordProvider, PeselProvider, NameProvider
+from apps.drives.models import Drive
+from ..utils.fake import fake
+from ...settings import TIME_ZONE
+from ...models import BaseModel, User, ResetToken
 
 
 class BaseTestCase(DjangoTestCase):
-    fake = Faker()
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        # Add providers to our faker
-        cls.fake.add_provider(E164Provider)
-        cls.fake.add_provider(PasswordProvider)
-        cls.fake.add_provider(PeselProvider)
-        cls.fake.add_provider(NameProvider)
-        super().setUpClass()
+    fake = fake
 
     @classmethod
     def _create_model_instance(cls, model_cls, **data):
         instance = model_cls(
-            **data
+            **data,
+            # Disabled, as we generate it programmatically
+            created_by=None
         )
 
         instance.full_clean()
         instance.save()
 
         return instance
+
+    @classmethod
+    def create_organisation(cls):
+        return cls._create_model_instance(
+            Organisation,
+            name=cls.fake.company(),
+            default_billing=randint(0, 9999),
+            is_active=True
+        )
 
     @classmethod
     def create_user(cls) -> tuple:
@@ -63,6 +68,26 @@ class BaseTestCase(DjangoTestCase):
         return user, password
 
     @classmethod
+    def create_user_organisation(cls, user=None, organisation=None):
+        if user is None:
+            user = cls.create_user()
+        if organisation is None:
+            organisation = cls.create_organisation()
+
+        return cls._create_model_instance(
+            UserOrganisation,
+            user=user,
+            organisation=organisation
+        )
+
+    @classmethod
+    def create_reset_token(cls, user):
+        return cls._create_model_instance(
+            ResetToken,
+            user=user
+        )
+
+    @classmethod
     def create_superuser(cls):
         user, password = cls.create_user()
         user.is_superuser = True
@@ -73,56 +98,120 @@ class BaseTestCase(DjangoTestCase):
     @classmethod
     def create_student(cls):
         user, _ = cls.create_user()
-        # TODO: Update with PKK generator
         return cls._create_model_instance(
             StudentProfile,
             user=user,
-            pkk='11111111111111111111'
+            pkk=cls.fake.pkk()
         )
 
     @classmethod
     def create_employee(cls):
         user, _ = cls.create_user()
-        # TODO: Update with PKK generator
         return cls._create_model_instance(
             EmployeeProfile,
             user=user,
-            position='Driver'
+            position=cls.fake.job()
+        )
+
+    @classmethod
+    def create_employee_permission(cls, employee, organisation, permission_codename):
+        return cls._create_model_instance(
+            EmployeePermission,
+            employee=employee,
+            organisation=organisation,
+            permission=Permission.objects.get(codename=permission_codename)
         )
 
     @classmethod
     def create_instructor(cls):
         employee = cls.create_employee()
-        # TODO: Update with IRN generator
         return cls._create_model_instance(
             InstructorProfile,
             employee=employee,
-            irn='11111111111111111111'
-        )
-
-    @classmethod
-    def create_organisation(cls):
-        # TODO: Create generator for names
-        return cls._create_model_instance(
-            Organisation,
-            name='My Organisation',
-            default_billing=randint(0, 9999),
-            # Disabled, as we generate it programmatically
-            created_by=None
+            irn=cls.fake.irn()
         )
 
     @classmethod
     def create_category(cls):
-        # TODO: Generator for categories or fixed mapping
+        # Workaround to fix conflicts caused by small categories list
+        for i in range(10):
+            try:
+                return cls._create_model_instance(
+                    Category,
+                    name=cls.fake.category(),
+                    is_active=True
+                )
+            except ValidationError:
+                pass
+        raise Exception("Our awesome code wasn't able to create new unique category.")
+
+    @classmethod
+    def create_organisation_category(cls, organisation=None, category=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        if category is None:
+            category = cls.create_category()
+
         return cls._create_model_instance(
-            Category,
-            name='A'
+            OrganisationCategory,
+            organisation=organisation,
+            category=category,
+            is_active=True
         )
 
     @classmethod
-    def create_vehicle(cls, organisation):
-        # TODO: Generator for vehicle names
-        return cls._create_model_instance(Vehicle, name='My car', organisation=organisation)
+    def create_instructor_category(cls, instructor=None, category=None):
+        if instructor is None:
+            instructor = cls.create_instructor()
+        if category is None:
+            category = cls.create_category()
+
+        return cls._create_model_instance(
+            InstructorCategory,
+            instructor=instructor,
+            category=category,
+            is_active=True
+        )
+
+    @classmethod
+    def create_vehicle(cls, organisation=None, category=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        if category is None:
+            category = cls.create_category()
+
+        return cls._create_model_instance(
+            Vehicle,
+            name=cls.fake.vehicle_year_make_model(),
+            organisation=organisation,
+            category=category
+        )
+
+    @classmethod
+    def create_drive(cls, organisation=None, instructor=None, student=None, vehicle=None, category=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        if instructor is None:
+            instructor = cls.create_instructor()
+        if student is None:
+            student = cls.create_student()
+        if vehicle is None:
+            vehicle = cls.create_vehicle(organisation)
+        if category is None:
+            category = cls.create_category()
+
+        return cls._create_model_instance(
+            Drive,
+            organisation=organisation,
+            instructor=instructor,
+            student=student,
+            vehicle=vehicle,
+            category=category,
+            # Output value is returned with timezone, so we need to set it here as well
+            # TODO: Ensure that end_date is later thant start_date
+            start_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
+            end_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE))
+        )
 
 
 class ModelTestCase(BaseTestCase):
