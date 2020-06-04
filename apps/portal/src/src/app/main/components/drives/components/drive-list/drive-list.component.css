@@ -1,3 +1,7 @@
 #calendarContainer {
   margin: 20px;
 }
+
+.alertPosition {
+  z-index: 2;
+}

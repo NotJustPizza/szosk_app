@@ -26,7 +26,7 @@ export class Drive {
   }
 
   startDateTimeString() {
-    return this.startDate.toLocaleDateString() + ', godzina ' + this.startDate.toLocaleTimeString();
+    return this.startDate.toLocaleDateString();
   }
 
   endDateTimeString() {

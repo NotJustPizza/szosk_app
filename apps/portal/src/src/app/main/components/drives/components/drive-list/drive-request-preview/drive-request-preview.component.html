@@ -11,24 +11,28 @@
 </div>
 <div class="modal-body">
   <p>Instruktor: {{ drive.instructor.firstName }} {{ drive.instructor.lastName }}</p>
-  <p>Data rozpoczęcia: {{ drive.startDateTimeString() }}</p>
-  <p>Data zakończenia: {{ drive.endDateTimeString() }}</p>
-  <h5>Kategoria</h5>
-  <div
-    *ngFor="let category of drive.instructor.categories; let i = index"
-    class="custom-control custom-radio mb-3"
-  >
+  <p>Godziny muszą mieścić się w przedziale: {{ minTime }} - {{ maxTime }}</p>
+  <p>Data rozpoczęcia: {{ drive.startDateTimeString() }}
     <input
-      [(ngModel)]="choosenCategory"
-      value="{{ category }}"
-      class="custom-control-input"
-      id="{{ 'category' + i }}"
-      type="radio"
+      type="time"
+      [(ngModel)]="startTime" (ngMin)="minTime" (ngMax)="maxTime" (change)="onStartTimeChange()"
     />
-    <label class="custom-control-label" for="{{ 'category' + i }}">{{
-      category
-    }}</label>
-  </div>
+  </p>
+  <p>Czas trwania:
+    <select [(ngModel)]="selectedDuration" (change)="onSelectedDurationChange()">
+      <option *ngFor="let duration of durations">
+         {{duration}}
+      </option>
+   </select> godzin(y)
+  </p>
+  <p>Data zakończenia: {{ drive.endDateTimeString() }}</p>
+  <p>Kategoria:
+    <select [(ngModel)]="selectedCategory">
+      <option *ngFor="let category of categories">
+         {{category}}
+      </option>
+    </select>
+  </p>
 </div>
 <div class="modal-footer">
   <button

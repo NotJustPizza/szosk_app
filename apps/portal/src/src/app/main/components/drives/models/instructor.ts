@@ -1,17 +1,17 @@
+import { WorkingHours } from "./working-hours";
+
 export class Instructor {
   id: number;
   firstName: string;
   lastName: string;
   categories: string[];
-  workingHoursFrom: string;
-  workingHoursTo: string;
+  workingHours: WorkingHours[];
 
-  constructor(id: number, firstName: string, lastName: string, categories: string[], workingHoursFrom: string, workingHoursTo: string) {
+  constructor(id: number, firstName: string, lastName: string, categories: string[], workingHours: WorkingHours[]) {
     this.id = id;
     this.firstName = firstName;
     this.lastName = lastName;
     this.categories = categories;
-    this.workingHoursFrom = workingHoursFrom;
-    this.workingHoursTo = workingHoursTo;
+    this.workingHours = workingHours;
   }
 }

@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { Student } from '../models/student';
 import { Instructor } from '../models/instructor';
 import { Drive } from '../models/drive';
+import { StudentCourse } from '../models/student-course';
+import { WorkingHours } from '../models/working-hours';
+import { CalendarService } from 'src/app/shared/services/calendar-service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,29 +23,84 @@ export class DrivesRequestingService {
     { id: 10, firstName: 'Kajetan', lastName: 'Andrzejewski' } as Student,
   ];
 
+  private studentCourses: StudentCourse[] = [
+    { category: 'A', student: this.getStudentById(1), requiredDriveHours: 3 } as StudentCourse,
+    { category: 'B', student: this.getStudentById(1), requiredDriveHours: 3 } as StudentCourse
+  ];
+
   private instructors: Instructor[] = [
     { id: 1, firstName: 'Jerzy', lastName: 'Lisowski', categories: ['A', 'B'],
-     workingHoursFrom: '6:00', workingHoursTo: '16:00' } as Instructor,
+     workingHours: [
+       {day: 1, startTime : '6:00', endTime: '18:00'},
+       {day: 2, startTime : '6:00', endTime: '18:00'},
+       {day: 3, startTime : '6:00', endTime: '18:00'},
+       {day: 4, startTime : '6:00', endTime: '18:00'},
+       {day: 5, startTime : '6:00', endTime: '18:00'},
+      ] } as Instructor,
      { id: 2, firstName: 'Jan', lastName: 'Wokulski', categories: ['B'],
-      workingHoursFrom: '9:00', workingHoursTo: '16:00' } as Instructor,
+     workingHours: [
+      {day: 6, startTime : '8:00', endTime: '16:00'},
+      {day: 0, startTime : '8:00', endTime: '16:00'},
+    ] } as Instructor,
   ];
+
 
   private drives: Drive[] = [
     {id: 1, instructor: this.getInstructorById(1), student: this.getStudentById(1), vehicle: 'Ford Mondeo (DOA 00709)',
     category: 'A', startDate: new Date(2020, 5, 3, 9), endDate: new Date(2020, 5, 3, 10), isAccepted: true, isFinalized: false } as Drive
   ];
 
-  constructor() {}
+  private minDriveDuration = 0.5;
+  private maxDriveDuration = 3.0;
+
+  constructor(private calendarService: CalendarService) {}
 
   // todo
+
+  public getDriveMinDuration() {
+    return this.minDriveDuration;
+  }
+
+  public getDriveDurations() {
+    const durations = [];
+    for (let i = this.minDriveDuration; i <= this.maxDriveDuration; i += this.minDriveDuration) {
+      durations.push(i);
+    }
+    return durations;
+  }
 
   public getAllInstructors() {
     return this.instructors;
   }
 
-  getNotFinalizedByInstructorId(instructorId: number): Drive[] {
+  public getCategoriesInstructors(categories: string[]) {
+    return this.getAllInstructors()
+      .filter(instructor => instructor.categories
+      .some(category => categories.includes(category)));
+  }
+
+  public getInstructorPossibleCategories(instructorId: number, categories: string[]) {
+    const instructor = this.getInstructorById(instructorId);
+    const possibleCategories = [];
+    for (const category of categories) {
+      if (instructor.categories.includes(category)){
+        possibleCategories.push(category);
+      }
+    }
+    return possibleCategories;
+  }
+
+  public getStudentCategories(studentId) {
+    const categories = [];
+    this.studentCourses
+      .filter(course => course.student.id === studentId)
+      .every(course => categories.push(course.category));
+    return categories;
+  }
+
+  getDrivesByInstructorId(instructorId: number): Drive[] {
     return this.drives
-      .filter((x) => x.instructor.id === instructorId && x.isFinalized === false);
+      .filter((x) => x.instructor.id === instructorId);
   }
 
   getInstructorById(id: number) {
@@ -56,27 +114,35 @@ export class DrivesRequestingService {
   }
 
   public getInstructorEvents(instructorId: number) {
-    const instructorDrives: Drive[] = this.getNotFinalizedByInstructorId(instructorId);
-    const driveEvents = [];
-    // tslint:disable-next-line: forin
-    for (const drive of instructorDrives) {
-      const eventTitle = drive.isAccepted ? 'Termin zarezerwowany' : 'Termin oczekujący';
-      const eventColor = drive.isAccepted ? '#ff8484' : '#c5ff68';
-      driveEvents.push({id: drive.id, title: eventTitle,
-      start: drive.startDate, end: drive.endDate, color: eventColor});
-    }
-    return driveEvents;
+    const instructorDrives: Drive[] = this.getDrivesByInstructorId(instructorId);
+    return this.calendarService.drivesToEvents(instructorDrives);
   }
 
-  public createDrive(instructorId: number, studentId: number, startDate: Date, category: string) {
+  public createDrive(instructorId: number, studentId: number, startDate: Date, duration: number, category: string) {
     const instructor = this.getInstructorById(instructorId);
     const student = this.getStudentById(studentId);
     const endDate = new Date(startDate);
-    endDate.setHours(startDate.getHours() + 1);
+    endDate.setMinutes(endDate.getMinutes() + duration * 60);
     return new Drive(this.drives.length + 1, instructor, student, 'vehicle', category, startDate, endDate, false, false);
   }
 
-  public addInstructorEvent(drive: Drive) {
-    this.drives.push(drive);
+  public addDriveEvent(drive: Drive) {
+    if (this.canAddDriveEvent(drive)) {
+      this.drives.push(drive);
+      return true;
+    }
+    return false;
   }
+
+  public canAddDriveEvent(newDrive: Drive) {
+    const drives = this.getDrivesByInstructorId(newDrive.instructor.id);
+    const event = this.calendarService.driveToEvent(newDrive);
+    const events = this.calendarService.drivesToEvents(drives);
+    return this.calendarService.canAddEvent(event, events) &&
+      this.calendarService.isDateWithinWorkingHours(newDrive.startDate, newDrive.instructor.workingHours) &&
+      this.calendarService.isDateWithinWorkingHours(newDrive.endDate, newDrive.instructor.workingHours);
+  }
+
+
+
 }
