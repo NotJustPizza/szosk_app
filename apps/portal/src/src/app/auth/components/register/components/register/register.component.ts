@@ -1,12 +1,218 @@
 import { Component } from '@angular/core';
-
+import { AuthService } from '../../../../services/auth.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { FormBuilder, Validators, AbstractControl, FormControl } from '@angular/forms';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { BaseRegister } from 'src/app/auth/models/base-register';
+import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
+import { ValidateEmail } from 'src/app/shared/components/validation/validators/email-validator';
+import { ValidateAddressCode } from 'src/app/shared/components/validation/validators/addresscode-validator';
+import { ValidatePhone } from 'src/app/shared/components/validation/validators/phone-validator';
+import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
+import { OrganisationService } from 'src/app/auth/services/organisation.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
+import { StudentRegisterModel } from 'src/app/auth/models/student-register-model';
+import { BaseRegisterModel } from 'src/app/auth/models/base-register-model';
+import { OwnerRegisterModel } from 'src/app/auth/models/owner-register-model';
+import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
+import { ValidateNip } from 'src/app/shared/components/validation/validators/nip-validator';
+
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss'],
 })
-export class RegisterComponent {
-  public APP_ROUTES = APP_ROUTES;
-  constructor() {}
+export class RegisterComponent  extends BaseRegister {
+  formTypes =  [
+   { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSubmitStudent, additionalFields: [
+     { name: 'studentOrganisation', control: new FormControl('', Validators.required) },
+     { name: 'pkk', control: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(20)]) },
+   ]
+   },
+   { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner, additionalFields: [
+    { name: 'organisationAddressVoivodeship', control: new FormControl('', Validators.required) },
+    { name: 'organisationAddressStreet', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
+    { name: 'organisationAddressNumber', control: new FormControl('', Validators.required) },
+    { name: 'organisationAddressCity', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
+    { name: 'organisationAddressCode', control: new FormControl('', [Validators.required, ValidateAddressCode]) },
+    { name: 'organisationEmail', control: new FormControl('', [Validators.required, ValidateEmail]) },
+    { name: 'organisationPhone', control: new FormControl('', [Validators.required, ValidatePhone]) },
+    { name: 'organisationNip', control: new FormControl('', [Validators.required, ValidateNip]) },
+    { name: 'organisationName', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
+    { name: 'defaultBilling', control: new FormControl('', [Validators.required, Validators.min(1), Validators.max(10000)]) },
+    { name: 'organisationWorkingHoursFrom', control: new FormControl('', Validators.required) },
+    { name: 'organisationWorkingHoursTo', control: new FormControl('', Validators.required) },
+  ]
+   },
+   { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSubmitEmployee, additionalFields: [
+    { name: 'organisation', control: new FormControl('', Validators.required) },
+    { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
+    { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
+    { name: 'instructorNumber', control: new FormControl('', [Validators.maxLength(20), Validators.minLength(20)]) },
+  ]
+   },
+  ];
+  formType = this.formTypes.filter(form => form.name === 'student')[0];
+  instructorCheckbox = false;
+  constructor(
+    protected formBuilder: FormBuilder,
+    protected authService: AuthService,
+    protected organisationService: OrganisationService,
+    protected alertService: AlertService,
+    protected router: Router,
+    protected route: ActivatedRoute,
+  ) {
+    super(formBuilder, authService, organisationService, alertService, router, route);
+    this.organisationService.getOrganisations().subscribe(organisations => {
+      this.organisations = organisations;
+      this.route.queryParams.subscribe(param => {
+        const organisationName = param['organisationName'];
+        if (organisationName) {
+          const organisation = [this.organisations.find(x => x.name.toLowerCase().trim() === organisationName.toLowerCase().trim())];
+          if (organisation[0] !== undefined) {
+            this.registerForm.controls['organisation'].setValue(organisation[0].uuid);
+            this.organisations = organisation;
+          }
+        }
+      });
+    });
+    this.initForm();
+    this.setFormType('student');
+  }
+
+  setFormType(typeName: string) {
+    this.removeAdditionalControls();
+    this.formType = this.formTypes.filter(form => form.name === typeName)[0];
+    this.addAdditionalControls();
+    this.loading = false;
+    this.invalidCredentials = true;
+    this.responseErrorMessage = '';
+  }
+
+  addAdditionalControls() {
+    // tslint:disable-next-line: forin
+    for (const field of this.formType.additionalFields) {
+      this.registerForm.addControl(field.name, field.control);
+    }
+  }
+
+  removeAdditionalControls() {
+    // tslint:disable-next-line: forin
+    for (const field of this.formType.additionalFields) {
+      this.registerForm.removeControl(field.name);
+    }
+  }
+
+  initForm() {
+    this.registerForm = this.formBuilder.group({
+      name: ['', [Validators.required, Validators.minLength(2)], ],
+      surname: ['', [Validators.required, Validators.minLength(2)]],
+      pesel: ['', [Validators.required, ValidatePesel]],
+      addressVoivodeship: ['', Validators.required],
+      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
+      addressNumber: ['', Validators.required],
+      addressCity: ['', [Validators.required, Validators.minLength(2)]],
+      addressCode: ['', [Validators.required, ValidateAddressCode]],
+      email: ['', [Validators.required, ValidateEmail]],
+      phone: ['', [Validators.required, ValidatePhone]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      privacyPolicyCheckbox: [false, Validators.requiredTrue],
+      captcha: [null, Validators.required]
+    });
+  }
+
+  onSubmitStudent(formControls, authService, user: BaseRegisterModel) {
+    const student: StudentRegisterModel = new StudentRegisterModel(
+      user,
+      formControls.studentOrganisation.value,
+      formControls.pkk.value
+    );
+    return authService
+      .registerStudent(student, formControls.captcha.value);
+  }
+
+  onSubmitOwner(formControls, authService, user: BaseRegisterModel) {
+    const owner: OwnerRegisterModel = new OwnerRegisterModel(
+      user,
+      formControls.organisationName.value,
+      formControls.defaultBilling.value,
+      formControls.organisationAddressVoivodeship.value,
+      formControls.organisationAddressStreet.value,
+      formControls.organisationAddressNumber.value,
+      formControls.organisationAddressCity.value,
+      formControls.organisationAddressCode.value,
+      formControls.organisationEmail.value,
+      formControls.organisationPhone.value,
+      formControls.organisationNip.value,
+      formControls.organisationWorkingHoursFrom.value,
+      formControls.organisationWorkingHoursTo.value
+    );
+    return authService
+      .registerOwner(owner, formControls.captcha.value);
+  }
+
+  onSubmitEmployee(formControls, authService, user: BaseRegisterModel) {
+    const employee: EmployeeRegisterModel = new EmployeeRegisterModel(
+      user,
+      formControls.organisation.value,
+      [],
+      formControls.position.value,
+      formControls.instructorCheckbox.value,
+      formControls.instructorNumber.value
+    );
+    return authService
+      .registerEmployee(employee, formControls.captcha.value);
+  }
+
+  public areHoursCorrect(): Boolean {
+    const timeFromSplitted = this.formControls.organisationWorkingHoursFrom.value.split(':');
+    const timeToSplitted = this.formControls.organisationWorkingHoursTo.value.split(':');
+    if (timeFromSplitted.length < 2 || timeToSplitted.length < 2) {
+      return false;
+    }
+    const hoursFrom = timeFromSplitted[0];
+    const minutesFrom = timeFromSplitted[1];
+    const hoursTo = timeToSplitted[0];
+    const minutesTo = timeToSplitted[1];
+    return hoursFrom > hoursTo ? false : minutesFrom > minutesTo ? false : true;
+  }
+
+  onSubmit() {
+    this.submit = true;
+    this.registerForm.markAllAsTouched();
+
+    if (this.registerForm.invalid || (this.formType.name === 'owner' && !this.areHoursCorrect())) {
+      return;
+    }
+
+    this.loading = true;
+    this.invalidCredentials = false;
+    const user: BaseRegisterModel = {
+      id: 0,
+      password: this.formControls.password.value,
+      name: this.formControls.name.value,
+      surname: this.formControls.surname.value,
+      pesel: this.formControls.pesel.value,
+      addressVoivodeship: this.formControls.addressVoivodeship.value,
+      addressStreet: this.formControls.addressStreet.value,
+      addressNumber: this.formControls.addressNumber.value,
+      addressCity: this.formControls.addressCity.value,
+      addressCode: this.formControls.addressCode.value,
+      email: this.formControls.email.value,
+      phone: this.formControls.phone.value,
+    };
+
+    this.formType.onSubmit(this.formControls, this.authService, user)
+      .subscribe(
+        (response: Response) => {
+            this.alertService.success('Utworzono konto', autoCloseOptions);
+            this.router.navigate(['/' + APP_ROUTES.login]);
+        },
+        (error: HttpErrorResponse) => {
+          this.loading = false;
+          this.invalidCredentials = true;
+          this.showErrorMessage(error.error);
+        });
+  }
 }

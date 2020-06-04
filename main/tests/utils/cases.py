@@ -188,7 +188,7 @@ class BaseTestCase(DjangoTestCase):
         )
 
     @classmethod
-    def create_drive(cls, organisation=None, instructor=None, student=None, vehicle=None, category=None, is_finalized=True):
+    def create_drive(cls, organisation=None, instructor=None, student=None, vehicle=None, category=None):
         if organisation is None:
             organisation = cls.create_organisation()
         if instructor is None:
@@ -210,8 +210,7 @@ class BaseTestCase(DjangoTestCase):
             # Output value is returned with timezone, so we need to set it here as well
             # TODO: Ensure that end_date is later thant start_date
             start_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
-            end_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
-            is_finalized=is_finalized,
+            end_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE))
         )
 
 

@@ -11,12 +11,14 @@ export class ValidationComponent implements OnInit {
   @Input() control: AbstractControl;
   @Input() requiredMessage: string;
   @Input() minLengthMessage: string;
+  @Input() maxLengthMessage: string;
   @Input() minMessage: string;
   @Input() maxMessage: string;
   @Input() invalidPeselMessage: string;
   @Input() invalidAddressCodeMessage: string;
   @Input() invalidEmailMessage: string;
   @Input() invalidPhoneMessage: string;
+  @Input() invalidNipMessage: string;
 
   constructor() { }
 

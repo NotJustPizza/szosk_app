@@ -26,6 +26,9 @@ class BaseModel(FieldPermissionModelMixin, RulesModel):
     def uuid(self) -> UUID:
         return self.id
 
+    def formatted_date(self, field):
+        return getattr(self, field).isoformat()[:-6] + 'Z'
+
     class Meta:
         default_permissions = ('view', 'add', 'change', 'delete')
         abstract = True
