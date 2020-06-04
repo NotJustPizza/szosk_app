@@ -1,12 +1,26 @@
 import { BaseRegisterModel } from './base-register-model';
+import { Time } from '@angular/common';
 
 export class OwnerRegisterModel extends BaseRegisterModel {
   organisation: {
     name: string,
-    default_billing: number
+    defaultBilling: number,
+    addressVoivodeship: string;
+    addressStreet: string;
+    addressNumber: string;
+    addressCity: string;
+    addressCode: string;
+    email: string;
+    phone: string;
+    nip: string;
+    workingHoursFrom: Time;
+    workingHoursTo: Time;
   };
 
-  public constructor(model: BaseRegisterModel, organisationName, defaultBilling) {
+  public constructor(model: BaseRegisterModel, organisationName, defaultBilling,
+    organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
+    organisationAddressCity, organisationAddressCode, organisationEmail, organisationPhone,
+    organisationNip, organisationWorkingHoursFrom, organisationWorkingHoursTo) {
     super();
     this.id = model.id;
     this.password = model.password;
@@ -22,7 +36,17 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     this.phone = model.phone;
     this.organisation = {
       name: organisationName,
-      default_billing: defaultBilling
+      defaultBilling: defaultBilling,
+      addressVoivodeship: organisationAddressVoivodeship,
+      addressStreet: organisationAddressStreet,
+      addressNumber: organisationAddressNumber,
+      addressCity: organisationAddressCity,
+      addressCode: organisationAddressCode,
+      email: organisationEmail,
+      phone: organisationPhone,
+      nip: organisationNip,
+      workingHoursFrom: organisationWorkingHoursFrom,
+      workingHoursTo: organisationWorkingHoursTo
     };
   }
 }

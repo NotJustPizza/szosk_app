@@ -100,7 +100,9 @@ export class BaseRegister {
     const errorsMap = {
       'exists': {'message': 'Dane są już używane: ', 'fields': []},
       'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
-      'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []}
+      'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []},
+      'no more than': {'message': 'Maksymalna długość danych: ', 'fields': []},
+      'at least': {'message': 'Minimalna długość danych: ', 'fields': []}
     };
     const fieldNamesMap = {
       'name': 'Imię',
@@ -108,6 +110,7 @@ export class BaseRegister {
       'pesel': 'Pesel',
       'email': 'Email',
       'phone': 'Numer telefonu',
+      'pkk': 'PKK',
       'irn': 'Numer uprawnień instruktora',
       'organisation_name': 'Nazwa ośrodka',
       'organisation_default_billing': 'Domyślna cena kursu (w zł)',
@@ -119,7 +122,12 @@ export class BaseRegister {
       const fieldName = fieldKey in fieldNamesMap ? fieldNamesMap[fieldKey] : fieldKey;
       for (const errorKey in errorsMap) {
         if (error.includes(errorKey)) {
-          errorsMap[errorKey].fields.push(fieldName);
+          if (errorKey === 'no more than' || errorKey === 'at least') {
+            const allowedLength = error.substring(error.lastIndexOf(errorKey) + errorKey.length + 1, error.lastIndexOf('characters'));
+            errorsMap[errorKey].fields.push(fieldName + ' (' + allowedLength + ')');
+          } else {
+            errorsMap[errorKey].fields.push(fieldName);
+          }
         }
       }
     }
