@@ -19,6 +19,8 @@ export class ValidationComponent implements OnInit {
   @Input() invalidEmailMessage: string;
   @Input() invalidPhoneMessage: string;
   @Input() invalidNipMessage: string;
+  @Input() invalidPKKMessage: string;
+  @Input() invalidIRNMessage: string;
 
   constructor() { }
 

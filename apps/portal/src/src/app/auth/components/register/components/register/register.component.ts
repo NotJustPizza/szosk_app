@@ -17,6 +17,8 @@ import { BaseRegisterModel } from 'src/app/auth/models/base-register-model';
 import { OwnerRegisterModel } from 'src/app/auth/models/owner-register-model';
 import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
 import { ValidateNip } from 'src/app/shared/components/validation/validators/nip-validator';
+import { ValidatePKK } from 'src/app/shared/components/validation/validators/pkk-validator';
+import { ValidateIRN } from 'src/app/shared/components/validation/validators/irn-validator';
 
 @Component({
   selector: 'app-register',
@@ -27,7 +29,7 @@ export class RegisterComponent  extends BaseRegister {
   formTypes =  [
    { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSubmitStudent, additionalFields: [
      { name: 'studentOrganisation', control: new FormControl('', Validators.required) },
-     { name: 'pkk', control: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(20)]) },
+     { name: 'pkk', control: new FormControl('', [Validators.required, ValidatePKK]) },
    ]
    },
    { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner, additionalFields: [
@@ -49,7 +51,7 @@ export class RegisterComponent  extends BaseRegister {
     { name: 'organisation', control: new FormControl('', Validators.required) },
     { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
-    { name: 'instructorNumber', control: new FormControl('', [Validators.maxLength(20), Validators.minLength(20)]) },
+    { name: 'instructorNumber', control: new FormControl('', ValidateIRN) },
   ]
    },
   ];

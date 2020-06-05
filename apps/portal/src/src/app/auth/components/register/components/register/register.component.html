@@ -295,11 +295,8 @@
                   [requiredMessage]="
                     'Numer profilu kandydata na kierowcę jest wymagany'
                   "
-                  [minLengthMessage]="
-                    'Numer profilu kandydata na kierowcę powinien skladać się z dwudziestu znaków'
-                  "
-                  [maxLengthMessage]="
-                    'Numer profilu kandydata na kierowcę powinien skladać się z dwudziestu znaków'
+                  [invalidPKKMessage]="
+                    'Numer profilu kandydata na kierowcę powinien skladać się z dwudziestu cyfr'
                   "
                 >
                 </app-validation>
@@ -636,11 +633,8 @@
                       [control]="formControls.instructorNumber"
                       [submit]="submit"
                       [requiredMessage]="'Numer uprawnień jest wymagany'"
-                      [minLengthMessage]="
-                        'Numer musi skladać się z dwudziestu znaków'
-                      "
-                      [minLengthMessage]="
-                        'Numer musi skladać się z dwudziestu znaków'
+                      [invalidIRNMessage]="
+                        'Numer uprawnień powinien składać się z 2-3 liter i 4 cyfr, na przykład SMI0112'
                       "
                     >
                     </app-validation>
