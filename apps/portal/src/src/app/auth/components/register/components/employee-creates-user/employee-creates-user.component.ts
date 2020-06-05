@@ -11,6 +11,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
 import { BaseRegister } from 'src/app/auth/models/base-register';
 import { OrganisationService } from 'src/app/auth/services/organisation.service';
+import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 
 @Component({
   selector: 'app-employee-creates-user',
@@ -35,11 +36,12 @@ export class EmployeeCreatesUserComponent extends BaseRegister {
     protected authService: AuthService,
     protected organisationService: OrganisationService,
     protected alertService: AlertService,
+    protected apiResponseHandlingService: ApiResponseHandlingService,
     protected router: Router,
     protected route: ActivatedRoute,
     private employeeService: EmployeeService
   ) {
-    super(formBuilder, authService, organisationService, alertService, router, route);
+    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService, router, route);
     this.initForm();
   }
 
