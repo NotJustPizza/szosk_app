@@ -25,7 +25,6 @@ export class DriveListComponent implements OnInit {
   studentId: number;
   studentCategories: string[];
   selectedInstructor: Instructor;
-  instructorSelected = false;
 
   constructor(
     private drivesRequestingService: DrivesRequestingService,
@@ -101,7 +100,6 @@ export class DriveListComponent implements OnInit {
     this.selectedInstructor = this.drivesRequestingService.getInstructorById(instructorId);
     this.getSelectedInstructorEvents();
     this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.selectedInstructor.workingHours);
-    this.instructorSelected = true;
   }
 
   eventClick(info) {

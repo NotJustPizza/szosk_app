@@ -6,7 +6,7 @@ import { Drive } from 'src/app/main/components/drives/models/drive';
 export class CalendarService {
   constructor() {}
 
-  timeToSeconds(time: string) {
+  public timeToSeconds(time: string) {
     const timeSplitted = time.split(':');
     const timeHours = parseInt(timeSplitted[0]);
     const timeMinutes = parseInt(timeSplitted[1]);
@@ -14,7 +14,7 @@ export class CalendarService {
     return seconds;
   }
 
-  hoursToCalendarFormat(workingHours: WorkingHours[]) {
+  public hoursToCalendarFormat(workingHours: WorkingHours[]) {
     const workingHoursCalendar = [];
     let minTime = '00:00';
     let maxTime = '24:00';
@@ -36,7 +36,7 @@ export class CalendarService {
     return { workingHours: workingHoursCalendar, minTime: maxTime, maxTime: minTime };
   }
 
-  workingHoursAsString(workingHours: WorkingHours[]) {
+  public workingHoursAsString(workingHours: WorkingHours[]) {
     const dayNames: string[] = ['Niedz.', 'Pon.' , 'Wt.', 'Śr.', 'Czw.', 'Pt.', 'Sob.'];
     let workingDays = '';
     for (const day of workingHours) {
@@ -45,7 +45,7 @@ export class CalendarService {
     return workingDays;
   }
 
-  canAddEvent(newEvent, events) {
+  public canAddEvent(newEvent, events) {
     const newStart = newEvent.start.getTime();
     const newEnd = newEvent.end.getTime();
     for (const event of events) {
@@ -59,7 +59,7 @@ export class CalendarService {
     return true;
   }
 
-  getCalendarOptionsForHours(calendarOptions, workingHours: WorkingHours[]) {
+  public getCalendarOptionsForHours(calendarOptions, workingHours: WorkingHours[]) {
     const calendarHours = this.hoursToCalendarFormat(workingHours);
     calendarOptions.businessHours = calendarHours.workingHours;
     calendarOptions.minTime = calendarHours.minTime;
@@ -67,12 +67,12 @@ export class CalendarService {
     return calendarOptions;
   }
 
-  isDateDayWorkingDay(date, workingHours: WorkingHours[]) {
+  public isDateDayWorkingDay(date, workingHours: WorkingHours[]) {
     const dayNumber = date.getDay();
     return workingHours.some(x => x.day === dayNumber);
   }
 
-  getDateDayStartTime(date, workingHours: WorkingHours[]) {
+  public getDateDayStartTime(date, workingHours: WorkingHours[]) {
     if (this.isDateDayWorkingDay(date, workingHours)) {
       const dayNumber = date.getDay();
       const days = workingHours.filter(x => x.day === dayNumber);
@@ -87,7 +87,7 @@ export class CalendarService {
       return '-1';
   }
 
-  getDateDayEndTime(date, workingHours: WorkingHours[]) {
+  public getDateDayEndTime(date, workingHours: WorkingHours[]) {
     if (this.isDateDayWorkingDay(date, workingHours)) {
       const dayNumber = date.getDay();
       const days = workingHours.filter(x => x.day === dayNumber);
@@ -102,35 +102,29 @@ export class CalendarService {
       return '-1';
   }
 
-  isDateWithinWorkingHours(date: Date, workingHours: WorkingHours[]) {
-    if (this.isDateDayWorkingDay(date, workingHours)) {
-      const dayNumber = date.getDay();
-      const days = workingHours.filter(x => x.day === dayNumber);
-      const dateTime = date.toLocaleTimeString();
-      const dateTimeSeconds = this.timeToSeconds(dateTime);
-      for (const day of days) {
-        if (dateTimeSeconds < this.timeToSeconds(day.startTime) || dateTimeSeconds > this.timeToSeconds(day.endTime)) {
-          return false;
-        }
-      }
-    } else {
+  public isDateWithinWorkingHours(date: Date, workingHours: WorkingHours[]) {
+    if (!this.isDateDayWorkingDay(date, workingHours)) {
+      return false;
+    }
+    const dayNumber = date.getDay();
+    const days = workingHours.filter(x => x.day === dayNumber);
+    const dateTime = date.toLocaleTimeString();
+    const dateTimeSeconds = this.timeToSeconds(dateTime);
+    if (days.find(x => x.day === dayNumber &&
+      (dateTimeSeconds < this.timeToSeconds(x.startTime) || (dateTimeSeconds > this.timeToSeconds(x.endTime))))) {
       return false;
     }
     return true;
   }
 
-  driveToEvent(drive: Drive) {
+  public driveToEvent(drive: Drive) {
     const eventTitle = drive.isAccepted ? 'Termin zarezerwowany' : 'Termin oczekujący';
     const eventColor = drive.isAccepted ? '#ff8484' : '#c5ff68';
     return {id: drive.id, title: eventTitle,
       start: drive.startDate, end: drive.endDate, color: eventColor};
   }
 
-  drivesToEvents(drives: Drive[]) {
-    const events = [];
-    for (const drive of drives) {
-      events.push(this.driveToEvent(drive));
-    }
-    return events;
+  public drivesToEvents(drives: Drive[]) {
+    return drives.map(x => this.driveToEvent(x));
   }
 }
