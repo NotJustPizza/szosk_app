@@ -8,8 +8,8 @@ export class CalendarService {
 
   public timeToSeconds(time: string) {
     const timeSplitted = time.split(':');
-    const timeHours = parseInt(timeSplitted[0]);
-    const timeMinutes = parseInt(timeSplitted[1]);
+    const timeHours = parseInt(timeSplitted[0], 10);
+    const timeMinutes = parseInt(timeSplitted[1], 10);
     const seconds = timeHours * 3600 + timeMinutes * 60;
     return seconds;
   }

@@ -30,4 +30,10 @@
   <div *ngIf="!control.errors.required && control.errors.invalidNip">
     {{ invalidNipMessage }}
   </div>
+  <div *ngIf="!control.errors.required && control.errors.invalidPKK">
+    {{ invalidPKKMessage }}
+  </div>
+  <div *ngIf="!control.errors.required && control.errors.invalidIRN">
+    {{ invalidIRNMessage }}
+  </div>
 </div>
