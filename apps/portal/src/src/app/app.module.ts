@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
-import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import { AppRoutingModule } from './app.routing';
 import { LayoutModule } from './layout/layout.module';
 import { AuthService } from './auth/services/auth.service';
@@ -12,9 +12,11 @@ import { ErrorInterceptor } from './auth/helpers/error.interceptor';
 import { TokenInterceptor } from './auth/helpers/token.interceptor';
 import { CookieService } from 'ngx-cookie-service';
 import { RecaptchaV3Module, RECAPTCHA_SETTINGS, RecaptchaSettings, RECAPTCHA_LANGUAGE } from 'ng-recaptcha';
+import { BrowserModule } from '@angular/platform-browser';
 
 @NgModule({
   imports: [
+    BrowserModule,
     BrowserAnimationsModule,
     FormsModule,
     HttpClientModule,

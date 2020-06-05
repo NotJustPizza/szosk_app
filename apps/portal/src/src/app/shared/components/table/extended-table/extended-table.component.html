@@ -1,0 +1,31 @@
+<app-table-title [title]="title" [data]="data"></app-table-title>
+<div class="table-responsive">
+  <table class="table align-items-center table-flush">
+    <thead class="thead-light">
+      <tr>
+        <th *ngFor="let header of data?.headers">{{header}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of data?.rows; let i=index">
+        <td *ngFor="let value of row">{{value}}</td>
+        <td *ngFor="let button of data?.additionalButtons[i]">
+          <span *ngIf="button.id=='select'">
+            <button
+              (click)="button.onClickButton($event)"
+              class="btn btn-primary btn-lg btn-sm"
+            >
+            Wybierz
+            </button>
+          </span>
+          <span *ngIf="button.id=='edit'">
+            <i class="fa fa-edit text-success padding-right-10" (click)="button.onClickButton($event)"></i>
+          </span>
+          <span *ngIf="button.id=='delete'">
+            <i class="fa fa-times text-warning" (click)="button.onClickButton($event)"></i>
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

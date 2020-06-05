@@ -17,22 +17,25 @@ import { ClipboardModule } from 'ngx-clipboard';
 import { SharedModule } from '../shared/shared.module';
 import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
 import { PreviewComponent } from './components/students-groups/components/preview/preview.component';
+import { DriveRequestPreviewComponent } from './components/drives/components/drive-list/drive-request-preview/drive-request-preview.component';
 import { StudentsGroupsComponent } from './components/students-groups/students-groups.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule.forChild(MainRoutes),
-    FormsModule,
-    ReactiveFormsModule,
-    HttpClientModule,
-    NgbModule,
-    ClipboardModule,
-    SharedModule,
-    NgSelectModule
-  ],
+    imports: [
+        CommonModule,
+        RouterModule.forChild(MainRoutes),
+        FormsModule,
+        ReactiveFormsModule,
+        HttpClientModule,
+        NgbModule,
+        ClipboardModule,
+        SharedModule,
+        NgSelectModule,
+        FullCalendarModule
+    ],
   declarations: [
     DashboardComponent,
     UserProfileComponent,
@@ -43,6 +46,7 @@ import { AddEditGroupComponent } from './components/students-groups/components/a
     PaymentsComponent,
     VehiclesComponent,
     DriveListComponent,
+    DriveRequestPreviewComponent,
     PreviewComponent,
     StudentsGroupsComponent,
     AddEditGroupComponent
