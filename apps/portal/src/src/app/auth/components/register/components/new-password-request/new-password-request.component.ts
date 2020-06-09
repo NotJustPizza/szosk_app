@@ -74,7 +74,6 @@ export class NewPasswordRequestComponent implements OnInit {
         (error: HttpErrorResponse) => {
           this.loading = false;
           this.invalidCredentials = true;
-          console.log(error);
           this.showErrorMessage(error.error);
         });
   }
