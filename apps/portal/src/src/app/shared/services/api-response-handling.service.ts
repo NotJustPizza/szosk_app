@@ -13,18 +13,6 @@ export class ApiResponseHandlingService {
       'Check provided data': {'message': 'Sprawdź poprawność podanych danych: ', 'fields': []},
   };
 
-  private registerFieldNamesMap = {
-      'name': 'Imię',
-      'surname': 'Nazwisko',
-      'pesel': 'Pesel',
-      'email': 'Email',
-      'phone': 'Numer telefonu',
-      'pkk': 'PKK',
-      'irn': 'Numer uprawnień instruktora',
-      'organisation_name': 'Nazwa ośrodka',
-      'organisation_default_billing': 'Domyślna cena kursu (w zł)',
-    };
-
   getAllFieldsErrors(fields) {
     const result = {};
     function recurse (cur, prop) {
