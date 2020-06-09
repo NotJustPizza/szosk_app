@@ -9,7 +9,8 @@ export class ApiResponseHandlingService {
       'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
       'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []},
       'no more than': {'message': 'Maksymalna długość danych: ', 'fields': []},
-      'at least': {'message': 'Minimalna długość danych: ', 'fields': []}
+      'at least': {'message': 'Minimalna długość danych: ', 'fields': []},
+      'Check provided data': {'message': 'Sprawdź poprawność podanych danych: ', 'fields': []},
   };
 
   private registerFieldNamesMap = {

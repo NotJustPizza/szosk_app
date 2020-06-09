@@ -185,6 +185,22 @@ export class AuthService {
       });
   }
 
+    public requestNewPasssword(emailOrPesel: string) {
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    let params;
+    if (emailOrPesel.includes('@')) {
+      params = {
+        email: emailOrPesel
+      };
+    } else {
+      params = {
+        pesel: emailOrPesel
+      };
+    }
+    return this.http
+      .post(`${this.backendUrl}/api/v1/actions/password/reset/`, params, options);
+  }
+
   private saveUser(user: User) {
     localStorage.setItem(CURRENT_USER, JSON.stringify(user));
   }
