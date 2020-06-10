@@ -4,25 +4,7 @@ import { Injectable } from '@angular/core';
 export class ApiResponseHandlingService {
   constructor() {}
 
-  private errorsMap = {
-      'exists': {'message': 'Dane są już używane: ', 'fields': []},
-      'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
-      'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []},
-      'no more than': {'message': 'Maksymalna długość danych: ', 'fields': []},
-      'at least': {'message': 'Minimalna długość danych: ', 'fields': []}
-  };
-
-  private registerFieldNamesMap = {
-      'name': 'Imię',
-      'surname': 'Nazwisko',
-      'pesel': 'Pesel',
-      'email': 'Email',
-      'phone': 'Numer telefonu',
-      'pkk': 'PKK',
-      'irn': 'Numer uprawnień instruktora',
-      'organisation_name': 'Nazwa ośrodka',
-      'organisation_default_billing': 'Domyślna cena kursu (w zł)',
-    };
+  private errorsMap;
 
   getAllFieldsErrors(fields) {
     const result = {};
@@ -53,6 +35,14 @@ export class ApiResponseHandlingService {
 }
 
   public getErrorMessage(fieldNamesMap, fields) {
+    this.errorsMap = {
+      'exists': {'message': 'Dane są już używane: ', 'fields': []},
+      'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
+      'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []},
+      'no more than': {'message': 'Maksymalna długość danych: ', 'fields': []},
+      'at least': {'message': 'Minimalna długość danych: ', 'fields': []},
+      'Check provided data': {'message': 'Sprawdź poprawność podanych danych: ', 'fields': []},
+    };
     const fieldsErrors = this.getAllFieldsErrors(fields);
     // tslint:disable-next-line: forin
     for (const fieldKey in fieldsErrors) {
