@@ -4,14 +4,7 @@ import { Injectable } from '@angular/core';
 export class ApiResponseHandlingService {
   constructor() {}
 
-  private errorsMap = {
-      'exists': {'message': 'Dane są już używane: ', 'fields': []},
-      'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
-      'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []},
-      'no more than': {'message': 'Maksymalna długość danych: ', 'fields': []},
-      'at least': {'message': 'Minimalna długość danych: ', 'fields': []},
-      'Check provided data': {'message': 'Sprawdź poprawność podanych danych: ', 'fields': []},
-  };
+  private errorsMap;
 
   getAllFieldsErrors(fields) {
     const result = {};
@@ -42,6 +35,14 @@ export class ApiResponseHandlingService {
 }
 
   public getErrorMessage(fieldNamesMap, fields) {
+    this.errorsMap = {
+      'exists': {'message': 'Dane są już używane: ', 'fields': []},
+      'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
+      'valid': {'message': 'Nieprawidłowe dane: ', 'fields': []},
+      'no more than': {'message': 'Maksymalna długość danych: ', 'fields': []},
+      'at least': {'message': 'Minimalna długość danych: ', 'fields': []},
+      'Check provided data': {'message': 'Sprawdź poprawność podanych danych: ', 'fields': []},
+    };
     const fieldsErrors = this.getAllFieldsErrors(fields);
     // tslint:disable-next-line: forin
     for (const fieldKey in fieldsErrors) {
