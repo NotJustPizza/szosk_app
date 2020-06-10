@@ -13,7 +13,7 @@ import { StudentsGroupsComponent } from './components/students-groups/students-g
 import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
 
 export const MainRoutes: Routes = [
-  { path: APP_ROUTES.dashboard,    component: DashboardComponent },
+  { path: `${APP_ROUTES.dashboard}`,    component: DashboardComponent },
   { path: APP_ROUTES.userProfile,  component: UserProfileComponent },
   { path: APP_ROUTES.students,     component: StudentsComponent },
   { path: APP_ROUTES.emlpoyees,    component: EmployeesComponent },
