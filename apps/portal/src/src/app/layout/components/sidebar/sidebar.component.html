@@ -71,15 +71,21 @@
           </div>
         </div>
       </form>
-      <hr>
       <!-- Navigation -->
-      Organizacja: dwddwq >
+      <div class="btn-group">
+        <button type="button" class="btn btn-primary dropdown-toggle col-12" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{{currentUser.organisation.name}}</button>
+        <div class="dropdown-menu">
+          <a *ngFor="let organisation of organisations" class="dropdown-item" (click)="changeOrganisation(organisation)">
+            {{organisation.name}}
+          </a>
+        </div>
+      </div>
       <hr>
       <ul class="navbar-nav">
-        <li *ngFor="let menuItem of menuItems2" class="nav-item">
+        <li *ngFor="let menuItem of menuItems2; let i = index;" class="nav-item">
           <a
             routerLinkActive="active"
-            href="#navbar-{{ menuItem.title }}"
+            href="#navbar-{{ i }}"
             class="nav-link collapsed"
             data-toggle="collapse"
             role="button"
@@ -89,14 +95,13 @@
             <i class="ni {{ menuItem.icon }}"></i>
             <span class="nav-link-text">{{ menuItem.title }}</span>
           </a>
-          <div class="collapse" id="navbar-{{ menuItem.title }}">
+          <div class="collapse" id="navbar-{{ i }}">
             <ul
               *ngFor="let role of menuItem.roles"
               class="nav nav-sm flex-column"
             >
-              <li class="nav-item">
+              <li (click)="setTemporaryRole(role.roleAllowed, menuItem.path)" class="nav-item">
                 <a
-                  [routerLink]="[role.path]"
                   [className]="role.active ? 'active nav-link' : 'nav-link'"
                   (click)="addActive(role)"
                 >

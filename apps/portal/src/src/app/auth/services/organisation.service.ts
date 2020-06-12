@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PlatformLocation } from '@angular/common';
 import { map } from 'rxjs/operators';
+import { Organisation } from '../models/organisation';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,7 @@ export class OrganisationService {
   public getOrganisations() {
     return this.http
     .get<any>(`${this.backendUrl}/api/v1/organisations/`).pipe(
-      map((data: any) => data.map(({uuid, name }) => ({uuid, name })))
+      map((data: any) => data.map(({uuid, name }) => new Organisation(name, uuid)))
     );
   }
 }

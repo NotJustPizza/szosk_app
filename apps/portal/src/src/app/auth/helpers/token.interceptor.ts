@@ -19,6 +19,7 @@ export class TokenInterceptor implements HttpInterceptor {
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     const currentUser = this.authService.getCurrentUser();
+    debugger;
 
     if (currentUser && currentUser.token) {
       this.refreshTokenAndUser(currentUser);

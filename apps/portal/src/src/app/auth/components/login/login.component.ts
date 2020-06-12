@@ -4,12 +4,17 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
+import { Organisation } from '../../models/organisation';
+import { OrganisationService } from '../../services/organisation.service';
+
+const NULL_ORGANIZATION = new Organisation("Wybierz organizację" , "0");
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
+
 export class LoginComponent implements OnInit {
   public loginForm: FormGroup;
   public loading = false;
@@ -17,12 +22,14 @@ export class LoginComponent implements OnInit {
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
   private returnUrl: string;
+  public organisations: Organisation[];
 
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
     private router: Router,
     private route: ActivatedRoute,
+    private organisationService: OrganisationService
   ) {
     if (this.authService.getCurrentUser()) {
       this.router.navigate(['/']);
@@ -37,13 +44,23 @@ export class LoginComponent implements OnInit {
     this.loginForm = this.formBuilder.group({
       pesel: ['', [Validators.required, ValidatePesel]],
       password: ['', Validators.required],
-      captcha: [null, Validators.required]
+      captcha: [null, Validators.required],
+      organisation: ['', Validators.required]
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+
+    this.organisationService.getOrganisations().subscribe(organisations => {
+      this.organisations = organisations;
+    });
+  }
+
+  public selectOrganisation(organisation: Organisation) {
+    this.formControls.organisation.setValue(organisation);
   }
 
   onSubmit() {
     this.submit = true;
+
     this.loginForm.markAllAsTouched();
     if (this.loginForm.invalid) {
       return;
@@ -52,7 +69,7 @@ export class LoginComponent implements OnInit {
     this.loading = true;
     this.invalidCredentials = false;
     this.authService
-      .login(this.formControls.pesel.value, this.formControls.password.value, this.formControls.captcha.value)
+      .login(this.formControls.pesel.value, this.formControls.password.value, this.formControls.captcha.value, this.formControls.organisation.value)
       .subscribe(
         (data) => {
           this.router.navigate([this.returnUrl]);

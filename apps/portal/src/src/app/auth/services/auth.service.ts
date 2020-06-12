@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { User, Roles } from '../models/user';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { map } from 'rxjs/operators';
@@ -15,8 +15,10 @@ import { StudentRegisterModel } from '../models/student-register-model';
 const CURRENT_USER = 'currentUser';
 @Injectable()
 export class AuthService {
-  public currentUser: Observable<User>;
+ // public currentUser: Observable<User>;
   private backendUrl: string;
+  private currentUser = new BehaviorSubject<User>(null);
+
 
   constructor(
     private http: HttpClient,
@@ -25,18 +27,19 @@ export class AuthService {
     private location: PlatformLocation
   ) { this.backendUrl = (this.location as any).location.origin; }
 
-  public getCurrentUser(): User {
-    const userData = JSON.parse(localStorage.getItem(CURRENT_USER)) as User;
-    if (userData == null) {
-      return null;
-    }
+  // public getCurrentUser(): User {
+  //   const userData = JSON.parse(localStorage.getItem(CURRENT_USER)) as User;
+  //   if (userData == null) {
+  //     return null;
+  //   }
 
-    const user = new User(userData.expiry, userData.token, userData.username, userData.roles as Roles[]);
-    user.lastRefreshDate = new Date(user.lastRefreshDate);
-    user.expiry = new Date(user.expiry);
-
-    return user;
-  }
+  //   const user = new User(userData.expiry, userData.token, userData.username, userData.roles as Roles[]);
+  //   user.lastRefreshDate = new Date(user.lastRefreshDate);
+  //   user.expiry = new Date(user.expiry);
+  //   user.organisation = userData.organisation;
+  //   user.temporaryRole = userData.temporaryRole;
+  //   return user;
+  // }
 
   public registerOwner(owner: OwnerRegisterModel, captchaToken) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
@@ -118,7 +121,7 @@ export class AuthService {
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
-  public login(username, password, captchaToken) {
+  public login(username, password, captchaToken, organisation) {
     const options = { headers: { 'Content-Type': 'application/json' } };
     const params = {
       username: username,
@@ -136,6 +139,8 @@ export class AuthService {
             username,
             user.roles ?? [Roles.Student]
           );
+          currentUser.organisation = organisation;
+
           this.saveUser(currentUser);
           this.cookieService.set(SESSION_COOKIE_NAME, 'true');
           return user;
@@ -185,7 +190,7 @@ export class AuthService {
       });
   }
 
-  private saveUser(user: User) {
+  public saveUser(user: User) {
     localStorage.setItem(CURRENT_USER, JSON.stringify(user));
   }
 
