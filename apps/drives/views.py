@@ -1,8 +1,7 @@
 from django.db.models import Q
 from main.views import GuardedModelViewSet
-from apps.permissions.utils import create_allowed_organisations_subquery
+from apps.permissions.utils import create_allowed_organisations_subquery, create_owned_organisations_subquery
 from apps.employees.models import EmployeeProfile
-from apps.instructors.models import InstructorProfile
 from apps.students.models import StudentProfile
 from .serializers import DriveSerializer
 from .models import Drive
@@ -20,7 +19,7 @@ class DriveViewSet(GuardedModelViewSet):
             return Drive.objects.all()
         else:
             student = None
-            instructor = None
+            employee = None
 
             try:
                 student = user.student
@@ -28,11 +27,12 @@ class DriveViewSet(GuardedModelViewSet):
                 pass
 
             try:
-                instructor = user.employee.instructor
-            except (InstructorProfile.DoesNotExist, EmployeeProfile.DoesNotExist):
+                employee = user.employee
+            except EmployeeProfile.DoesNotExist:
                 pass
 
             return Drive.objects.filter(
                 (Q(student__isnull=False) & Q(student=student))
-                | (Q(organisation__in=create_allowed_organisations_subquery(user.employee, 'view_drive')))
-                | (Q(instructor__isnull=False) & Q(instructor=instructor)))
+                | (Q(organisation__in=create_allowed_organisations_subquery(employee, 'view_drive')))
+                | (Q(organisation__in=create_owned_organisations_subquery(user)))
+            )

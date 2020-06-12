@@ -39,6 +39,7 @@ class DriveViewSetTestCase(ViewSetTestCase):
         drive = self.create_drive(
             organisation=self.organisation,
             instructor=self.instructor,
+            student=self.student
         )
 
         if auth_user is None:
@@ -78,10 +79,18 @@ class DriveViewSetTestCase(ViewSetTestCase):
         self.test_list_drives(filters={'instructor': self.create_instructor()})
 
     def test_list_drives_as_instructor(self):
-        self.test_list_drives(auth_user=self.instructor.employee.user)
+        instructor = self.create_instructor()
+        self.create_user_organisation(instructor.employee.user, self.organisation)
+        self.create_employee_permission(instructor.employee, self.organisation, 'view_drive')
+
+        self.test_list_drives(auth_user=instructor.employee.user)
 
     def test_list_drives_as_employee(self):
         employee = self.create_employee()
+        self.create_user_organisation(employee.user, self.organisation)
         self.create_employee_permission(employee, self.organisation, 'view_drive')
 
         self.test_list_drives(auth_user=employee.user)
+
+    def test_list_drives_as_student(self):
+        self.test_list_drives(auth_user=self.student.user)

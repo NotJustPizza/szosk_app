@@ -29,6 +29,7 @@ from apps.portal.views import home_view
 from apps.registration.urls import urlpatterns as registers_urlpatterns
 from apps.categories.views import CategoryViewSet
 from apps.organisations.views import OrganisationViewSet
+from apps.groups.views import GroupViewSet
 from apps.students.views import StudentProfileViewSet
 from apps.employees.views import EmployeeProfileViewSet
 from apps.instructors.views import InstructorProfileViewSet
@@ -38,6 +39,7 @@ from apps.drives.views import DriveViewSet
 router = DefaultRouter()
 router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'organisations', OrganisationViewSet, basename='organisation')
+router.register(r'groups', GroupViewSet, basename='group')
 router.register(r'drives', DriveViewSet, basename='drive')
 router.register(r'profiles/employees', EmployeeProfileViewSet, basename='employee')
 router.register(r'profiles/instructors', InstructorProfileViewSet, basename='instructor')
