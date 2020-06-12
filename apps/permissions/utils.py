@@ -13,7 +13,7 @@ def create_allowed_organisations_subquery(employee, perm_codename):
     else:
         user = None
 
-    # Active organisations subquery
+    # Get organisations that user is member of
     active_organisations_subquery = Subquery(
         UserOrganisation.objects.filter(user=user, is_active=True).values('organisation_id')
     )
