@@ -3,30 +3,27 @@ from main.models import BaseModel, User
 from apps.organisations.models import Organisation
 from apps.instructors.models import InstructorProfile
 from apps.students.models import StudentProfile
-from apps.groups.models import Group
+from apps.groups.models import LectureGroup
 from apps.vehicles.models import Vehicle
 from apps.categories.models import Category
 
 
-class GroupLecture(BaseModel):
+class Lecture(BaseModel):
     name = models.CharField(max_length=255, unique=True)
-    group = models.ForeignKey(Group, models.PROTECT)
+    group = models.ForeignKey(LectureGroup, models.PROTECT)
     instructor = models.ForeignKey(InstructorProfile, models.PROTECT)
-    attendants = models.ManyToManyField(StudentProfile, through='GroupLectureAttendance')
+    attendants = models.ManyToManyField(StudentProfile, through='LectureAttendance')
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
     is_finalized = models.BooleanField(default=False)
 
-    class Meta:
-        db_table = "lectures_group_lecture"
 
-
-class GroupLectureAttendance(BaseModel):
-    lecture = models.ForeignKey(GroupLecture, models.CASCADE)
+class LectureAttendance(BaseModel):
+    lecture = models.ForeignKey(Lecture, models.CASCADE)
     student = models.ForeignKey(StudentProfile, models.CASCADE)
 
     class Meta:
-        db_table = "lectures_group_lecture_attendance"
+        db_table = "lectures_lecture_attendance"
 
 
 class PrivateLecture(BaseModel):

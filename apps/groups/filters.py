@@ -1,12 +1,12 @@
 from rest_framework_filters import FilterSet, filters
-from .models import Group
+from .models import LectureGroup
 
 
-class GroupFilter(FilterSet):
+class LectureGroupFilter(FilterSet):
     student = filters.UUIDFilter(field_name='students', distinct=True)
 
     class Meta:
-        model = Group
+        model = LectureGroup
         fields = (
             'organisation',
             'category',

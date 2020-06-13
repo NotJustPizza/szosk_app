@@ -3,16 +3,16 @@ from main.serializers import BaseModelSerializer
 from apps.organisations.models import Organisation
 from apps.categories.models import Category
 from apps.students.models import StudentProfile
-from .models import Group
+from .models import LectureGroup
 
 
-class GroupSerializer(BaseModelSerializer):
+class LectureGroupSerializer(BaseModelSerializer):
     organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.all())
     category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all())
     students = serializers.PrimaryKeyRelatedField(queryset=StudentProfile.objects.all(), many=True, required=False)
 
     class Meta:
-        model = Group
+        model = LectureGroup
         fields = [
             'uuid',
             'name',

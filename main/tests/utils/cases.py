@@ -1,4 +1,3 @@
-from random import randint
 from dateutil import tz
 from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
@@ -8,6 +7,7 @@ from rest_framework.test import APIClient, APIRequestFactory
 from apps.permissions.models import EmployeePermission
 from apps.categories.models import Category, OrganisationCategory, InstructorCategory
 from apps.organisations.models import Organisation, UserOrganisation
+from apps.groups.models import LectureGroup, StudentLectureGroup
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
@@ -39,7 +39,7 @@ class BaseTestCase(DjangoTestCase):
         return cls._create_model_instance(
             Organisation,
             name=cls.fake.company(),
-            default_billing=randint(0, 9999),
+            default_billing=cls.fake.pyint(0, 9999),
             is_active=True
         )
 
@@ -49,7 +49,7 @@ class BaseTestCase(DjangoTestCase):
         password = cls.fake.password()
 
         user = User(
-            pesel=cls.fake.pesel(),
+            pesel=cls.fake.ssn(),
             password=password,
             email=cls.fake.email(),
             phone=cls.fake.e164(),
@@ -102,6 +102,32 @@ class BaseTestCase(DjangoTestCase):
             StudentProfile,
             user=user,
             pkk=cls.fake.pkk()
+        )
+
+    @classmethod
+    def create_lecture_group(cls, organisation=None, category=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        if category is None:
+            category = cls.create_category()
+        return cls._create_model_instance(
+            LectureGroup,
+            name=cls.fake.text(max_nb_chars=20),
+            organisation=organisation,
+            category=category,
+            is_active=True
+        )
+
+    @classmethod
+    def create_student_lecture_group(cls, student=None, group=None):
+        if student is None:
+            student = cls.create_student()
+        if group is None:
+            group = cls.create_lecture_group()
+        return cls._create_model_instance(
+            StudentLectureGroup,
+            student=student,
+            group=group
         )
 
     @classmethod

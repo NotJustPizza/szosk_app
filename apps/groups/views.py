@@ -3,21 +3,21 @@ from main.views import GuardedModelViewSet
 from apps.permissions.utils import create_allowed_organisations_subquery, create_owned_organisations_subquery
 from apps.employees.models import EmployeeProfile
 from apps.students.models import StudentProfile
-from .serializers import GroupSerializer
-from .filters import GroupFilter
-from .models import Group
+from .serializers import LectureGroupSerializer
+from .filters import LectureGroupFilter
+from .models import LectureGroup
 
 
-class GroupViewSet(GuardedModelViewSet):
-    queryset = Group.objects.none()
-    serializer_class = GroupSerializer
-    filter_class = GroupFilter
+class LectureGroupViewSet(GuardedModelViewSet):
+    queryset = LectureGroup.objects.none()
+    serializer_class = LectureGroupSerializer
+    filter_class = LectureGroupFilter
 
     def get_queryset(self):
         user = self.request.user
 
         if user.is_superuser:
-            return Group.objects.all()
+            return LectureGroup.objects.all()
         else:
             student = None
             employee = None
@@ -32,8 +32,8 @@ class GroupViewSet(GuardedModelViewSet):
             except EmployeeProfile.DoesNotExist:
                 pass
 
-            return Group.objects.filter(
-                (Q(students__contains=student))
-                | (Q(organisation__in=create_allowed_organisations_subquery(employee, 'view_group')))
+            return LectureGroup.objects.filter(
+                (Q(students=student))
+                | (Q(organisation__in=create_allowed_organisations_subquery(employee, 'view_lecturegroup')))
                 | (Q(organisation__in=create_owned_organisations_subquery(user)))
             )

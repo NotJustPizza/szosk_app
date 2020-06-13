@@ -138,7 +138,7 @@ class UserViewSetTestCase(ViewSetTestCase):
         name, surname = self.fake.name_tuple()
 
         response, new_user = self.post_request_with_object_asserts('/api/v1/users/', User, data={
-            'pesel': self.fake.pesel(),
+            'pesel': self.fake.ssn(),
             'name': name,
             'surname': surname,
             'email': self.fake.email(),

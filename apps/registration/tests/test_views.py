@@ -1,4 +1,3 @@
-from random import randint
 from main.models import User
 from main.tests.utils.cases import ViewTestCase
 from apps.organisations.models import Organisation
@@ -14,7 +13,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         self.fake.password()
 
         fields = {
-            'pesel': self.fake.pesel(),
+            'pesel': self.fake.ssn(),
             'name': name,
             'surname': surname,
             'email': self.fake.email(),
@@ -41,7 +40,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
     def test_register_owner_action(self):
         organisation_name = self.fake.company()
-        default_billing = randint(1, 9999)
+        default_billing = self.fake.pyint(1, 9999)
 
         user = self._test_register_profile_helper(
             '/api/v1/actions/registers/owner',
