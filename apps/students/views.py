@@ -5,6 +5,7 @@ from .models import StudentProfile
 
 
 class StudentProfileViewSet(GuardedModelViewSet):
+    model = StudentProfile
     queryset = StudentProfile.objects.none()
     serializer_class = StudentProfileSerializer
 
@@ -13,9 +14,9 @@ class StudentProfileViewSet(GuardedModelViewSet):
         user = self.request.user
 
         if user.is_superuser:
-            return StudentProfile.objects.all()
+            return self.model.objects.all()
         else:
-            return StudentProfile.objects.filter(user=user)
+            return self.model.objects.filter(user=user)
 
     # Return first record only assuming that we will have one profile per user
     def list(self, request, *args, **kwargs):

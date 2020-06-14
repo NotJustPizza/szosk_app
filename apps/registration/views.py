@@ -25,20 +25,24 @@ class BaseRegisterView(mixins.CreateModelMixin, generics.GenericAPIView):
 
 
 class RegisterStudentView(BaseRegisterView):
+    model = StudentProfile
     queryset = StudentProfile.objects.none()
     serializer_class = RegisterStudentSerializer
 
 
 class RegisterEmployeeView(BaseRegisterView):
+    model = EmployeeProfile
     queryset = EmployeeProfile.objects.none()
     serializer_class = RegisterEmployeeSerializer
 
 
 class RegisterInstructorView(BaseRegisterView):
+    model = InstructorProfile
     queryset = InstructorProfile.objects.none()
     serializer_class = RegisterInstructorSerializer
 
 
 class RegisterOwnerView(BaseRegisterView):
+    model = User
     queryset = User.objects.none()
     serializer_class = RegisterOwnerSerializer
