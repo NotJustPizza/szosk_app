@@ -16,6 +16,7 @@ import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
 import { PageHeaderComponent } from './components/page-header/page-header.component';
 import { AddPageComponent } from './components/add-page/add-page.component';
 import { ExtendedTableComponent } from './components/table/extended-table/extended-table.component';
+import { NavigationComponent } from '../layout/components/sidebar/components/navigation/navigation.component';
 
 @NgModule({
   imports: [
@@ -30,6 +31,7 @@ import { ExtendedTableComponent } from './components/table/extended-table/extend
     FooterComponent,
     NavbarComponent,
     SidebarComponent,
+    NavigationComponent,
     TableTitleComponent,
     TableFiltersComponent,
     TableComponent,

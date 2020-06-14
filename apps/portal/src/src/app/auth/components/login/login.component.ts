@@ -7,8 +7,6 @@ import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { Organisation } from '../../models/organisation';
 import { OrganisationService } from '../../services/organisation.service';
 
-const NULL_ORGANIZATION = new Organisation("Wybierz organizację" , "0");
-
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -31,7 +29,7 @@ export class LoginComponent implements OnInit {
     private route: ActivatedRoute,
     private organisationService: OrganisationService
   ) {
-    if (this.authService.getCurrentUser()) {
+    if (this.authService.currentUser.value) {
       this.router.navigate(['/']);
     }
   }
@@ -52,6 +50,14 @@ export class LoginComponent implements OnInit {
     this.organisationService.getOrganisations().subscribe(organisations => {
       this.organisations = organisations;
     });
+    this.initOrganisation();
+  }
+
+  private initOrganisation() {
+    const organisation = this.authService.getCurrentOrganisation();
+    if(organisation) {
+      this.formControls.organisation.setValue(organisation);
+    }
   }
 
   public selectOrganisation(organisation: Organisation) {

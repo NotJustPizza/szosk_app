@@ -23,6 +23,8 @@ export class PageHeaderComponent implements OnInit {
    }
 
   ngOnInit() {
-    this.currentUser = this.authService.getCurrentUser();
+    this.authService.currentUser.subscribe(user => {
+      this.currentUser = user;
+    });
   }
 }

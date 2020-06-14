@@ -1,4 +1,3 @@
-import { Organisation } from "./organisation";
 
 export class User {
   expiry: Date;
@@ -6,7 +5,6 @@ export class User {
   username: string;
   lastRefreshDate: Date;
   roles: Roles[];
-  organisation: Organisation;
   temporaryRole: Roles;
 
 
