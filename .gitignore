@@ -13,6 +13,7 @@ venv/
 cache/
 .cache/
 .mypy_cache/
+*.save
 
 # Coverage
 .coverage
@@ -22,6 +23,7 @@ htmlcov
 *.log
 *.pot
 *.sqlite3
+*.sqlite3-journal
 
 # Collected static files
 static/*

@@ -1,8 +1,10 @@
+from django.db import transaction
 from rest_framework import serializers
 from apps.organisations.models import Organisation, UserOrganisation
 
 
 class UserOrganisationSerializerMixin:
+    @transaction.atomic
     def create(self, validated_data):
         org_uuid = validated_data.pop('organisation_uuid')
         user = super().create(validated_data)

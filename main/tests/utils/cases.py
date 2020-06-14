@@ -2,11 +2,13 @@ from dateutil import tz
 from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import Permission
+from localflavor.pl.pl_voivodeships import VOIVODESHIP_CHOICES
 from rest_framework import status
 from rest_framework.test import APIClient, APIRequestFactory
 from apps.permissions.models import EmployeePermission
 from apps.categories.models import Category, OrganisationCategory, InstructorCategory
 from apps.organisations.models import Organisation, UserOrganisation
+from apps.locations.models import Location
 from apps.groups.models import LectureGroup, StudentLectureGroup
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
@@ -68,7 +70,7 @@ class BaseTestCase(DjangoTestCase):
         return user, password
 
     @classmethod
-    def create_user_organisation(cls, user=None, organisation=None):
+    def create_user_organisation(cls, user=None, organisation=None, is_owner=False):
         if user is None:
             user = cls.create_user()
         if organisation is None:
@@ -77,7 +79,8 @@ class BaseTestCase(DjangoTestCase):
         return cls._create_model_instance(
             UserOrganisation,
             user=user,
-            organisation=organisation
+            organisation=organisation,
+            is_owner=is_owner
         )
 
     @classmethod
@@ -239,6 +242,31 @@ class BaseTestCase(DjangoTestCase):
             end_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE))
         )
 
+    @classmethod
+    def _create_location(cls, **additional_data):
+        address = cls.fake.address().split('\n')
+        return cls._create_model_instance(
+            Location,
+            address1=address[0],
+            address2=address[1],
+            zip_code=cls.fake.postcode(),
+            voivodeship=cls.fake.random_element(VOIVODESHIP_CHOICES)[0],
+            city=cls.fake.city(),
+            **additional_data
+        )
+
+    @classmethod
+    def create_user_location(cls, user=None):
+        if user is None:
+            user = cls.create_user()
+        return cls._create_location(user=user)
+
+    @classmethod
+    def create_organisation_location(cls, organisation=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        return cls._create_location(organisation=organisation)
+
 
 class ModelTestCase(BaseTestCase):
     def assertFieldRaises(self, obj, field_name: str, field_value) -> None:
@@ -301,11 +329,11 @@ class ViewTestCase(BaseTestCase):
             only_asserts: list = None,
             **kwargs: dict
     ):
-        response = self.post_request(endpoint, data=data, **kwargs)
+        resp = self.post_request(endpoint, data=data, **kwargs)
 
-        self.assertStatusEqual(response, status.HTTP_201_CREATED)
+        self.assertStatusEqual(resp, status.HTTP_201_CREATED)
 
-        obj = obj_cls.objects.get(id=response.data['uuid'])
+        obj = obj_cls.objects.get(id=resp.data['uuid'])
 
         for key, value in data.items():
             if only_asserts is None or key in only_asserts:
@@ -318,7 +346,7 @@ class ViewTestCase(BaseTestCase):
 
                     self.assertEqual(field, value)
 
-        return response, obj
+        return resp, obj
 
 
 class ViewSetTestCase(ViewTestCase):

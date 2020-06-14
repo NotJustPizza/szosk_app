@@ -9,10 +9,10 @@ class OrganisationViewSetTestCase(ViewSetTestCase):
         self.organisation = self.create_organisation()
 
     def test_list_organisations(self):
-        response = self.get_request('/api/v1/organisations/')
-        organisation = response.data[0]
+        resp = self.get_request('/api/v1/organisations/')
+        organisation = resp.data[0]
 
-        self.assertStatusEqual(response, status.HTTP_200_OK)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(organisation['uuid'], self.organisation.uuid)
         self.assertEqual(organisation['name'], self.organisation.name)
         self.assertNotIn('default_billing', organisation)
@@ -22,11 +22,11 @@ class OrganisationViewSetTestCase(ViewSetTestCase):
         # Additional organisation to check if only one was returned
         self.create_organisation()
 
-        response = self.get_request(f'/api/v1/organisations/?user={self.user.uuid}')
-        organisation = response.data[0]
+        resp = self.get_request(f'/api/v1/organisations/?user={self.user.uuid}')
+        organisation = resp.data[0]
 
-        self.assertStatusEqual(response, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
         self.assertEqual(organisation['uuid'], self.organisation.uuid)
         self.assertEqual(organisation['name'], self.organisation.name)
         self.assertNotIn('default_billing', organisation)

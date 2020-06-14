@@ -55,22 +55,22 @@ class DriveViewSetTestCase(ViewSetTestCase):
         else:
             filters_query = ''
 
-        response = self.get_request(f'/api/v1/drives/{filters_query}', auth_user=auth_user)
-        self.assertStatusEqual(response, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
+        resp = self.get_request(f'/api/v1/drives/{filters_query}', auth_user=auth_user)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
         # TODO: Make each test remove tested property and check if there is no left at the end of test
-        self.assertEqual(response.data[0]['uuid'], drive.uuid)
-        self.assertEqual(response.data[0]['instructor'], drive.instructor.uuid)
-        self.assertEqual(response.data[0]['organisation'], drive.organisation.uuid)
-        self.assertEqual(response.data[0]['student'], drive.student.uuid)
-        self.assertEqual(response.data[0]['vehicle'], drive.vehicle.uuid)
-        self.assertEqual(response.data[0]['category'], drive.category.uuid)
-        self.assertEqual(response.data[0]['start_date'], drive.formatted_date('start_date'))
-        self.assertEqual(response.data[0]['end_date'], drive.formatted_date('end_date'))
-        self.assertEqual(response.data[0]['is_finalized'], drive.is_finalized)
+        self.assertEqual(resp.data[0]['uuid'], drive.uuid)
+        self.assertEqual(resp.data[0]['instructor'], drive.instructor.uuid)
+        self.assertEqual(resp.data[0]['organisation'], drive.organisation.uuid)
+        self.assertEqual(resp.data[0]['student'], drive.student.uuid)
+        self.assertEqual(resp.data[0]['vehicle'], drive.vehicle.uuid)
+        self.assertEqual(resp.data[0]['category'], drive.category.uuid)
+        self.assertEqual(resp.data[0]['start_date'], drive.formatted_date('start_date'))
+        self.assertEqual(resp.data[0]['end_date'], drive.formatted_date('end_date'))
+        self.assertEqual(resp.data[0]['is_finalized'], drive.is_finalized)
         self.assertFalse(drive.is_finalized)
 
-        return drive, response
+        return drive, resp
 
     def test_list_organisation_drives(self):
         self.test_list_drives(filters={'organisation': self.create_organisation()})

@@ -1,3 +1,4 @@
+from abc import ABCMeta
 from django.db.models import Q, QuerySet
 from rest_framework import status
 from rest_framework.viewsets import ModelViewSet
@@ -138,7 +139,7 @@ class NewPasswordView(APIView):
         )
 
 
-class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
+class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet, metaclass=ABCMeta):
     # Disabled trace and options
     http_method_names = ['get', 'head', 'post', 'put', 'patch', 'delete']
     # Initial values for profiles
@@ -180,9 +181,9 @@ class UserViewSet(GuardedModelViewSet):
             return self.model.objects.all()
         else:
             return self.model.objects.filter(
-                (Q(id=self.request.user.uuid))
-                | (Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_user')))
-                | (Q(organisation__in=create_owned_organisations_subquery(self.request.user)))
+                Q(id=self.request.user.uuid)
+                | Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_user'))
+                | Q(organisation__in=create_owned_organisations_subquery(self.request.user))
             )
 
 

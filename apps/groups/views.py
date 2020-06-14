@@ -17,7 +17,7 @@ class LectureGroupViewSet(GuardedModelViewSet):
             return self.model.objects.all()
         else:
             return self.model.objects.filter(
-                (Q(students=self.student))
-                | (Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_lecturegroup')))
-                | (Q(organisation__in=create_owned_organisations_subquery(self.request.user)))
+                Q(students=self.student)
+                | Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_lecturegroup'))
+                | Q(organisation__in=create_owned_organisations_subquery(self.request.user))
             )

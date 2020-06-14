@@ -17,6 +17,6 @@ class DriveViewSet(GuardedModelViewSet):
         else:
             return self.model.objects.filter(
                 (Q(student__isnull=False) & Q(student=self.student))
-                | (Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_drive')))
-                | (Q(organisation__in=create_owned_organisations_subquery(self.request.user)))
+                | Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_drive'))
+                | Q(organisation__in=create_owned_organisations_subquery(self.request.user))
             )
