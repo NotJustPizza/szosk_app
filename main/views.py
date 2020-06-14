@@ -142,7 +142,7 @@ class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet):
 class UserViewSet(GuardedModelViewSet):
     queryset = User.objects.none()
     serializer_class = serializers.UserSerializer
-    filterset_fields = ('organisation', 'pesel', 'email')
+    filterset_fields = ('organisation', 'pesel', 'email', 'is_active')
 
     @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
