@@ -208,6 +208,15 @@ export class AuthService {
       .post(`${this.backendUrl}/api/v1/actions/password/reset/`, params, options);
   }
 
+    public newPasssword(password: string, token: string) {
+      const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+      const params = {
+        'password': password
+      };
+      return this.http
+        .post(`${this.backendUrl}/api/v1/actions/password/new/${token}`, params, options);
+  }
+
   public saveUser(user: User) {
     localStorage.setItem(CURRENT_USER, JSON.stringify(user));
     this.currentUser.next(user);
