@@ -26,7 +26,10 @@ export class NavbarComponent implements OnInit {
 
   ngOnInit() {
     this.listTitles = ROUTES_PERMISSIONS.filter((listTitle) => listTitle);
-    this.username = this.authService.getCurrentUser().username;
+
+    this.authService.currentUser.subscribe((user) => {
+      this.username = user.username;
+    });
   }
 
   getTitle() {

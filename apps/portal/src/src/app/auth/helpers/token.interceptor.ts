@@ -18,16 +18,15 @@ export class TokenInterceptor implements HttpInterceptor {
     request: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
-    const currentUser = this.authService.getCurrentUser();
-
-    if (currentUser && currentUser.token) {
-      this.refreshTokenAndUser(currentUser);
-      request = request.clone({
-        setHeaders: {
-          Authorization: `Token ${currentUser.token}`,
-        },
-      });
-    }
+      const currentUser = this.authService.currentUser.value;
+      if (currentUser && currentUser.token) {
+        this.refreshTokenAndUser(currentUser);
+        request = request.clone({
+          setHeaders: {
+            Authorization: `Token ${currentUser.token}`,
+          },
+        });
+      }
 
     return next.handle(request);
   }

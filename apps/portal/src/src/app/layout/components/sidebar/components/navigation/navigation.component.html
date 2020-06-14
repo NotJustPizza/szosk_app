@@ -1,0 +1,42 @@
+<ul *ngIf="isOneLevelMenu()" class="navbar-nav">
+  <li *ngFor="let menuItem of menuItems" class="{{ menuItem.class }} nav-item">
+    <a
+      routerLinkActive="active"
+      [routerLink]="[menuItem.path]"
+      class="nav-link"
+    >
+      <i class="ni {{ menuItem.icon }}"></i>
+      {{ menuItem.title }}
+    </a>
+  </li>
+</ul>
+
+<ul *ngIf="!isOneLevelMenu()" class="navbar-nav">
+  <li *ngFor="let menuItem of menuItems; let i = index" class="nav-item">
+    <a
+      routerLinkActive="active"
+      href="#navbar-{{ i }}"
+      class="nav-link collapsed"
+      data-toggle="collapse"
+    >
+      <i class="ni {{ menuItem.icon }}"></i>
+      <span class="nav-link-text">{{ menuItem.title }}</span>
+    </a>
+
+    <div class="collapse" id="navbar-{{ i }}">
+      <ul *ngFor="let role of menuItem.roles" class="nav nav-sm flex-column">
+        <li
+          (click)="setTemporaryRole(role.role, menuItem.path)"
+          class="nav-item"
+        >
+          <a
+            [className]="role.active ? 'active nav-link' : 'nav-link'"
+            (click)="setActiveTab(role)"
+          >
+            <span class="sidenav-normal"> {{ role.name }} </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </li>
+</ul>

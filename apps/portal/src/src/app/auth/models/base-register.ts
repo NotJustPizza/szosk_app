@@ -48,7 +48,7 @@ export class BaseRegister {
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
-    if (this.authService.getCurrentUser()) {
+    if (this.authService.currentUser.value) {
       this.router.navigate(['/']);
     }
     this.organisationService.getOrganisations().subscribe(organisations => {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { User, Roles } from '../models/user';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { map } from 'rxjs/operators';
@@ -11,21 +11,25 @@ import { PlatformLocation } from '@angular/common';
 import { EmployeeRegisterModel } from '../models/employee-register-model';
 import { OwnerRegisterModel } from '../models/owner-register-model';
 import { StudentRegisterModel } from '../models/student-register-model';
+import { Organisation } from '../models/organisation';
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
 export class AuthService {
-  public currentUser: Observable<User>;
   private backendUrl: string;
+  public currentUser: BehaviorSubject<User>;
 
   constructor(
     private http: HttpClient,
     private cookieService: CookieService,
     private router: Router,
     private location: PlatformLocation
-  ) { this.backendUrl = (this.location as any).location.origin; }
+  ) {
+     this.backendUrl = (this.location as any).location.origin;
+     this.currentUser = new BehaviorSubject<User>(this.getCurrentUser());
+    }
 
-  public getCurrentUser(): User {
+  private getCurrentUser(): User {
     const userData = JSON.parse(localStorage.getItem(CURRENT_USER)) as User;
     if (userData == null) {
       return null;
@@ -34,7 +38,7 @@ export class AuthService {
     const user = new User(userData.expiry, userData.token, userData.username, userData.roles as Roles[]);
     user.lastRefreshDate = new Date(user.lastRefreshDate);
     user.expiry = new Date(user.expiry);
-
+    user.temporaryRole = userData.temporaryRole;
     return user;
   }
 
@@ -118,7 +122,7 @@ export class AuthService {
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
-  public login(username, password, captchaToken) {
+  public login(username, password, captchaToken, organisation) {
     const options = { headers: { 'Content-Type': 'application/json' } };
     const params = {
       username: username,
@@ -136,6 +140,8 @@ export class AuthService {
             username,
             user.roles ?? [Roles.Student]
           );
+          this.saveOrganisation(organisation);
+
           this.saveUser(currentUser);
           this.cookieService.set(SESSION_COOKIE_NAME, 'true');
           return user;
@@ -146,8 +152,8 @@ export class AuthService {
   public extendTokenExpiryDate() {
     const newExpiryDate = new Date();
     newExpiryDate.setHours(newExpiryDate.getHours() + 1);
+    const user = this.currentUser.value;
 
-    const user = this.getCurrentUser();
     user.expiry = newExpiryDate;
     this.saveUser(user);
   }
@@ -165,7 +171,7 @@ export class AuthService {
   }
 
   public refreshUserData() {
-    const user = this.getCurrentUser();
+    const user = this.currentUser.value;
     // todo: need a method from api
     const dataFromApi = user;
 
@@ -181,11 +187,12 @@ export class AuthService {
       })
       .subscribe((response) => {
         localStorage.removeItem('currentUser');
+        this.currentUser.next(null);
         this.router.navigate([`/${APP_ROUTES.login}`]);
       });
   }
 
-    public requestNewPasssword(emailOrPesel: string) {
+  public requestNewPasssword(emailOrPesel: string) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     let params;
     if (emailOrPesel.includes('@')) {
@@ -201,13 +208,23 @@ export class AuthService {
       .post(`${this.backendUrl}/api/v1/actions/password/reset/`, params, options);
   }
 
-  private saveUser(user: User) {
+  public saveUser(user: User) {
     localStorage.setItem(CURRENT_USER, JSON.stringify(user));
+    this.currentUser.next(user);
+  }
+
+  public saveOrganisation(organisation: Organisation) {
+    this.cookieService.set('organisation', JSON.stringify(organisation), 0);
+  }
+
+  public getCurrentOrganisation(): Organisation {
+    return JSON.parse(this.cookieService.get('organisation')) as Organisation;
   }
 
   public changeRole(roles: number[]) {
-    const user = this.getCurrentUser();
-    user.roles = roles as Roles[];
-    this.saveUser(user);
+    this.currentUser.subscribe(user => {
+      user.roles = roles as Roles[];
+      this.saveUser(user);
+    });
   }
 }

@@ -1,4 +1,4 @@
-<div *ngIf="submit && control.invalid"
+<div *ngIf="control.errors && (submit || control.invalid && control.dirty)"
     class="alert alert-danger validation-error">
   <div *ngIf="control.errors.required">
     {{ requiredMessage }}

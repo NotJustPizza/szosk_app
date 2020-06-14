@@ -43,7 +43,10 @@ export class StudentsGroupsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.currentUser = this.authService.getCurrentUser();
+    this.authService.currentUser.subscribe((user) => {
+      this.currentUser = user;
+    });
+
     this.groups = this.groupService
       .getAll()
       .map((x) => new StudentsGroupModel(x));
