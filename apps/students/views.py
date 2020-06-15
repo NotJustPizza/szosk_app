@@ -1,13 +1,14 @@
 from main.views import GuardedModelViewSet
 from .serializers import StudentProfileSerializer
 from .models import StudentProfile
+from .filters import StudentProfileFilter
 
 
 class StudentProfileViewSet(GuardedModelViewSet):
     model = StudentProfile
     queryset = StudentProfile.objects.none()
     serializer_class = StudentProfileSerializer
-    filterset_fields = ('user',)
+    filter_class = StudentProfileFilter
 
     def get_queryset(self):
         # TODO: Extend it to allow instructors and owners to see their students

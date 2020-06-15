@@ -1,13 +1,14 @@
 from main.views import GuardedModelViewSet
 from .serializers import EmployeeProfileSerializer
 from .models import EmployeeProfile
+from .filters import EmployeeProfileFilter
 
 
 class EmployeeProfileViewSet(GuardedModelViewSet):
     model = EmployeeProfile
     queryset = EmployeeProfile.objects.none()
     serializer_class = EmployeeProfileSerializer
-    filterset_fields = ('user',)
+    filter_class = EmployeeProfileFilter
 
     def get_queryset(self):
         # TODO: Extend it with permissions
