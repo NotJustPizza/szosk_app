@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Roles } from 'src/app/auth/models/user';
 import { AuthService } from 'src/app/auth/services/auth.service';
+import { APP_ROUTES } from '../../routes-config/routes-config';
 
 @Component({
   selector: 'app-user-profile',
@@ -10,6 +11,7 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 export class UserProfileComponent implements OnInit {
   roles: any;
   currentRoles: string[];
+  public APP_ROUTES = APP_ROUTES;
   constructor(private authService: AuthService) {}
 
   ngOnInit() {

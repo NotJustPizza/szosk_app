@@ -17,6 +17,7 @@ export enum APP_ROUTES {
   payments = 'platnosci',
   lectures = 'zajecia',
   userProfile = 'profilUzytkownika',
+  changePassword= 'zmienHaslo',
   studentsGroups = 'grupyKursantow',
   addStudentsGroup = 'grupyKursantow/dodaj',
   editStudentsGroup = 'grupyKursantow/edycja'

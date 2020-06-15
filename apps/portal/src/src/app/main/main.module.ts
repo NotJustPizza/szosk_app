@@ -22,6 +22,7 @@ import { StudentsGroupsComponent } from './components/students-groups/students-g
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
 
 @NgModule({
     imports: [
@@ -39,6 +40,7 @@ import { FullCalendarModule } from '@fullcalendar/angular';
   declarations: [
     DashboardComponent,
     UserProfileComponent,
+    ChangePasswordComponent,
     StudentsComponent,
     EmployeesComponent,
     DrivesComponent,
