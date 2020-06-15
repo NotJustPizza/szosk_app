@@ -7,6 +7,7 @@ class StudentProfileViewSet(GuardedModelViewSet):
     model = StudentProfile
     queryset = StudentProfile.objects.none()
     serializer_class = StudentProfileSerializer
+    filterset_fields = ('user',)
 
     def get_queryset(self):
         # TODO: Extend it to allow instructors and owners to see their students
