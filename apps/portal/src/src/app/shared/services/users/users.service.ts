@@ -18,22 +18,22 @@ export class UsersService {
 
   public getVoivodeships() {
     return [
-      { id: 1, name: 'Dolnośląskie' },
-      { id: 2, name: 'Kujawsko-pomorskie' },
-      { id: 3, name: 'Lubelskie' },
-      { id: 4, name: 'Lubuskie' },
-      { id: 5, name: 'Łódzkie' },
-      { id: 6, name: 'Małopolskie' },
-      { id: 7, name: 'Mazowieckie' },
-      { id: 8, name: 'Opolskie' },
-      { id: 9, name: 'Podkarpackie' },
-      { id: 10, name: 'Podlaskie' },
-      { id: 11, name: 'Pomorskie' },
-      { id: 12, name: 'Śląskie' },
-      { id: 13, name: 'Świętokrzyskie' },
-      { id: 14, name: 'Warmińsko-mazurskie' },
-      { id: 15, name: 'Wielkopolskie' },
-      { id: 16, name: 'Zachodniopomorskie' },
+      { id: 'lower_silesia', name: 'Dolnośląskie' },
+      { id: 'kuyavia-pomerania', name: 'Kujawsko-pomorskie' },
+      { id: 'lublin', name: 'Lubelskie' },
+      { id: 'lubusz', name: 'Lubuskie' },
+      { id: 'lodz', name: 'Łódzkie' },
+      { id: 'lesser_poland', name: 'Małopolskie' },
+      { id: 'masovia', name: 'Mazowieckie' },
+      { id: 'opole', name: 'Opolskie' },
+      { id: 'subcarpatia', name: 'Podkarpackie' },
+      { id: 'podlasie', name: 'Podlaskie' },
+      { id: 'pomerania', name: 'Pomorskie' },
+      { id: 'silesia', name: 'Śląskie' },
+      { id: 'swietokrzyskie', name: 'Świętokrzyskie' },
+      { id: 'warmia-masuria', name: 'Warmińsko-mazurskie' },
+      { id: 'greater_poland', name: 'Wielkopolskie' },
+      { id: 'west_pomerania', name: 'Zachodniopomorskie' },
     ];
   }
 
