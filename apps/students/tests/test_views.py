@@ -24,3 +24,15 @@ class StudentViewSetTestCase(ViewSetTestCase):
         self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['user'], self.student.user.uuid)
+
+    def test_list_students_with_user_filter(self):
+        student2 = self.create_student()
+        response = self.get_request(
+            f'/api/v1/profiles/students/?user__in={self.student.user.uuid},{student2.user.uuid}',
+            auth_user=self.superuser
+        )
+
+        self.assertStatusEqual(response, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 2)
+        self.assertEqual(response.data[0]['user'], self.student.user.uuid)
+        self.assertEqual(response.data[1]['user'], student2.user.uuid)
