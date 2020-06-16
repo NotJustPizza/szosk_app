@@ -2,12 +2,14 @@ import datetime
 from django.db.models import Sum
 from rest_framework import serializers
 from main.serializers import BaseModelSerializer
+from main.models import User
 from .models import StudentProfile
 
 
 class StudentProfileSerializer(BaseModelSerializer):
     drive_hours = serializers.SerializerMethodField(read_only=True)
     drive_hours_limit = serializers.SerializerMethodField(read_only=True)
+    user = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
 
     def get_drive_hours(self, obj: StudentProfile):
         drives = obj.drive_set.all()

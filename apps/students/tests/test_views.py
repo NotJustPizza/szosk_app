@@ -23,3 +23,4 @@ class StudentViewSetTestCase(ViewSetTestCase):
         # TODO: Add more fields to this test
         self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]['user'], self.student.user.uuid)
