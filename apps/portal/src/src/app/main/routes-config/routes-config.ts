@@ -10,6 +10,8 @@ export enum APP_ROUTES {
 
   dashboard = 'dashboard',
   students = 'kursanci',
+  addStudent = 'kursanci/dodaj',
+  editStudent = 'kursanci/edycja',
   emlpoyees = 'pracownicy',
   vehicles = 'pojazdy',
   drives = 'jazdy',
