@@ -48,14 +48,8 @@ class DriveViewSetTestCase(ViewSetTestCase):
         if filters is not None:
             # We add second drive to check if filter works
             drive = self.create_drive(**filters)
-            filters_query = '?'
 
-            for key, value in filters.items():
-                filters_query += f'{key}={value.uuid}&'
-        else:
-            filters_query = ''
-
-        resp = self.get_request(f'/api/v1/drives/{filters_query}', auth_user=auth_user)
+        resp = self.get_request(f'/api/v1/drives/{self.create_filters_query(filters)}', auth_user=auth_user)
         self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(len(resp.data), 1)
         # TODO: Make each test remove tested property and check if there is no left at the end of test

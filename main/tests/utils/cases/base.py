@@ -3,8 +3,6 @@ from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import Permission
 from localflavor.pl.pl_voivodeships import VOIVODESHIP_CHOICES
-from rest_framework import status
-from rest_framework.test import APIClient, APIRequestFactory
 from apps.permissions.models import EmployeePermission
 from apps.categories.models import Category, OrganisationCategory, InstructorCategory
 from apps.organisations.models import Organisation, UserOrganisation
@@ -15,9 +13,9 @@ from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
 from apps.vehicles.models import Vehicle
 from apps.drives.models import Drive
-from ..utils.fake import fake
-from ...settings import TIME_ZONE
-from ...models import BaseModel, User, ResetToken
+from ...utils.fake import fake
+from ....settings import TIME_ZONE
+from ....models import User, ResetToken
 
 
 class BaseTestCase(DjangoTestCase):
@@ -266,105 +264,3 @@ class BaseTestCase(DjangoTestCase):
         if organisation is None:
             organisation = cls.create_organisation()
         return cls._create_location(organisation=organisation)
-
-
-class ModelTestCase(BaseTestCase):
-    def assertFieldRaises(self, obj, field_name: str, field_value) -> None:
-        setattr(obj, field_name, field_value)
-        self.assertRaises(ValidationError, obj.full_clean)
-
-
-class ViewTestCase(BaseTestCase):
-    @classmethod
-    def setUpTestData(cls) -> None:
-        cls.factory = APIRequestFactory()
-        super().setUpTestData()
-
-    # Dedicated for response status codes with better error message
-    def assertStatusEqual(self, response, code):
-        try:
-            self.assertEqual(response.status_code, code)
-        except AssertionError:
-            raise AssertionError(f'Bad status code: {response.status_code} with data: {response.data}')
-
-    @classmethod
-    def view_request(cls, view_cls, request, actions=None):
-        if actions is not None:
-            view = view_cls.as_view(actions=actions)
-        else:
-            view = view_cls.as_view()
-        return view(request)
-
-    @classmethod
-    def create_client(cls, **kwargs):
-        client = APIClient()
-        if 'token' in kwargs.keys():
-            client.credentials(HTTP_AUTHORIZATION='Token ' + kwargs['token'])
-        elif 'auth_user' in kwargs.keys():
-            client.force_authenticate(kwargs['auth_user'])
-        return client
-
-    @classmethod
-    def get_request(cls, endpoint, **kwargs):
-        return cls.create_client(**kwargs).get(endpoint, format='json')
-
-    @classmethod
-    def head_request(cls, endpoint, **kwargs):
-        return cls.create_client(**kwargs).head(endpoint, format='json')
-
-    @classmethod
-    def options_request(cls, endpoint, **kwargs):
-        return cls.create_client(**kwargs).options(endpoint, format='json')
-
-    @classmethod
-    def post_request(cls, endpoint, data=None, **kwargs):
-        return cls.create_client(**kwargs).post(endpoint, data=data, format='json')
-
-    def post_request_with_object_asserts(
-            self,
-            endpoint: str,
-            obj_cls,
-            data: dict,
-            skip_asserts: list = None,
-            only_asserts: list = None,
-            **kwargs: dict
-    ):
-        resp = self.post_request(endpoint, data=data, **kwargs)
-
-        self.assertStatusEqual(resp, status.HTTP_201_CREATED)
-
-        obj = obj_cls.objects.get(id=resp.data['uuid'])
-
-        for key, value in data.items():
-            if only_asserts is None or key in only_asserts:
-                if skip_asserts is None or key not in skip_asserts:
-                    field = getattr(obj, key)
-
-                    # If field is related object then get it's uuid for comparison
-                    if isinstance(field, BaseModel):
-                        field = field.uuid
-
-                    self.assertEqual(field, value)
-
-        return resp, obj
-
-
-class ViewSetTestCase(ViewTestCase):
-    default_actions = {
-        'get': 'retrieve',
-        'put': 'create',
-        'post': 'update',
-        'patch': 'partial_update',
-        'delete': 'destroy'
-    }
-
-    @classmethod
-    def view_request(cls, view_cls, request, override_actions=None):
-
-        actions = cls.default_actions.copy()
-
-        if override_actions is not None:
-            for key, value in override_actions.items():
-                actions[key] = value
-
-        return super().view_request(view_cls, request, actions)

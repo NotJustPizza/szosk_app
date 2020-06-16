@@ -38,17 +38,10 @@ class LectureGroupViewSetTestCase(ViewSetTestCase):
             # We add second group to check if filter works
             group = self.create_lecture_group(**filters)
 
-            filters_query = '?'
-
-            for key, value in filters.items():
-                filters_query += f'{key}={value.uuid}&'
-        else:
-            filters_query = ''
-
         # Assign student to tested group
         self.create_student_lecture_group(self.student, group)
 
-        response = self.get_request(f'/api/v1/lecture-groups/{filters_query}', auth_user=auth_user)
+        response = self.get_request(f'/api/v1/lecture-groups/{self.create_filters_query(filters)}', auth_user=auth_user)
         self.assertStatusEqual(response, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         # TODO: Make each test remove tested property and check if there is no left at the end of test
