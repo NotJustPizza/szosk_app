@@ -6,7 +6,6 @@ import { AuthRoutes } from './auth.routing';
 import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SharedModule } from '../shared/shared.module';
-import { EmployeeCreatesUserComponent } from './components/register/components/employee-creates-user/employee-creates-user.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { RegisterComponent } from './components/register/components/register/register.component';
 import { NewPasswordRequestComponent } from './components/register/components/new-password-request/new-password-request.component';
@@ -25,7 +24,6 @@ import {NewPasswordComponent} from './components/register/components/new-passwor
   declarations: [
     LoginComponent,
     RegisterComponent,
-    EmployeeCreatesUserComponent,
     NewPasswordRequestComponent,
     NewPasswordComponent
   ],

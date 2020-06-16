@@ -5,6 +5,7 @@ import {TableButton} from "../../../shared/models/table/table-button";
 import {StudentsService} from "./services/students.services";
 import {Student} from "./models/student";
 import {StudentProfile} from "./models/studentProfile";
+import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
 
 @Component({
   selector: 'app-students',
@@ -13,6 +14,8 @@ import {StudentProfile} from "./models/studentProfile";
 })
 export class StudentsComponent implements OnInit {
   studentsTable: ExtendedTable;
+  public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
+  public APP_ROUTES = APP_ROUTES;
   studentProfiles: StudentProfile[] = [];
   students: Student[] = [];
 

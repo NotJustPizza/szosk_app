@@ -5,6 +5,8 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
 import { Student } from '../../models/student';
+import {StudentRegisterModel} from "../../../../../auth/models/student-register-model";
+import {UsersService} from "../../../../../shared/services/users/users.service";
 
 @Component({
   selector: 'app-add-edit-student',
@@ -12,10 +14,17 @@ import { Student } from '../../models/student';
   styleUrls: ['add-edit-student.component.scss']
 })
 export class AddEditStudentComponent extends BaseAddPage implements OnInit {
-  private editedStudent: Student;
+  private editedStudent: StudentRegisterModel;
+  public loading = false;
+  public submit = false;
+  public invalidCredentials = false;
+  public APP_ROUTES = APP_ROUTES;
+  voivodeships = this.usersService.getVoivodeships();
+  public responseErrorMessage = '';
   constructor(
     private formBuilder: FormBuilder,
     private alertService: AlertService,
+    private usersService: UsersService,
     private router: Router,
     private route: ActivatedRoute
   ) { super(); }

@@ -7,6 +7,7 @@ import { OrganisationService } from '../services/organisation.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { ApiResponseHandlingService } from 'src/app/shared/services/api-response-handling.service';
+import {UsersService} from "../../shared/services/users/users.service";
 
 export class BaseRegister {
   public registerForm: FormGroup;
@@ -19,24 +20,7 @@ export class BaseRegister {
   organisations = [];
   organisationName = '';
 
-  voivodeships = [
-    { id: 1, name: 'Dolnośląskie' },
-    { id: 2, name: 'Kujawsko-pomorskie' },
-    { id: 3, name: 'Lubelskie' },
-    { id: 4, name: 'Lubuskie' },
-    { id: 5, name: 'Łódzkie' },
-    { id: 6, name: 'Małopolskie' },
-    { id: 7, name: 'Mazowieckie' },
-    { id: 8, name: 'Opolskie' },
-    { id: 9, name: 'Podkarpackie' },
-    { id: 10, name: 'Podlaskie' },
-    { id: 11, name: 'Pomorskie' },
-    { id: 12, name: 'Śląskie' },
-    { id: 13, name: 'Świętokrzyskie' },
-    { id: 14, name: 'Warmińsko-mazurskie' },
-    { id: 15, name: 'Wielkopolskie' },
-    { id: 16, name: 'Zachodniopomorskie' },
-  ];
+  voivodeships = this.usersService.getVoivodeships();
   selectedPeople = [];
 
   constructor(
@@ -45,6 +29,7 @@ export class BaseRegister {
     protected organisationService: OrganisationService,
     protected alertService: AlertService,
     protected apiResponseHandlingService: ApiResponseHandlingService,
+    protected usersService: UsersService,
     protected router: Router,
     protected route: ActivatedRoute,
   ) {

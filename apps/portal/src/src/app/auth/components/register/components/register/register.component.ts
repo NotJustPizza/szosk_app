@@ -20,6 +20,7 @@ import { ValidateNip } from 'src/app/shared/components/validation/validators/nip
 import { ValidatePKK } from 'src/app/shared/components/validation/validators/pkk-validator';
 import { ValidateIRN } from 'src/app/shared/components/validation/validators/irn-validator';
 import { ApiResponseHandlingService } from '../../../../../shared/services/api-response-handling.service';
+import {UsersService} from "../../../../../shared/services/users/users.service";
 
 @Component({
   selector: 'app-register',
@@ -64,10 +65,11 @@ export class RegisterComponent  extends BaseRegister {
     protected organisationService: OrganisationService,
     protected alertService: AlertService,
     protected apiResponseHandlingService: ApiResponseHandlingService,
+    protected usersService: UsersService,
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
-    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService, router, route);
+    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService, usersService, router, route);
     this.organisationService.getOrganisations().subscribe(organisations => {
       this.organisations = organisations;
       this.route.queryParams.subscribe(param => {

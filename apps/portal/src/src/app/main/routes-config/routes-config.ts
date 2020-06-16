@@ -46,6 +46,16 @@ export const ROUTES_PERMISSIONS = [
     roles: STAFF_PERMISSIONS
   },
   {
+    route: APP_ROUTES.addStudent,
+    name: 'Dodaj kursanta',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editStudent,
+    name: 'Edytuj kursanta',
+    roles: STAFF_PERMISSIONS
+  },
+  {
     route: APP_ROUTES.emlpoyees,
     name: 'Pracownicy',
     roles: [Roles.Director, Roles.Employee]
