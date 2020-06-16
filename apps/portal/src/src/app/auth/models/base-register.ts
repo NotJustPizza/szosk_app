@@ -67,6 +67,11 @@ export class BaseRegister {
       'irn': 'Numer uprawnień instruktora',
       'organisation_name': 'Nazwa ośrodka',
       'organisation_default_billing': 'Domyślna cena kursu (w zł)',
+      'organisation_primary_location_address1': 'Ulica w adresie ośrodka',
+      'organisation_primary_location_address2': 'Numer w adresie ośrodka',
+      'organisation_primary_location_zip_code': 'Kod pocztowy w adresie ośrodka',
+      'organisation_primary_location_voivodeship': 'Województwo w adresie ośrodka',
+      'organisation_primary_location_city': 'Miasto w adresie ośrodka',
     };
     this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
   }

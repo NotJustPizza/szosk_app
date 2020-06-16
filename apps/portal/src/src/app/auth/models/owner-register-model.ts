@@ -1,15 +1,12 @@
 import { BaseRegisterModel } from './base-register-model';
 import { Time } from '@angular/common';
+import {LocationModel} from '../../shared/models/users/location-model';
 
 export class OwnerRegisterModel extends BaseRegisterModel {
   organisation: {
     name: string,
     defaultBilling: number,
-    addressVoivodeship: string;
-    addressStreet: string;
-    addressNumber: string;
-    addressCity: string;
-    addressCode: string;
+    location: LocationModel,
     email: string;
     phone: string;
     nip: string;
@@ -27,21 +24,14 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     this.name = model.name;
     this.surname = model.surname;
     this.pesel = model.pesel;
-    this.addressVoivodeship = model.addressVoivodeship;
-    this.addressStreet = model.addressStreet;
-    this.addressNumber = model.addressNumber;
-    this.addressCity = model.addressCity;
-    this.addressCode = model.addressCode;
+    this.location = model.location;
     this.email = model.email;
     this.phone = model.phone;
     this.organisation = {
       name: organisationName,
       defaultBilling: defaultBilling,
-      addressVoivodeship: organisationAddressVoivodeship,
-      addressStreet: organisationAddressStreet,
-      addressNumber: organisationAddressNumber,
-      addressCity: organisationAddressCity,
-      addressCode: organisationAddressCode,
+      location: new LocationModel(organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
+                organisationAddressCity, organisationAddressCode),
       email: organisationEmail,
       phone: organisationPhone,
       nip: organisationNip,

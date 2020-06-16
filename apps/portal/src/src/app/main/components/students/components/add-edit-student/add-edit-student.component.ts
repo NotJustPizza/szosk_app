@@ -12,6 +12,7 @@ import {ValidateAddressCode} from "../../../../../shared/components/validation/v
 import {ValidateEmail} from "../../../../../shared/components/validation/validators/email-validator";
 import {ValidatePhone} from "../../../../../shared/components/validation/validators/phone-validator";
 import {BaseRegisterModel} from "../../../../../auth/models/base-register-model";
+import {LocationModel} from "../../../../../shared/models/users/location-model";
 
 @Component({
   selector: 'app-add-edit-student',
@@ -55,11 +56,11 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
     const name = this.editedStudent?.name || '';
     const surname = this.editedStudent?.surname || '';
     const pesel = this.editedStudent?.pesel || '';
-    const addressVoivodeship = this.editedStudent?.addressVoivodeship || '';
-    const addressStreet = this.editedStudent?.addressStreet || '';
-    const addressNumber = this.editedStudent?.addressNumber || '';
-    const addressCity = this.editedStudent?.addressCity || '';
-    const addressCode = this.editedStudent?.addressCode || '';
+    const addressVoivodeship = this.editedStudent?.location.voivodeship || '';
+    const addressStreet = this.editedStudent?.location.street || '';
+    const addressNumber = this.editedStudent?.location.number || '';
+    const addressCity = this.editedStudent?.location.city || '';
+    const addressCode = this.editedStudent?.location.code || '';
     const email = this.editedStudent?.email || '';
     const phone = this.editedStudent?.phone || '';
     const pkk = this.editedStudent?.pkk || '';
@@ -99,11 +100,11 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
       name: this.formControls.name.value,
       surname: this.formControls.surname.value,
       pesel: this.formControls.pesel.value,
-      addressVoivodeship: this.formControls.addressVoivodeship.value,
-      addressStreet: this.formControls.addressStreet.value,
-      addressNumber: this.formControls.addressNumber.value,
-      addressCity: this.formControls.addressCity.value,
-      addressCode: this.formControls.addressCode.value,
+      location: new LocationModel(this.formControls.addressVoivodeship.value,
+        this.formControls.addressStreet.value,
+        this.formControls.addressNumber.value,
+        this.formControls.addressCity.value,
+        this.formControls.addressCode.value),
       email: this.formControls.email.value,
       phone: this.formControls.phone.value,
     };

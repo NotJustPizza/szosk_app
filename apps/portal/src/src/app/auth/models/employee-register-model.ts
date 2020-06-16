@@ -1,5 +1,4 @@
 import { BaseRegisterModel } from './base-register-model';
-
 export class EmployeeRegisterModel extends BaseRegisterModel {
   organisationUuid: string;
   permissions: string[];
@@ -14,11 +13,7 @@ export class EmployeeRegisterModel extends BaseRegisterModel {
     this.name = model.name;
     this.surname = model.surname;
     this.pesel = model.pesel;
-    this.addressVoivodeship = model.addressVoivodeship;
-    this.addressStreet = model.addressStreet;
-    this.addressNumber = model.addressNumber;
-    this.addressCity = model.addressCity;
-    this.addressCode = model.addressCode;
+    this.location = model.location;
     this.email = model.email;
     this.phone = model.phone;
     this.organisationUuid = organisationUuid;

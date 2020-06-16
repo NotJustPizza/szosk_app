@@ -20,7 +20,8 @@ import { ValidateNip } from 'src/app/shared/components/validation/validators/nip
 import { ValidatePKK } from 'src/app/shared/components/validation/validators/pkk-validator';
 import { ValidateIRN } from 'src/app/shared/components/validation/validators/irn-validator';
 import { ApiResponseHandlingService } from '../../../../../shared/services/api-response-handling.service';
-import {UsersService} from "../../../../../shared/services/users/users.service";
+import {UsersService} from '../../../../../shared/services/users/users.service';
+import {LocationModel} from "../../../../../shared/models/users/location-model";
 
 @Component({
   selector: 'app-register',
@@ -200,11 +201,11 @@ export class RegisterComponent  extends BaseRegister {
       name: this.formControls.name.value,
       surname: this.formControls.surname.value,
       pesel: this.formControls.pesel.value,
-      addressVoivodeship: this.formControls.addressVoivodeship.value,
-      addressStreet: this.formControls.addressStreet.value,
-      addressNumber: this.formControls.addressNumber.value,
-      addressCity: this.formControls.addressCity.value,
-      addressCode: this.formControls.addressCode.value,
+      location: new LocationModel(this.formControls.addressVoivodeship.value,
+        this.formControls.addressStreet.value,
+        this.formControls.addressNumber.value,
+        this.formControls.addressCity.value,
+        this.formControls.addressCode.value),
       email: this.formControls.email.value,
       phone: this.formControls.phone.value,
     };
