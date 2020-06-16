@@ -5,14 +5,15 @@ from apps.students.models import StudentProfile
 from apps.categories.models import Category
 
 
-class Group(BaseModel):
+class LectureGroup(BaseModel):
     name = models.CharField(max_length=255)
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     category = models.ForeignKey(Category, models.PROTECT)
-    students = models.ManyToManyField(StudentProfile, through='StudentGroup')
+    students = models.ManyToManyField(StudentProfile, through='StudentLectureGroup')
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        db_table = "groups_lecture_group"
         constraints = [
             models.UniqueConstraint(
                 fields=['organisation', 'category', 'name'],
@@ -21,9 +22,9 @@ class Group(BaseModel):
         ]
 
 
-class StudentGroup(BaseModel):
+class StudentLectureGroup(BaseModel):
     student = models.ForeignKey(StudentProfile, models.CASCADE)
-    group = models.ForeignKey(Group, models.CASCADE)
+    group = models.ForeignKey(LectureGroup, models.CASCADE)
 
     class Meta:
-        db_table = "groups_student_group"
+        db_table = "groups_student_lecture_group"

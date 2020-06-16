@@ -5,10 +5,10 @@ from django.contrib.auth.base_user import AbstractBaseUser
 from django_currentuser.db.models import CurrentUserField
 from phonenumber_field.modelfields import PhoneNumberField
 from field_permissions.models import FieldPermissionModelMixin
+from apps.permissions.mixins import ModelPermissionsMixin
 from . import rules
 from .utils import datetime_tomorrow
 from .managers import UserManager
-from apps.permissions.mixins import ModelPermissionsMixin
 from .validators import PeselValidator
 
 
@@ -43,6 +43,7 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     password = models.CharField(max_length=255)
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
+
 
     field_permissions = {
         # We need to allow access for users registering via form

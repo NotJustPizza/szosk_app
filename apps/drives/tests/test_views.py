@@ -39,6 +39,7 @@ class DriveViewSetTestCase(ViewSetTestCase):
         drive = self.create_drive(
             organisation=self.organisation,
             instructor=self.instructor,
+            student=self.student
         )
 
         if auth_user is None:
@@ -47,29 +48,23 @@ class DriveViewSetTestCase(ViewSetTestCase):
         if filters is not None:
             # We add second drive to check if filter works
             drive = self.create_drive(**filters)
-            filters_query = '?'
 
-            for key, value in filters.items():
-                filters_query += f'{key}={value.uuid}&'
-        else:
-            filters_query = ''
-
-        response = self.get_request(f'/api/v1/drives/{filters_query}', auth_user=auth_user)
-        self.assertStatusEqual(response, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
+        resp = self.get_request(f'/api/v1/drives/{self.create_filters_query(filters)}', auth_user=auth_user)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
         # TODO: Make each test remove tested property and check if there is no left at the end of test
-        self.assertEqual(response.data[0]['uuid'], drive.uuid)
-        self.assertEqual(response.data[0]['instructor'], drive.instructor.uuid)
-        self.assertEqual(response.data[0]['organisation'], drive.organisation.uuid)
-        self.assertEqual(response.data[0]['student'], drive.student.uuid)
-        self.assertEqual(response.data[0]['vehicle'], drive.vehicle.uuid)
-        self.assertEqual(response.data[0]['category'], drive.category.uuid)
-        self.assertEqual(response.data[0]['start_date'], drive.formatted_date('start_date'))
-        self.assertEqual(response.data[0]['end_date'], drive.formatted_date('end_date'))
-        self.assertEqual(response.data[0]['is_finalized'], drive.is_finalized)
+        self.assertEqual(resp.data[0]['uuid'], drive.uuid)
+        self.assertEqual(resp.data[0]['instructor'], drive.instructor.uuid)
+        self.assertEqual(resp.data[0]['organisation'], drive.organisation.uuid)
+        self.assertEqual(resp.data[0]['student'], drive.student.uuid)
+        self.assertEqual(resp.data[0]['vehicle'], drive.vehicle.uuid)
+        self.assertEqual(resp.data[0]['category'], drive.category.uuid)
+        self.assertEqual(resp.data[0]['start_date'], drive.formatted_date('start_date'))
+        self.assertEqual(resp.data[0]['end_date'], drive.formatted_date('end_date'))
+        self.assertEqual(resp.data[0]['is_finalized'], drive.is_finalized)
         self.assertFalse(drive.is_finalized)
 
-        return drive, response
+        return drive, resp
 
     def test_list_organisation_drives(self):
         self.test_list_drives(filters={'organisation': self.create_organisation()})
@@ -78,10 +73,18 @@ class DriveViewSetTestCase(ViewSetTestCase):
         self.test_list_drives(filters={'instructor': self.create_instructor()})
 
     def test_list_drives_as_instructor(self):
-        self.test_list_drives(auth_user=self.instructor.employee.user)
+        instructor = self.create_instructor()
+        self.create_user_organisation(instructor.employee.user, self.organisation)
+        self.create_employee_permission(instructor.employee, self.organisation, 'view_drive')
+
+        self.test_list_drives(auth_user=instructor.employee.user)
 
     def test_list_drives_as_employee(self):
         employee = self.create_employee()
+        self.create_user_organisation(employee.user, self.organisation)
         self.create_employee_permission(employee, self.organisation, 'view_drive')
 
         self.test_list_drives(auth_user=employee.user)
+
+    def test_list_drives_as_student(self):
+        self.test_list_drives(auth_user=self.student.user)
