@@ -14,6 +14,7 @@ from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
 from . import serializers
+from .filters import UserFilter
 from .utils import swagger_fake_view_queryset_guard
 from .auth import custom_login
 from .models import User, ResetToken
@@ -173,7 +174,7 @@ class UserViewSet(GuardedModelViewSet):
     model = User
     queryset = User.objects.none()
     serializer_class = serializers.UserSerializer
-    filterset_fields = ('organisation', 'pesel', 'email', 'is_active')
+    filter_class = UserFilter
 
     @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:

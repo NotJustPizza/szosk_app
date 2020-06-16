@@ -1,5 +1,22 @@
+from django.db.models.constants import LOOKUP_SEP
 from rest_framework_filters import FilterSet, filters
+from .models import User
 
 
 class UserFilter(FilterSet):
-    pass
+    has_student_profile = filters.BooleanFilter(field_name='student', method='has_student')
+
+    def has_student(self, qs, name, value):
+        isnull = not value
+        lookup_expr = LOOKUP_SEP.join([name, 'isnull'])
+
+        return qs.filter(**{lookup_expr: isnull})
+
+    class Meta:
+        model = User
+        fields = {
+            'organisation': ['exact', 'in'],
+            'pesel': ['exact'],
+            'email': ['exact'],
+            'is_active': ['exact']
+        }

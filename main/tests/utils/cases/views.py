@@ -84,7 +84,9 @@ class ViewTestCase(BaseTestCase):
             filters_query = '?'
 
             for key, value in filters.items():
-                filters_query += f'{key}={value.uuid}&'
+                if isinstance(value, BaseModel):
+                    value = value.uuid
+                filters_query += f'{key}={value}&'
         else:
             filters_query = ''
 
