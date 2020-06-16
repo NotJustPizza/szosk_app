@@ -97,8 +97,9 @@ class BaseTestCase(DjangoTestCase):
         return user, password
 
     @classmethod
-    def create_student(cls):
-        user, _ = cls.create_user()
+    def create_student(cls, user=None):
+        if user is None:
+            user, _ = cls.create_user()
         return cls._create_model_instance(
             StudentProfile,
             user=user,

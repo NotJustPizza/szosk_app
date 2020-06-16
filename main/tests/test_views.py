@@ -105,7 +105,7 @@ class UserViewSetTestCase(ViewSetTestCase):
         super().setUp()
         self.superuser, _ = self.create_superuser()
 
-    def test_create_user_as_superuser(self):
+    def test_create_user(self):
         name, surname = self.fake.name_tuple()
 
         resp, new_user = self.post_request_with_object_asserts('/api/v1/users/', User, data={
@@ -116,6 +116,13 @@ class UserViewSetTestCase(ViewSetTestCase):
         }, auth_user=self.superuser)
 
         self.assertEqual(new_user.created_by, self.superuser)
+
+    def test_retrieve_user(self):
+        resp = self.get_request(f'/api/v1/users/{self.superuser.uuid}/', auth_user=self.superuser)
+
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(resp.data['uuid'], self.superuser.uuid)
+        self.assertEqual(resp.data['pesel'], self.superuser.pesel)
 
     def test_list_users(self, filters=None, auth_user=None):
         if auth_user is None:
@@ -132,12 +139,7 @@ class UserViewSetTestCase(ViewSetTestCase):
         else:
             self.assertNotIn('pesel', resp.data[0])
 
-    def test_retrieve_user(self):
-        resp = self.get_request(f'/api/v1/users/{self.superuser.uuid}/', auth_user=self.superuser)
-
-        self.assertStatusEqual(resp, status.HTTP_200_OK)
-        self.assertEqual(resp.data['uuid'], self.superuser.uuid)
-        self.assertEqual(resp.data['pesel'], self.superuser.pesel)
-
-
-
+    def test_list_users_with_student_profile_filter(self):
+        self.create_user()
+        self.create_student(self.superuser)
+        self.test_list_users(filters={'has_student_profile': 'true'})

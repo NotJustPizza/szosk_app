@@ -9,6 +9,5 @@ class StudentProfileFilter(FilterSet):
     class Meta:
         model = StudentProfile
         fields = {
-            'organisation': ['exact', 'in'],
             'user': ['exact', 'in']
         }
