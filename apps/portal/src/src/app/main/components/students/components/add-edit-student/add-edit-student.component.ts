@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
+import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
 import { FormBuilder, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -7,6 +7,11 @@ import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
 import { Student } from '../../models/student';
 import {StudentRegisterModel} from "../../../../../auth/models/student-register-model";
 import {UsersService} from "../../../../../shared/services/users/users.service";
+import {ValidatePesel} from "../../../../../shared/components/validation/validators/pesel-validator";
+import {ValidateAddressCode} from "../../../../../shared/components/validation/validators/addresscode-validator";
+import {ValidateEmail} from "../../../../../shared/components/validation/validators/email-validator";
+import {ValidatePhone} from "../../../../../shared/components/validation/validators/phone-validator";
+import {BaseRegisterModel} from "../../../../../auth/models/base-register-model";
 
 @Component({
   selector: 'app-add-edit-student',
@@ -19,6 +24,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
   public submit = false;
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
+  public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   voivodeships = this.usersService.getVoivodeships();
   public responseErrorMessage = '';
   constructor(
@@ -46,13 +52,62 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
 
 
   protected initForm() {
-    // to do
+    const name = this.editedStudent?.name || '';
+    const surname = this.editedStudent?.surname || '';
+    const pesel = this.editedStudent?.pesel || '';
+    const addressVoivodeship = this.editedStudent?.addressVoivodeship || '';
+    const addressStreet = this.editedStudent?.addressStreet || '';
+    const addressNumber = this.editedStudent?.addressNumber || '';
+    const addressCity = this.editedStudent?.addressCity || '';
+    const addressCode = this.editedStudent?.addressCode || '';
+    const email = this.editedStudent?.email || '';
+    const phone = this.editedStudent?.phone || '';
+    const pkk = this.editedStudent?.pkk || '';
+
+    this.addForm = this.formBuilder.group({
+      name: [name, [Validators.required, Validators.minLength(2)], ],
+      surname: [surname, [Validators.required, Validators.minLength(2)]],
+      pesel: [pesel, [Validators.required, ValidatePesel]],
+      addressVoivodeship: [addressVoivodeship, Validators.required],
+      addressStreet: [addressStreet, [Validators.required, Validators.minLength(2)]],
+      addressNumber: [addressNumber, Validators.required],
+      addressCity: [addressCity, [Validators.required, Validators.minLength(2)]],
+      addressCode: [addressCode, [Validators.required, ValidateAddressCode]],
+      email: [email, [Validators.required, ValidateEmail]],
+      phone: [phone, [Validators.required, ValidatePhone]],
+      pkk: [pkk, [Validators.required, ValidatePhone]],
+    });
   }
 
 
 
   public onSubmit() {
-    // to do
-  }
+    this.submit = true;
+    this.addForm.markAllAsTouched();
 
+    if (this.addForm.invalid) {
+      return;
+    }
+
+    this.loading = true;
+    this.invalidCredentials = false;
+
+    // To do - model without password
+    const user: BaseRegisterModel = {
+      id: 0,
+      password: this.formControls.password.value,
+      name: this.formControls.name.value,
+      surname: this.formControls.surname.value,
+      pesel: this.formControls.pesel.value,
+      addressVoivodeship: this.formControls.addressVoivodeship.value,
+      addressStreet: this.formControls.addressStreet.value,
+      addressNumber: this.formControls.addressNumber.value,
+      addressCity: this.formControls.addressCity.value,
+      addressCode: this.formControls.addressCode.value,
+      email: this.formControls.email.value,
+      phone: this.formControls.phone.value,
+    };
+
+    // To do
+  }
 }
