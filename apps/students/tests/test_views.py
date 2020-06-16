@@ -39,3 +39,16 @@ class StudentViewSetTestCase(ViewSetTestCase):
         for item in resp.data:
             assert item['user'] == self.student.user.uuid \
                 or item['user'] == student2.user.uuid
+
+    def test_list_student_with_organisation_filter(self):
+        student = self.create_student()
+        organisation = self.create_organisation()
+        self.create_user_organisation(student.user, organisation)
+
+        resp = self.get_request(
+            f'/api/v1/profiles/students/?organisation={organisation.uuid}',
+            auth_user=self.superuser
+        )
+
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
