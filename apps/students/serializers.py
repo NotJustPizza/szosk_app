@@ -31,6 +31,7 @@ class StudentProfileSerializer(BaseModelSerializer):
         fields = [
             'uuid',
             'pkk',
+            'user',
             'drive_hours',
             'drive_hours_limit'
         ]
