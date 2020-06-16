@@ -37,20 +37,29 @@ export class UsersService {
     ];
   }
 
+  public getUsersFromActiveOrganisationWithFilters(filters) {
+    const token = this.authService.currentUser.value.token;
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const options = { headers: {'Authorization': 'Token ' + token} };
+    const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`.concat('&', filters);
+    return this.http
+      .get<any>(url, options);
+  }
+
   public getUsersFromActiveOrganisation() {
+    return this.getUsersFromActiveOrganisationWithFilters([]);
+  }
+
+  public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters) {
     const token = this.authService.currentUser.value.token;
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const options = { headers: {'Authorization': 'Token ' + token} };
+    const url = `${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`.concat('&', filters);
     return this.http
-      .get<any>(`${this.backendUrl}/api/v1/users/?organisation=${organisationId}`, options);
+      .get<any>(url, options);
   }
 
-    public getUserProfilesFromActiveOrganisation(profileName: string) {
-    const token = this.authService.currentUser.value.token;
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
-    const options = { headers: {'Authorization': 'Token ' + token} };
-    return this.http
-      .get<any>(`${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`, options);
+  public getUserProfilesFromActiveOrganisation(profileName: string) {
+    return this.getUserProfilesFromActiveOrganisationWithFilters(profileName, []);
   }
-
 }

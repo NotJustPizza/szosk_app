@@ -14,8 +14,8 @@ import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config
 })
 export class StudentsComponent implements OnInit {
   studentsTable: ExtendedTable;
-  public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
-  public APP_ROUTES = APP_ROUTES;
+  STAFF_PERMISSIONS = STAFF_PERMISSIONS;
+  APP_ROUTES = APP_ROUTES;
   studentProfiles: StudentProfile[] = [];
   students: Student[] = [];
 
@@ -29,8 +29,8 @@ export class StudentsComponent implements OnInit {
     this.studentsService.getStudentProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
         const currentProfile = new StudentProfile(
-          profile.uuid,
-          profile.pesel,
+          profile.user,
+          profile.pkk,
           profile.drive_hours,
           profile.drive_hours_limit
         );
@@ -39,6 +39,7 @@ export class StudentsComponent implements OnInit {
    });
     this.studentsService.getStudents().subscribe((students) => {
       for (const student of students) {
+        const currentProfile = this.studentProfiles.find(profile => profile.user_id === student.uuid);
         const currentStudent = new Student(
           student.uuid,
           student.pesel,
@@ -47,7 +48,7 @@ export class StudentsComponent implements OnInit {
           student.email,
           student.phone,
           student.isActive,
-          null
+          currentProfile
         );
         this.students.push(currentStudent);
       }
@@ -55,14 +56,12 @@ export class StudentsComponent implements OnInit {
    });
   }
 
-  initTableDataProfiles() {
-
-  }
-
   initTable() {
     const headers: string[] = [
       'Kursant',
       'Pesel',
+      'Pkk',
+      'Jazdy',
       'Email',
       'Telefon',
       'Aktywny',
@@ -71,6 +70,7 @@ export class StudentsComponent implements OnInit {
     const filters: string[] = [
       'Kursant',
       'Pesel',
+      'Pkk',
       'Email',
       'Telefon',
       'Aktywny',
@@ -83,6 +83,8 @@ export class StudentsComponent implements OnInit {
       elementButtons.push([]);
       rows[rowIndex].push(student.name + ' ' + student.surname);
       rows[rowIndex].push(student.pesel);
+      rows[rowIndex].push(student.profile.pkk);
+      rows[rowIndex].push(student.profile.driveHours + '/' + student.profile.driveHoursLimit + ' godzin');
       rows[rowIndex].push(student.email);
       rows[rowIndex].push(student.phone);
       rows[rowIndex].push(student.isActive ? 'Tak' : 'Nie');

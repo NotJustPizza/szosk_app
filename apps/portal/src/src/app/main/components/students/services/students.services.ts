@@ -11,7 +11,7 @@ export class StudentsService {
   }
 
   public getStudents() {
-    return this.usersService.getUsersFromActiveOrganisation();
+    return this.usersService.getUsersFromActiveOrganisationWithFilters('has_student_profile=true');
   }
 
     public getStudentProfiles() {
