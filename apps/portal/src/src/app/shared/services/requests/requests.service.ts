@@ -1,19 +1,15 @@
 import { Injectable } from '@angular/core';
 import {HttpClient } from '@angular/common/http';
-import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class RequestsService {
-  private backendUrl: string;
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService,
-    private location: PlatformLocation) {
-     this.backendUrl = (this.location as any).location.origin;
+    private authService: AuthService,) {
   }
 
   public getRequestAuthenticated(url) {
