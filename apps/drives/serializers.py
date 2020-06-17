@@ -12,7 +12,7 @@ class DriveSerializer(BaseModelSerializer):
     organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.all())
     instructor = serializers.PrimaryKeyRelatedField(queryset=InstructorProfile.objects.all())
     student = serializers.PrimaryKeyRelatedField(queryset=StudentProfile.objects.all())
-    vehicle = serializers.PrimaryKeyRelatedField(queryset=Vehicle.objects.all())
+    vehicle = serializers.PrimaryKeyRelatedField(queryset=Vehicle.objects.all(), required=False)
     trailers = serializers.PrimaryKeyRelatedField(queryset=Trailer.objects.all(), many=True, required=False)
     category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all())
 
