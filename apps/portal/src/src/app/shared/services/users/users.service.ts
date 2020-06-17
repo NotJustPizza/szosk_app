@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
+import {RequestsService} from "../requests/requests.service";
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +12,7 @@ export class UsersService {
 
   constructor(
     private http: HttpClient,
+    private requestsService: RequestsService,
     private authService: AuthService,
     private location: PlatformLocation) {
      this.backendUrl = (this.location as any).location.origin;
@@ -38,12 +40,9 @@ export class UsersService {
   }
 
   public getUsersFromActiveOrganisationWithFilters(filters) {
-    const token = this.authService.currentUser.value.token;
     const organisationId = this.authService.getCurrentOrganisation().uuid;
-    const options = { headers: {'Authorization': 'Token ' + token} };
     const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`.concat('&', filters);
-    return this.http
-      .get<any>(url, options);
+    return this.requestsService.getRequestAuthenticated(url);
   }
 
   public getUsersFromActiveOrganisation() {
@@ -51,12 +50,9 @@ export class UsersService {
   }
 
   public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters) {
-    const token = this.authService.currentUser.value.token;
     const organisationId = this.authService.getCurrentOrganisation().uuid;
-    const options = { headers: {'Authorization': 'Token ' + token} };
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`.concat('&', filters);
-    return this.http
-      .get<any>(url, options);
+    return this.requestsService.getRequestAuthenticated(url);
   }
 
   public getUserProfilesFromActiveOrganisation(profileName: string) {
