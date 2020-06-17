@@ -7,7 +7,7 @@ import {RequestsService} from '../requests/requests.service';
 @Injectable({
   providedIn: 'root',
 })
-export class CategoriessService {
+export class CategoriesService {
   private backendUrl: string;
 
   constructor(
@@ -39,6 +39,4 @@ export class CategoriessService {
       { id: 'D1E', name: 'D1E' },
     ];
   }
-
-
 }
