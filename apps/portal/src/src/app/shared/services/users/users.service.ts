@@ -39,23 +39,23 @@ export class UsersService {
     ];
   }
 
-  public getUsersFromActiveOrganisationWithFilters(filters) {
+  public getUsersFromActiveOrganisationWithFilters(filters: string) {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
 
   public getUsersFromActiveOrganisation() {
-    return this.getUsersFromActiveOrganisationWithFilters([]);
+    return this.getUsersFromActiveOrganisationWithFilters('');
   }
 
-  public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters) {
+  public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters: string) {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
 
   public getUserProfilesFromActiveOrganisation(profileName: string) {
-    return this.getUserProfilesFromActiveOrganisationWithFilters(profileName, []);
+    return this.getUserProfilesFromActiveOrganisationWithFilters(profileName, '');
   }
 }
