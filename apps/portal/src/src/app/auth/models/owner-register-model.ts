@@ -12,12 +12,13 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     nip: string;
     workingHoursFrom: Time;
     workingHoursTo: Time;
+    categories: string[];
   };
 
   public constructor(model: BaseRegisterModel, organisationName, defaultBilling,
     organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
     organisationAddressCity, organisationAddressCode, organisationEmail, organisationPhone,
-    organisationNip, organisationWorkingHoursFrom, organisationWorkingHoursTo) {
+    organisationNip, organisationWorkingHoursFrom, organisationWorkingHoursTo, categories) {
     super();
     this.id = model.id;
     this.password = model.password;
@@ -36,7 +37,8 @@ export class OwnerRegisterModel extends BaseRegisterModel {
       phone: organisationPhone,
       nip: organisationNip,
       workingHoursFrom: organisationWorkingHoursFrom,
-      workingHoursTo: organisationWorkingHoursTo
+      workingHoursTo: organisationWorkingHoursTo,
+      categories: categories
     };
   }
 }

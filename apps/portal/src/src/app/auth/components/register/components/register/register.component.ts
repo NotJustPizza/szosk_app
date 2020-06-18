@@ -22,6 +22,7 @@ import { ValidateIRN } from 'src/app/shared/components/validation/validators/irn
 import { ApiResponseHandlingService } from '../../../../../shared/services/api-response-handling.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {LocationModel} from "../../../../../shared/models/users/location-model";
+import {CategoriesService} from "../../../../../shared/services/categories/categories.service";
 
 @Component({
   selector: 'app-register',
@@ -46,6 +47,7 @@ export class RegisterComponent  extends BaseRegister {
     { name: 'organisationNip', control: new FormControl('', [Validators.required, ValidateNip]) },
     { name: 'organisationName', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'defaultBilling', control: new FormControl('', [Validators.required, Validators.min(1), Validators.max(10000)]) },
+    { name: 'organisationCategories', control: new FormControl('', Validators.required) },
     { name: 'organisationWorkingHoursFrom', control: new FormControl('', Validators.required) },
     { name: 'organisationWorkingHoursTo', control: new FormControl('', Validators.required) },
   ]
@@ -55,11 +57,11 @@ export class RegisterComponent  extends BaseRegister {
     { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
     { name: 'instructorNumber', control: new FormControl('', ValidateIRN) },
+    { name: 'instructorCategories', control: new FormControl('', Validators.required) },
   ]
    },
   ];
   formType = this.formTypes.filter(form => form.name === 'student')[0];
-  instructorCheckbox = false;
   constructor(
     protected formBuilder: FormBuilder,
     protected authService: AuthService,
@@ -67,10 +69,11 @@ export class RegisterComponent  extends BaseRegister {
     protected alertService: AlertService,
     protected apiResponseHandlingService: ApiResponseHandlingService,
     protected usersService: UsersService,
+    protected categoriesService: CategoriesService,
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
-    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService, usersService, router, route);
+    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService, usersService, categoriesService, router, route);
     this.organisationService.getOrganisations().subscribe(organisations => {
       this.organisations = organisations;
       this.route.queryParams.subscribe(param => {
@@ -92,6 +95,9 @@ export class RegisterComponent  extends BaseRegister {
     this.removeAdditionalControls();
     this.formType = this.formTypes.filter(form => form.name === typeName)[0];
     this.addAdditionalControls();
+    if (this.formType.name === 'employee') {
+      this.formControls['instructorCategories'].setValue(null);
+    }
     this.loading = false;
     this.invalidCredentials = true;
     this.responseErrorMessage = '';
@@ -153,7 +159,8 @@ export class RegisterComponent  extends BaseRegister {
       formControls.organisationPhone.value,
       formControls.organisationNip.value,
       formControls.organisationWorkingHoursFrom.value,
-      formControls.organisationWorkingHoursTo.value
+      formControls.organisationWorkingHoursTo.value,
+      formControls.organisationCategories.value
     );
     return authService
       .registerOwner(owner, formControls.captcha.value);
@@ -166,7 +173,8 @@ export class RegisterComponent  extends BaseRegister {
       [],
       formControls.position.value,
       formControls.instructorCheckbox.value,
-      formControls.instructorNumber.value
+      formControls.instructorNumber.value,
+      formControls.instructorCategories.value
     );
     return authService
       .registerEmployee(employee, formControls.captcha.value);
@@ -183,6 +191,27 @@ export class RegisterComponent  extends BaseRegister {
     const hoursTo = timeToSplitted[0];
     const minutesTo = timeToSplitted[1];
     return hoursFrom > hoursTo ? false : minutesFrom > minutesTo ? false : true;
+  }
+
+  public onOrganisationChange() {
+    const selectedOrganisation = this.formControls.organisation.value;
+    /* TO DO when categories endpoint won't require token
+    this.categoriesService.getCategoriesFromOrganisation(selectedOrganisation).subscribe( organisationCategories => {
+      this.organisationCategories = organisationCategories;
+    });
+    Then replace the line below with this */
+    this.organisationCategories = this.categoriesService.getPossibleCategories();
+    if (this.formType.name === 'employee') {
+      this.formControls['instructorCategories'].setValue(null);
+    }
+  }
+
+  public isOrganisationSelected(): Boolean {
+    if (this.formType.name === 'employee') {
+      const selectedOrganisation = this.formControls.organisation.value;
+      return selectedOrganisation !== '' && selectedOrganisation !== null;
+    }
+    return false;
   }
 
   onSubmit() {

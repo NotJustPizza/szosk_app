@@ -72,7 +72,8 @@ export class AuthService {
         phone: owner.organisation.phone,
         nip: owner.organisation.nip,
         workingHoursFrom: owner.organisation.workingHoursFrom,
-        workingHoursTo: owner.organisation.workingHoursTo
+        workingHoursTo: owner.organisation.workingHoursTo,
+        categories: owner.organisation.categories
       },
       captcha_token: captchaToken
     };
@@ -124,6 +125,7 @@ export class AuthService {
       organisation_uuid: employee.organisationUuid,
       position: employee.position,
       irn: employee.instructorNumber,
+      categories: employee.categories,
       captcha_token: captchaToken
     };
     return this.http

@@ -9,7 +9,7 @@ export class RequestsService {
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService,) {
+    private authService: AuthService) {
   }
 
   public getRequestAuthenticated(url) {

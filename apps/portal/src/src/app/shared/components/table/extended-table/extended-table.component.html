@@ -30,6 +30,9 @@
           <span *ngIf="button.id=='edit'">
             <i class="fa fa-edit text-success padding-right-10" (click)="button.onClickButton($event)"></i>
           </span>
+          <span *ngIf="button.id=='add'">
+            <i class="fa fa-plus text-success padding-right-10" (click)="button.onClickButton($event)"></i>
+          </span>
           <span *ngIf="button.id=='delete'">
             <i class="fa fa-times text-warning" (click)="button.onClickButton($event)"></i>
           </span>

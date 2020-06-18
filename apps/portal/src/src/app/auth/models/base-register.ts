@@ -8,6 +8,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { ApiResponseHandlingService } from 'src/app/shared/services/api-response-handling.service';
 import {UsersService} from "../../shared/services/users/users.service";
+import {CategoriesService} from "../../shared/services/categories/categories.service";
 
 export class BaseRegister {
   public registerForm: FormGroup;
@@ -19,9 +20,10 @@ export class BaseRegister {
 
   organisations = [];
   organisationName = '';
-
-  voivodeships = this.usersService.getVoivodeships();
-  selectedPeople = [];
+  instructorCheckbox = false;
+  voivodeships = [];
+  globalCategories = [];
+  organisationCategories = [];
 
   constructor(
     protected formBuilder: FormBuilder,
@@ -30,6 +32,7 @@ export class BaseRegister {
     protected alertService: AlertService,
     protected apiResponseHandlingService: ApiResponseHandlingService,
     protected usersService: UsersService,
+    protected categoriesService: CategoriesService,
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
@@ -49,6 +52,13 @@ export class BaseRegister {
         }
       });
     });
+    this.voivodeships = this.usersService.getVoivodeships();
+    /* TO DO when categories endpoint won't require token
+    this.categoriesService.getGlobalCategories().subscribe( globalCategories => {
+      this.globalCategories = globalCategories;
+    });
+    Then replace the line below with this */
+    this.globalCategories = categoriesService.getPossibleCategories();
   }
 
   get formControls() {

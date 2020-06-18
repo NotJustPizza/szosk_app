@@ -39,4 +39,21 @@ export class CategoriesService {
       { id: 'D1E', name: 'D1E' },
     ];
   }
+
+  public getGlobalCategories() {
+    const url = `${this.backendUrl}/api/v1/categories/`;
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    return this.http.get<any>(url, options);
+  }
+
+  public getCategoriesFromOrganisation(organisationId: string) {
+    const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getCategoriesFromActiveOrganisation() {
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
 }

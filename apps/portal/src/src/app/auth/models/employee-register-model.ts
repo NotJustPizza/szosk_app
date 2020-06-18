@@ -5,8 +5,9 @@ export class EmployeeRegisterModel extends BaseRegisterModel {
   position: string;
   instructor: boolean;
   instructorNumber: string;
+  categories: string[];
 
-  public constructor(model: BaseRegisterModel, organisationUuid, permissions, position, instructor, instructorNumber) {
+  public constructor(model: BaseRegisterModel, organisationUuid, permissions, position, instructor, instructorNumber, categories) {
     super();
     this.id = model.id;
     this.password = model.password;
@@ -21,5 +22,6 @@ export class EmployeeRegisterModel extends BaseRegisterModel {
     this.position = position;
     this.instructor = instructor;
     this.instructorNumber = instructorNumber;
+    this.categories = categories;
   }
 }

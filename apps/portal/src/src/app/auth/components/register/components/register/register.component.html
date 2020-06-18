@@ -546,10 +546,45 @@
                   </div>
                 </div>
               </div>
+              <div class="form-group">
+                <label>Kategorie oferowane przez ośrodek</label>
+                <ng-select
+                  formControlName="organisationCategories"
+                  [items]="globalCategories"
+                  [multiple]="true"
+                  bindLabel="name"
+                  [selectableGroup]="true"
+                  [selectableGroupAsModel]="false"
+                  [closeOnSelect]="false"
+                  notFoundText="Nie znaleziono"
+                  bindValue="id"
+                  [closeOnSelect]="true"
+                >
+                  <ng-template
+                    ng-optgroup-tmp
+                    let-item="item"
+                    let-item$="item$"
+                    let-index="index"
+                  >
+                    <input
+                      id="item-{{ uuid }}"
+                      type="checkbox"
+                      formControlName="prodCode"
+                    />
+                    {{ item.name | uppercase }}
+                  </ng-template>
+                </ng-select>
+                <app-validation
+                  [control]="formControls.organisationCategories"
+                  [submit]="submit"
+                  [requiredMessage]="'Wybierz conajmniej jedną z kategorii'"
+                >
+                </app-validation>
+              </div>
               <div class="row">
                 <div class="col">
                   <div class="form-group">
-                    <label>Godziny pracy od</label>
+                    <label>Godziny pracy ośrodka od</label>
                     <input
                       type="time"
                       formControlName="organisationWorkingHoursFrom"
@@ -564,7 +599,7 @@
                 </div>
                 <div class="col">
                   <div class="form-group">
-                    <label>Godziny pracy do</label>
+                    <label>Godziny pracy ośrodka do</label>
                     <input
                       type="time"
                       formControlName="organisationWorkingHoursTo"
@@ -654,6 +689,7 @@
                   notFoundText="Nie znaleziono"
                   bindValue="uuid"
                   [closeOnSelect]="true"
+                  (change)="onOrganisationChange($event)"
                 >
                   <ng-template
                     ng-optgroup-tmp
@@ -677,6 +713,41 @@
                 </app-validation>
               </div>
             </div>
+            <div class="form-group" *ngIf="instructorCheckbox && isOrganisationSelected()">
+                <label>Kategorie instruktora</label>
+                <ng-select
+                  formControlName="instructorCategories"
+                  [items]="organisationCategories"
+                  [multiple]="true"
+                  bindLabel="name"
+                  [selectableGroup]="true"
+                  [selectableGroupAsModel]="false"
+                  [closeOnSelect]="false"
+                  notFoundText="Nie znaleziono"
+                  bindValue="id"
+                  [closeOnSelect]="true"
+                >
+                  <ng-template
+                    ng-optgroup-tmp
+                    let-item="item"
+                    let-item$="item$"
+                    let-index="index"
+                  >
+                    <input
+                      id="item-{{ uuid }}"
+                      type="checkbox"
+                      formControlName="prodCode"
+                    />
+                    {{ item.name | uppercase }}
+                  </ng-template>
+                </ng-select>
+                <app-validation
+                  [control]="formControls.instructorCategories"
+                  [submit]="submit"
+                  [requiredMessage]="'Wybierz conajmniej jedną z kategorii'"
+                >
+                </app-validation>
+              </div>
             <div class="form-group">
               <label>Zgoda</label>
               <div class="custom-control custom-checkbox">
