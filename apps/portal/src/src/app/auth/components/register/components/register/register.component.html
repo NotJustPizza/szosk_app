@@ -3,7 +3,6 @@
     <div class="header-body text-center mb-7"></div>
   </div>
 </div>
-
 <!-- Page content -->
 <div class="container mt--5">
   <!-- Table -->
@@ -20,109 +19,359 @@
               class="nav nav-pills nav-fill flex-column flex-md-row"
               id="tabs-icons-text"
               role="tablist"
-            >
+              >
               <li class="nav-item">
                 <a
-                  class="nav-link mb-sm-3 mb-md-0"
-                  id="tabs-register-student-tab"
-                  href="#"
-                  data-toggle="tab"
-                  role="tab"
-                  [ngClass]="{ active: formType.name === 'student' }"
-                  (click)="setFormType('student')"
-                  >jako Kursant
+                class="nav-link mb-sm-3 mb-md-0"
+                id="tabs-register-student-tab"
+                href="#"
+                data-toggle="tab"
+                role="tab"
+                [ngClass]="{ active: formType.name === 'student' }"
+                (click)="setFormType('student')"
+                >jako Kursant
                 </a>
               </li>
               <li class="nav-item">
                 <a
-                  class="nav-link mb-sm-3 mb-md-0"
-                  id="tabs-register-owner-tab"
-                  href="#"
-                  data-toggle="tab"
-                  role="tab"
-                  [ngClass]="{ active: formType.name === 'owner' }"
-                  (click)="setFormType('owner')"
-                  >jako Właściciel
+                class="nav-link mb-sm-3 mb-md-0"
+                id="tabs-register-owner-tab"
+                href="#"
+                data-toggle="tab"
+                role="tab"
+                [ngClass]="{ active: formType.name === 'owner' }"
+                (click)="setFormType('owner')"
+                >jako Właściciel
                 </a>
               </li>
               <li class="nav-item">
                 <a
-                  class="nav-link mb-sm-3 mb-md-0"
-                  id="tabs-register-employee-tab"
-                  href="#"
-                  data-toggle="tab"
-                  role="tab"
-                  [ngClass]="{ active: formType.name === 'employee' }"
-                  (click)="setFormType('employee')"
-                  >jako Pracownik
+                class="nav-link mb-sm-3 mb-md-0"
+                id="tabs-register-employee-tab"
+                href="#"
+                data-toggle="tab"
+                role="tab"
+                [ngClass]="{ active: formType.name === 'employee' }"
+                (click)="setFormType('employee')"
+                >jako Pracownik
                 </a>
               </li>
             </ul>
           </div>
           <form role="form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-            <div class="row">
-              <div class="col">
-                <div class="form-group">
-                  <label>Imię</label>
-                  <input
-                    formControlName="name"
-                    class="form-control"
-                    placeholder="Imię"
-                    type="text"
+          <div class="row">
+            <div class="col">
+              <div class="form-group">
+                <label>Imię</label>
+                <input
+                  formControlName="name"
+                  class="form-control"
+                  placeholder="Imię"
+                  type="text"
                   />
-                  <app-validation
-                    [control]="formControls.name"
-                    [submit]="submit"
-                    [requiredMessage]="'Imię jest wymagane'"
-                    [minLengthMessage]="
-                      'Imię powinno skladać się z przynajmniej dwóch znaków'
-                    "
-                  >
-                  </app-validation>
-                </div>
-              </div>
-              <div class="col">
-                <div class="form-group">
-                  <label>Nazwisko</label>
-                  <input
-                    formControlName="surname"
-                    class="form-control"
-                    placeholder="Nazwisko"
-                    type="text"
-                  />
-                  <app-validation
-                    [control]="formControls.surname"
-                    [submit]="submit"
-                    [requiredMessage]="'Nazwisko jest wymagane'"
-                    [minLengthMessage]="
-                      'Nazwisko powinno skladać się z przynajmniej dwóch znaków'
-                    "
-                  >
-                  </app-validation>
-                </div>
+                <app-validation
+                [control]="formControls.name"
+                [submit]="submit"
+                [requiredMessage]="'Imię jest wymagane'"
+                [minLengthMessage]="
+                'Imię powinno skladać się z przynajmniej dwóch znaków'
+                "
+                >
+                </app-validation>
               </div>
             </div>
-            <div class="form-group">
-              <label>Pesel</label>
-              <input
-                formControlName="pesel"
-                class="form-control"
-                placeholder="Pesel"
-              />
-              <app-validation
-                [control]="formControls.pesel"
+            <div class="col">
+              <div class="form-group">
+                <label>Nazwisko</label>
+                <input
+                  formControlName="surname"
+                  class="form-control"
+                  placeholder="Nazwisko"
+                  type="text"
+                  />
+                <app-validation
+                [control]="formControls.surname"
                 [submit]="submit"
-                [requiredMessage]="'Pesel jest wymagany'"
-                [invalidPeselMessage]="'Podano nieprawidłowy pesel'"
+                [requiredMessage]="'Nazwisko jest wymagane'"
+                [minLengthMessage]="
+                'Nazwisko powinno skladać się z przynajmniej dwóch znaków'
+                "
+                >
+                </app-validation>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Pesel</label>
+            <input
+              formControlName="pesel"
+              class="form-control"
+              placeholder="Pesel"
+              />
+            <app-validation
+            [control]="formControls.pesel"
+            [submit]="submit"
+            [requiredMessage]="'Pesel jest wymagany'"
+            [invalidPeselMessage]="'Podano nieprawidłowy pesel'"
+            >
+            </app-validation>
+          </div>
+          <div class="form-group">
+            <label>Województwo</label>
+            <ng-select
+            formControlName="addressVoivodeship"
+            [items]="voivodeships"
+            [multiple]="false"
+            bindLabel="name"
+            [selectableGroup]="true"
+            [selectableGroupAsModel]="false"
+            [closeOnSelect]="false"
+            notFoundText="Nie znaleziono"
+            bindValue="id"
+            [closeOnSelect]="true"
+            >
+            <ng-template
+              ng-optgroup-tmp
+              let-item="item"
+              let-item$="item$"
+              let-index="index"
+              >
+              <input
+                id="item-{{ index }}"
+                type="checkbox"
+                formControlName="prodCode"
+                />
+              {{ item.name | uppercase }}
+            </ng-template>
+            </ng-select>
+            <app-validation
+            [control]="formControls.addressVoivodeship"
+            [submit]="submit"
+            [requiredMessage]="'Województwo jest wymagane'"
+            >
+            </app-validation>
+          </div>
+          <div class="row">
+            <div class="col">
+              <div class="form-group">
+                <label>Ulica</label>
+                <input
+                  formControlName="addressStreet"
+                  class="form-control"
+                  placeholder="Ulica"
+                  type="text"
+                  />
+                <app-validation
+                [control]="formControls.addressStreet"
+                [submit]="submit"
+                [requiredMessage]="'Ulica jest wymagana'"
+                [minLengthMessage]="
+                'Ulica powinna skladać się z przynajmniej dwóch znaków'
+                "
+                >
+                </app-validation>
+              </div>
+            </div>
+            <div class="col">
+              <div class="form-group">
+                <label>Numer</label>
+                <input
+                  formControlName="addressNumber"
+                  class="form-control"
+                  placeholder="Numer"
+                  type="text"
+                  />
+                <app-validation
+                [control]="formControls.addressNumber"
+                [submit]="submit"
+                [requiredMessage]="'Numer jest wymagany'"
+                [minLengthMessage]="'Podano nieprawidłowy numer'"
+                >
+                </app-validation>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Miasto</label>
+            <input
+              formControlName="addressCity"
+              class="form-control"
+              placeholder="Miasto"
+              type="text"
+              />
+            <app-validation
+            [control]="formControls.addressCity"
+            [submit]="submit"
+            [requiredMessage]="'Miasto jest wymagane'"
+            [minLengthMessage]="
+            'Miasto powinno skladać się z przynajmniej dwóch znaków'
+            "
+            >
+            </app-validation>
+          </div>
+          <div class="form-group">
+            <label>Kod pocztowy</label>
+            <input
+              formControlName="addressCode"
+              class="form-control"
+              placeholder="Kod pocztowy"
+              type="text"
+              />
+            <app-validation
+            [control]="formControls.addressCode"
+            [submit]="submit"
+            [requiredMessage]="'Kod pocztowy jest wymagany'"
+            [invalidAddressCodeMessage]="
+            'Kod pocztowy powinien być postaci dd-ddd, na przykład 00-950'
+            "
+            >
+            </app-validation>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              formControlName="email"
+              class="form-control"
+              placeholder="Email"
+              type="email"
+              />
+            <app-validation
+            [control]="formControls.email"
+            [submit]="submit"
+            [requiredMessage]="'Email jest wymagany'"
+            [invalidEmailMessage]="'Podano nieprawidłowy email'"
+            >
+            </app-validation>
+          </div>
+          <div class="form-group">
+            <label>Numer telefonu</label>
+            <input
+              formControlName="phone"
+              class="form-control"
+              placeholder="Numer telefonu"
+              type="tel"
+              />
+            <app-validation
+            [control]="formControls.phone"
+            [submit]="submit"
+            [requiredMessage]="'Numer telefonu jest wymagany'"
+            [invalidPhoneMessage]="
+            'Numer telefonu powinien być postaci +
+            <numer kierunkowy>
+            <numer>
+            , na przykład +48123321231'
+            "
+            >
+            </app-validation>
+          </div>
+          <div class="form-group">
+            <label>Hasło</label>
+            <input
+              formControlName="password"
+              class="form-control"
+              placeholder="Hasło"
+              type="password"
+              />
+            <app-validation
+            [control]="formControls.password"
+            [submit]="submit"
+            [requiredMessage]="'Hasło jest wymagane'"
+            [minLengthMessage]="
+            'Hasło powinno skladać się z przynajmniej ośmiu znaków'
+            "
+            >
+            </app-validation>
+          </div>
+          <div *ngIf="formType.name === 'student'">
+            <div class="form-group">
+              <label>Numer profilu kandydata na kierowcę (PKK)</label>
+              <input
+                formControlName="pkk"
+                class="form-control"
+                placeholder="Numer profilu kandydata na kierowcę (PKK)"
+                type="text"
+                />
+              <app-validation
+              [control]="formControls.pkk"
+              [submit]="submit"
+              [requiredMessage]="
+              'Numer profilu kandydata na kierowcę jest wymagany'
+              "
+              [invalidPKKMessage]="
+              'Numer profilu kandydata na kierowcę powinien skladać się z dwudziestu cyfr'
+              "
               >
               </app-validation>
             </div>
             <div class="form-group">
-              <label>Województwo</label>
+              <label>Ośrodek</label>
               <ng-select
-                formControlName="addressVoivodeship"
-                [items]="voivodeships"
-                [multiple]="false"
+              formControlName="studentOrganisation"
+              [items]="organisations"
+              [multiple]="false"
+              bindLabel="name"
+              [selectableGroup]="true"
+              [selectableGroupAsModel]="false"
+              [closeOnSelect]="false"
+              notFoundText="Nie znaleziono"
+              bindValue="uuid"
+              [closeOnSelect]="true"
+              >
+              <ng-template
+                ng-optgroup-tmp
+                let-item="item"
+                let-item$="item$"
+                let-index="index"
+                >
+                <input
+                  id="item-{{ index }}"
+                  type="checkbox"
+                  formControlName="prodCode"
+                  />
+                {{ item.name | uppercase }}
+              </ng-template>
+              </ng-select>
+              <app-validation
+              [control]="formControls.studentOrganisation"
+              [submit]="submit"
+              [requiredMessage]="'Ośrodek jest wymagany'"
+              >
+              </app-validation>
+            </div>
+          </div>
+          <div *ngIf="formType.name === 'owner'">
+            <div class="row">
+              <div class="col">
+                <div class="form-group">
+                  <label>Godziny pracy</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-group">
+                  <div class="custom-control custom-checkbox">
+                    <input
+                    [checked]="nondefaultEmployeeWorkingHours"
+                    (change)="nondefaultEmployeeWorkingHours = !nondefaultEmployeeWorkingHours"
+                    id="nondefaultEmployeeWorkingHours"
+                    class="custom-control-input"
+                    type="checkbox"
+                    />
+                    <label
+                      class="custom-control-label"
+                      for="nondefaultEmployeeWorkingHours"
+                      >Niestandardowe godziny pracy</label
+                      >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" *ngIf="nondefaultEmployeeWorkingHours">
+              <div class="form-group">
+                <label>Dni pracy</label>
+                <ng-select
+                formControlName="employeeWorkingDays"
+                [items]="days"
+                [multiple]="true"
                 bindLabel="name"
                 [selectableGroup]="true"
                 [selectableGroupAsModel]="false"
@@ -130,25 +379,126 @@
                 notFoundText="Nie znaleziono"
                 bindValue="id"
                 [closeOnSelect]="true"
-              >
+                (change)="onWorkingDaysChange('employee', formControls.employeeWorkingDays.value)"
+                >
                 <ng-template
                   ng-optgroup-tmp
                   let-item="item"
                   let-item$="item$"
                   let-index="index"
-                >
+                  >
                   <input
                     id="item-{{ index }}"
                     type="checkbox"
                     formControlName="prodCode"
-                  />
+                    />
                   {{ item.name | uppercase }}
                 </ng-template>
+                </ng-select>
+                <app-validation
+                [control]="formControls.employeeWorkingDays"
+                [submit]="submit"
+                [requiredMessage]="'Wybierz co najmniej jeden dzień'"
+                >
+                </app-validation>
+              </div>
+              <span *ngFor="let day of formControls.employeeWorkingDays.value">
+                <div class="row">
+                  <div class="col">
+                    <label>{{calendarService.getDayName(day)}}</label>
+                  </div>
+                  <div class="col">
+                    <div class="form-group">
+                      <label>od</label>
+                      <input
+                        type="time"
+                        formControlName="employeeWorkingHoursFrom{{day}}"
+                        />
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="form-group">
+                      <label>do </label>
+                      <input
+                        type="time"
+                        formControlName="employeeWorkingHoursTo{{day}}"
+                        />
+                    </div>
+                  </div>
+                </div>
+              </span>
+            </div>
+            <div class="form-group" *ngIf="!nondefaultEmployeeWorkingHours">
+              <div class="row">
+                <div class="col">
+                  <label>Poniedziałek - piątek</label>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <label>od</label>
+                    <input
+                      type="time"
+                      formControlName="employeeWorkingHoursFrom"
+                      />
+                    <app-validation
+                    [control]="formControls.employeeWorkingHoursFrom"
+                    [submit]="submit"
+                    [requiredMessage]="'Godziny pracy są wymagane'"
+                    >
+                    </app-validation>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <label>do </label>
+                    <input
+                      type="time"
+                      formControlName="employeeWorkingHoursTo"
+                      />
+                    <app-validation
+                    [control]="formControls.employeeWorkingHoursTo"
+                    [submit]="submit"
+                    [requiredMessage]="'Godziny pracy są wymagane'"
+                    >
+                    </app-validation>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="this.submit && !areEmployeeHoursCorrect()" class="alert alert-danger validation-error">Godziny od nie mogą być takie same lub późniejsze niż godziny do.</div>
+            <h3 class="text-muted">Dane ośrodka</h3>
+            <div class="form-group">
+              <label>Województwo</label>
+              <ng-select
+              formControlName="organisationAddressVoivodeship"
+              [items]="voivodeships"
+              [multiple]="false"
+              bindLabel="name"
+              [selectableGroup]="true"
+              [selectableGroupAsModel]="false"
+              [closeOnSelect]="false"
+              notFoundText="Nie znaleziono"
+              bindValue="id"
+              [closeOnSelect]="true"
+              >
+              <ng-template
+                ng-optgroup-tmp
+                let-item="item"
+                let-item$="item$"
+                let-index="index"
+                >
+                <input
+                  id="item-{{ index }}"
+                  type="checkbox"
+                  formControlName="prodCode"
+                  />
+                {{ item.name | uppercase }}
+              </ng-template>
               </ng-select>
               <app-validation
-                [control]="formControls.addressVoivodeship"
-                [submit]="submit"
-                [requiredMessage]="'Województwo jest wymagane'"
+              [control]="formControls.organisationAddressVoivodeship"
+              [submit]="submit"
+              [requiredMessage]="'Województwo jest wymagane'"
               >
               </app-validation>
             </div>
@@ -157,18 +507,18 @@
                 <div class="form-group">
                   <label>Ulica</label>
                   <input
-                    formControlName="addressStreet"
+                    formControlName="organisationAddressStreet"
                     class="form-control"
                     placeholder="Ulica"
                     type="text"
-                  />
+                    />
                   <app-validation
-                    [control]="formControls.addressStreet"
-                    [submit]="submit"
-                    [requiredMessage]="'Ulica jest wymagana'"
-                    [minLengthMessage]="
-                      'Ulica powinna skladać się z przynajmniej dwóch znaków'
-                    "
+                  [control]="formControls.organisationAddressStreet"
+                  [submit]="submit"
+                  [requiredMessage]="'Ulica jest wymagana'"
+                  [minLengthMessage]="
+                  'Ulica powinna skladać się z przynajmniej dwóch znaków'
+                  "
                   >
                   </app-validation>
                 </div>
@@ -177,16 +527,16 @@
                 <div class="form-group">
                   <label>Numer</label>
                   <input
-                    formControlName="addressNumber"
+                    formControlName="organisationAddressNumber"
                     class="form-control"
                     placeholder="Numer"
                     type="text"
-                  />
+                    />
                   <app-validation
-                    [control]="formControls.addressNumber"
-                    [submit]="submit"
-                    [requiredMessage]="'Numer jest wymagany'"
-                    [minLengthMessage]="'Podano nieprawidłowy numer'"
+                  [control]="formControls.organisationAddressNumber"
+                  [submit]="submit"
+                  [requiredMessage]="'Numer jest wymagany'"
+                  [minLengthMessage]="'Podano nieprawidłowy numer'"
                   >
                   </app-validation>
                 </div>
@@ -195,611 +545,611 @@
             <div class="form-group">
               <label>Miasto</label>
               <input
-                formControlName="addressCity"
+                formControlName="organisationAddressCity"
                 class="form-control"
                 placeholder="Miasto"
                 type="text"
-              />
+                />
               <app-validation
-                [control]="formControls.addressCity"
-                [submit]="submit"
-                [requiredMessage]="'Miasto jest wymagane'"
-                [minLengthMessage]="
-                  'Miasto powinno skladać się z przynajmniej dwóch znaków'
-                "
+              [control]="formControls.organisationAddressCity"
+              [submit]="submit"
+              [requiredMessage]="'Miasto jest wymagane'"
+              [minLengthMessage]="
+              'Miasto powinno skladać się z przynajmniej dwóch znaków'
+              "
               >
               </app-validation>
             </div>
             <div class="form-group">
               <label>Kod pocztowy</label>
               <input
-                formControlName="addressCode"
+                formControlName="organisationAddressCode"
                 class="form-control"
                 placeholder="Kod pocztowy"
                 type="text"
-              />
+                />
               <app-validation
-                [control]="formControls.addressCode"
-                [submit]="submit"
-                [requiredMessage]="'Kod pocztowy jest wymagany'"
-                [invalidAddressCodeMessage]="
-                  'Kod pocztowy powinien być postaci dd-ddd, na przykład 00-950'
-                "
+              [control]="formControls.organisationAddressCode"
+              [submit]="submit"
+              [requiredMessage]="'Kod pocztowy jest wymagany'"
+              [invalidAddressCodeMessage]="
+              'Kod pocztowy powinien być postaci dd-ddd, na przykład 00-950'
+              "
               >
               </app-validation>
             </div>
             <div class="form-group">
               <label>Email</label>
               <input
-                formControlName="email"
+                formControlName="organisationEmail"
                 class="form-control"
                 placeholder="Email"
                 type="email"
-              />
+                />
               <app-validation
-                [control]="formControls.email"
-                [submit]="submit"
-                [requiredMessage]="'Email jest wymagany'"
-                [invalidEmailMessage]="'Podano nieprawidłowy email'"
+              [control]="formControls.organisationEmail"
+              [submit]="submit"
+              [requiredMessage]="'Email jest wymagany'"
+              [invalidEmailMessage]="'Podano nieprawidłowy email'"
               >
               </app-validation>
             </div>
             <div class="form-group">
               <label>Numer telefonu</label>
               <input
-                formControlName="phone"
+                formControlName="organisationPhone"
                 class="form-control"
                 placeholder="Numer telefonu"
                 type="tel"
-              />
+                />
               <app-validation
-                [control]="formControls.phone"
-                [submit]="submit"
-                [requiredMessage]="'Numer telefonu jest wymagany'"
-                [invalidPhoneMessage]="
-                  'Numer telefonu powinien być postaci +<numer kierunkowy><numer>, na przykład +48123321231'
-                "
+              [control]="formControls.organisationPhone"
+              [submit]="submit"
+              [requiredMessage]="'Numer telefonu jest wymagany'"
+              [invalidPhoneMessage]="
+              'Numer telefonu powinien być postaci +
+              <numer kierunkowy>
+              <numer>
+              , na przykład +48123321231'
+              "
               >
               </app-validation>
             </div>
             <div class="form-group">
-              <label>Hasło</label>
+              <label>Numer identyfikacji podatkowej (NIP)</label>
               <input
-                formControlName="password"
+                formControlName="organisationNip"
                 class="form-control"
-                placeholder="Hasło"
-                type="password"
-              />
+                placeholder="Numer identyfikacji podatkowej (NIP)"
+                />
               <app-validation
-                [control]="formControls.password"
-                [submit]="submit"
-                [requiredMessage]="'Hasło jest wymagane'"
-                [minLengthMessage]="
-                  'Hasło powinno skladać się z przynajmniej ośmiu znaków'
-                "
+              [control]="formControls.organisationNip"
+              [submit]="submit"
+              [requiredMessage]="'Numer identyfikacji podatkowej (NIP) jest wymagany'"
+              [invalidNipMessage]="
+              'NIP powinien składać się z dziesięciu cyfr'
+              "
               >
               </app-validation>
             </div>
-            <div *ngIf="formType.name === 'student'">
-              <div class="form-group">
-                <label>Numer profilu kandydata na kierowcę (PKK)</label>
-                <input
-                  formControlName="pkk"
-                  class="form-control"
-                  placeholder="Numer profilu kandydata na kierowcę (PKK)"
-                  type="text"
-                />
-                <app-validation
-                  [control]="formControls.pkk"
-                  [submit]="submit"
-                  [requiredMessage]="
-                    'Numer profilu kandydata na kierowcę jest wymagany'
-                  "
-                  [invalidPKKMessage]="
-                    'Numer profilu kandydata na kierowcę powinien skladać się z dwudziestu cyfr'
-                  "
-                >
-                </app-validation>
-              </div>
-              <div class="form-group">
-                <label>Ośrodek</label>
-                <ng-select
-                  formControlName="studentOrganisation"
-                  [items]="organisations"
-                  [multiple]="false"
-                  bindLabel="name"
-                  [selectableGroup]="true"
-                  [selectableGroupAsModel]="false"
-                  [closeOnSelect]="false"
-                  notFoundText="Nie znaleziono"
-                  bindValue="uuid"
-                  [closeOnSelect]="true"
-                >
-                  <ng-template
-                    ng-optgroup-tmp
-                    let-item="item"
-                    let-item$="item$"
-                    let-index="index"
-                  >
-                    <input
-                      id="item-{{ index }}"
-                      type="checkbox"
-                      formControlName="prodCode"
+            <div class="row">
+              <div class="col">
+                <div class="form-group">
+                  <label>Nazwa ośrodka</label>
+                  <input
+                    formControlName="organisationName"
+                    class="form-control"
+                    placeholder="Nazwa ośrodka"
+                    type="text"
                     />
-                    {{ item.name | uppercase }}
-                  </ng-template>
-                </ng-select>
-                <app-validation
-                  [control]="formControls.studentOrganisation"
+                  <app-validation
+                  [control]="formControls.organisationName"
                   [submit]="submit"
-                  [requiredMessage]="'Ośrodek jest wymagany'"
-                >
-                </app-validation>
+                  [requiredMessage]="'Nazwa ośrodka jest wymagana'"
+                  [minLengthMessage]="
+                  'Nazwa ośrodka powinna skladać się z przynajmniej dwóch znaków'
+                  "
+                  >
+                  </app-validation>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-group">
+                  <label>Domyślna cena kursu (w zł)</label>
+                  <input
+                    formControlName="defaultBilling"
+                    class="form-control"
+                    placeholder="Domyślna cena kursu (w zł)"
+                    type="number"
+                    />
+                  <app-validation
+                  [control]="formControls.defaultBilling"
+                  [submit]="submit"
+                  [requiredMessage]="'Domyślna cena kursu jest wymagana'"
+                  [minMessage]="
+                  'Wartość powinna mieścić się w zakresie 1 - 10000'
+                  "
+                  [maxMessage]="
+                  'Wartość powinna mieścić się w zakresie 1 - 10000'
+                  "
+                  >
+                  </app-validation>
+                </div>
               </div>
             </div>
-            <div *ngIf="formType.name === 'owner'">
-            <h3 class="text-muted">Dane ośrodka</h3>
-              <div class="form-group">
-                <label>Województwo</label>
-                <ng-select
-                  formControlName="organisationAddressVoivodeship"
-                  [items]="voivodeships"
-                  [multiple]="false"
-                  bindLabel="name"
-                  [selectableGroup]="true"
-                  [selectableGroupAsModel]="false"
-                  [closeOnSelect]="false"
-                  notFoundText="Nie znaleziono"
-                  bindValue="id"
-                  [closeOnSelect]="true"
+            <div class="form-group">
+              <label>Kategorie oferowane przez ośrodek</label>
+              <ng-select
+              formControlName="organisationCategories"
+              [items]="globalCategories"
+              [multiple]="true"
+              bindLabel="name"
+              [selectableGroup]="true"
+              [selectableGroupAsModel]="false"
+              [closeOnSelect]="false"
+              notFoundText="Nie znaleziono"
+              bindValue="id"
+              [closeOnSelect]="true"
+              >
+              <ng-template
+                ng-optgroup-tmp
+                let-item="item"
+                let-item$="item$"
+                let-index="index"
                 >
-                  <ng-template
-                    ng-optgroup-tmp
-                    let-item="item"
-                    let-item$="item$"
-                    let-index="index"
-                  >
-                    <input
-                      id="item-{{ index }}"
-                      type="checkbox"
-                      formControlName="prodCode"
-                    />
-                    {{ item.name | uppercase }}
-                  </ng-template>
-                </ng-select>
-                <app-validation
-                  [control]="formControls.organisationAddressVoivodeship"
-                  [submit]="submit"
-                  [requiredMessage]="'Województwo jest wymagane'"
-                >
-                </app-validation>
-              </div>
-              <div class="row">
-                <div class="col">
-                  <div class="form-group">
-                    <label>Ulica</label>
-                    <input
-                      formControlName="organisationAddressStreet"
-                      class="form-control"
-                      placeholder="Ulica"
-                      type="text"
-                    />
-                    <app-validation
-                      [control]="formControls.organisationAddressStreet"
-                      [submit]="submit"
-                      [requiredMessage]="'Ulica jest wymagana'"
-                      [minLengthMessage]="
-                        'Ulica powinna skladać się z przynajmniej dwóch znaków'
-                      "
-                    >
-                    </app-validation>
-                  </div>
-                </div>
-                <div class="col">
-                  <div class="form-group">
-                    <label>Numer</label>
-                    <input
-                      formControlName="organisationAddressNumber"
-                      class="form-control"
-                      placeholder="Numer"
-                      type="text"
-                    />
-                    <app-validation
-                      [control]="formControls.organisationAddressNumber"
-                      [submit]="submit"
-                      [requiredMessage]="'Numer jest wymagany'"
-                      [minLengthMessage]="'Podano nieprawidłowy numer'"
-                    >
-                    </app-validation>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Miasto</label>
                 <input
-                  formControlName="organisationAddressCity"
-                  class="form-control"
-                  placeholder="Miasto"
-                  type="text"
-                />
-                <app-validation
-                  [control]="formControls.organisationAddressCity"
-                  [submit]="submit"
-                  [requiredMessage]="'Miasto jest wymagane'"
-                  [minLengthMessage]="
-                    'Miasto powinno skladać się z przynajmniej dwóch znaków'
-                  "
-                >
-                </app-validation>
-              </div>
-              <div class="form-group">
-                <label>Kod pocztowy</label>
-                <input
-                  formControlName="organisationAddressCode"
-                  class="form-control"
-                  placeholder="Kod pocztowy"
-                  type="text"
-                />
-                <app-validation
-                  [control]="formControls.organisationAddressCode"
-                  [submit]="submit"
-                  [requiredMessage]="'Kod pocztowy jest wymagany'"
-                  [invalidAddressCodeMessage]="
-                    'Kod pocztowy powinien być postaci dd-ddd, na przykład 00-950'
-                  "
-                >
-                </app-validation>
-              </div>
-              <div class="form-group">
-                <label>Email</label>
-                <input
-                  formControlName="organisationEmail"
-                  class="form-control"
-                  placeholder="Email"
-                  type="email"
-                />
-                <app-validation
-                  [control]="formControls.organisationEmail"
-                  [submit]="submit"
-                  [requiredMessage]="'Email jest wymagany'"
-                  [invalidEmailMessage]="'Podano nieprawidłowy email'"
-                >
-                </app-validation>
-              </div>
-              <div class="form-group">
-                <label>Numer telefonu</label>
-                <input
-                  formControlName="organisationPhone"
-                  class="form-control"
-                  placeholder="Numer telefonu"
-                  type="tel"
-                />
-                <app-validation
-                  [control]="formControls.organisationPhone"
-                  [submit]="submit"
-                  [requiredMessage]="'Numer telefonu jest wymagany'"
-                  [invalidPhoneMessage]="
-                    'Numer telefonu powinien być postaci +<numer kierunkowy><numer>, na przykład +48123321231'
-                  "
-                >
-                </app-validation>
-              </div>
-              <div class="form-group">
-                <label>Numer identyfikacji podatkowej (NIP)</label>
-                <input
-                  formControlName="organisationNip"
-                  class="form-control"
-                  placeholder="Numer identyfikacji podatkowej (NIP)"
-                />
-                <app-validation
-                  [control]="formControls.organisationNip"
-                  [submit]="submit"
-                  [requiredMessage]="'Numer identyfikacji podatkowej (NIP) jest wymagany'"
-                  [invalidNipMessage]="
-                    'NIP powinien składać się z dziesięciu cyfr'
-                  "
-                >
-                </app-validation>
-              </div>
-              <div class="row">
-                <div class="col">
-                  <div class="form-group">
-                    <label>Nazwa ośrodka</label>
-                    <input
-                      formControlName="organisationName"
-                      class="form-control"
-                      placeholder="Nazwa ośrodka"
-                      type="text"
-                    />
-                    <app-validation
-                      [control]="formControls.organisationName"
-                      [submit]="submit"
-                      [requiredMessage]="'Nazwa ośrodka jest wymagana'"
-                      [minLengthMessage]="
-                        'Nazwa ośrodka powinna skladać się z przynajmniej dwóch znaków'
-                      "
-                    >
-                    </app-validation>
-                  </div>
-                </div>
-                <div class="col">
-                  <div class="form-group">
-                    <label>Domyślna cena kursu (w zł)</label>
-                    <input
-                      formControlName="defaultBilling"
-                      class="form-control"
-                      placeholder="Domyślna cena kursu (w zł)"
-                      type="number"
-                    />
-                    <app-validation
-                      [control]="formControls.defaultBilling"
-                      [submit]="submit"
-                      [requiredMessage]="'Domyślna cena kursu jest wymagana'"
-                      [minMessage]="
-                        'Wartość powinna mieścić się w zakresie 1 - 10000'
-                      "
-                      [maxMessage]="
-                        'Wartość powinna mieścić się w zakresie 1 - 10000'
-                      "
-                    >
-                    </app-validation>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Kategorie oferowane przez ośrodek</label>
-                <ng-select
-                  formControlName="organisationCategories"
-                  [items]="globalCategories"
-                  [multiple]="true"
-                  bindLabel="name"
-                  [selectableGroup]="true"
-                  [selectableGroupAsModel]="false"
-                  [closeOnSelect]="false"
-                  notFoundText="Nie znaleziono"
-                  bindValue="id"
-                  [closeOnSelect]="true"
-                >
-                  <ng-template
-                    ng-optgroup-tmp
-                    let-item="item"
-                    let-item$="item$"
-                    let-index="index"
-                  >
-                    <input
-                      id="item-{{ uuid }}"
-                      type="checkbox"
-                      formControlName="prodCode"
-                    />
-                    {{ item.name | uppercase }}
-                  </ng-template>
-                </ng-select>
-                <app-validation
-                  [control]="formControls.organisationCategories"
-                  [submit]="submit"
-                  [requiredMessage]="'Wybierz conajmniej jedną z kategorii'"
-                >
-                </app-validation>
-              </div>
-              <div class="row">
-                <div class="col">
-                  <div class="form-group">
-                    <label>Godziny pracy ośrodka od</label>
-                    <input
-                      type="time"
-                      formControlName="organisationWorkingHoursFrom"
-                    />
-                    <app-validation
-                      [control]="formControls.organisationWorkingHoursFrom"
-                      [submit]="submit"
-                      [requiredMessage]="'Godziny pracy są wymagane'"
-                    >
-                    </app-validation>
-                  </div>
-                </div>
-                <div class="col">
-                  <div class="form-group">
-                    <label>Godziny pracy ośrodka do</label>
-                    <input
-                      type="time"
-                      formControlName="organisationWorkingHoursTo"
-                    />
-                    <app-validation
-                      [control]="formControls.organisationWorkingHoursTo"
-                      [submit]="submit"
-                      [requiredMessage]="'Godziny pracy są wymagane'"
-                    >
-                    </app-validation>
-                  </div>
-                </div>
-              </div>
-              <div *ngIf="this.submit && !areHoursCorrect()" class="alert alert-danger validation-error">Godziny od nie mogą być późniejsze niż godziny do.</div>
+                  id="item-{{ uuid }}"
+                  type="checkbox"
+                  formControlName="prodCode"
+                  />
+                {{ item.name | uppercase }}
+              </ng-template>
+              </ng-select>
+              <app-validation
+              [control]="formControls.organisationCategories"
+              [submit]="submit"
+              [requiredMessage]="'Wybierz conajmniej jedną z kategorii'"
+              >
+              </app-validation>
             </div>
-            <div *ngIf="formType.name === 'employee'">
-              <div class="form-group">
-                <label>Stanowisko</label>
-                <input
-                  formControlName="position"
-                  class="form-control"
-                  placeholder="Stanowisko"
-                  type="text"
-                />
-                <app-validation
-                  [control]="formControls.position"
-                  [submit]="submit"
-                  [requiredMessage]="'Stanowisko jest wymagane'"
-                  [minLengthMessage]="
-                    'Stanowisko powinno skladać się z przynajmniej dwóch znaków'
-                  "
-                >
-                </app-validation>
+            <div class="row">
+              <div class="col">
+                <div class="form-group">
+                  <label>Godziny pracy ośrodka</label>
+                </div>
               </div>
-              <div class="row">
-                <div class="col">
-                  <div class="form-group">
-                    <label>Instruktor</label>
-                    <div class="custom-control custom-checkbox">
-                      <input
-                        [checked]="instructorCheckbox"
-                        (change)="instructorCheckbox = !instructorCheckbox"
-                        id="instructorCheckbox"
-                        class="custom-control-input"
-                        type="checkbox"
-                      />
-                      <label
-                        class="custom-control-label"
-                        for="instructorCheckbox"
-                        >Tak</label
+              <div class="col">
+                <div class="form-group">
+                  <div class="custom-control custom-checkbox">
+                    <input
+                    [checked]="nondefaultOrganisationWorkingHours"
+                    (change)="nondefaultOrganisationWorkingHours = !nondefaultOrganisationWorkingHours"
+                    id="nondefaultOrganisationWorkingHours"
+                    class="custom-control-input"
+                    type="checkbox"
+                    />
+                    <label
+                      class="custom-control-label"
+                      for="nondefaultOrganisationWorkingHours"
+                      >Niestandardowe godziny pracy</label
                       >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" *ngIf="nondefaultOrganisationWorkingHours">
+              <div class="form-group">
+                <label>Dni pracy</label>
+                <ng-select
+                formControlName="organisationWorkingDays"
+                [items]="days"
+                [multiple]="true"
+                bindLabel="name"
+                [selectableGroup]="true"
+                [selectableGroupAsModel]="false"
+                [closeOnSelect]="false"
+                notFoundText="Nie znaleziono"
+                bindValue="id"
+                [closeOnSelect]="true"
+                (change)="onWorkingDaysChange('organisation', formControls.organisationWorkingDays.value)"
+                >
+                <ng-template
+                  ng-optgroup-tmp
+                  let-item="item"
+                  let-item$="item$"
+                  let-index="index"
+                  >
+                  <input
+                    id="item-{{ index }}"
+                    type="checkbox"
+                    formControlName="prodCode"
+                    />
+                  {{ item.name | uppercase }}
+                </ng-template>
+                </ng-select>
+                <app-validation
+                [control]="formControls.organisationWorkingDays"
+                [submit]="submit"
+                [requiredMessage]="'Wybierz co najmniej jeden dzień'"
+                >
+                </app-validation>
+              </div>
+              <span *ngFor="let day of formControls.organisationWorkingDays.value">
+                <div class="row">
+                  <div class="col">
+                    <label>{{calendarService.getDayName(day)}}</label>
+                  </div>
+                  <div class="col">
+                    <div class="form-group">
+                      <label>od</label>
+                      <input
+                        type="time"
+                        formControlName="organisationWorkingHoursFrom{{day}}"
+                        />
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="form-group">
+                      <label>do </label>
+                      <input
+                        type="time"
+                        formControlName="organisationWorkingHoursTo{{day}}"
+                        />
                     </div>
                   </div>
                 </div>
+              </span>
+            </div>
+            <div class="form-group" *ngIf="!nondefaultOrganisationWorkingHours">
+              <div class="row">
                 <div class="col">
-                  <div class="form-group" *ngIf="instructorCheckbox">
-                    <label>Numer uprawnień instruktora</label>
+                  <label>Poniedziałek - piątek</label>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <label>od</label>
                     <input
-                      formControlName="instructorNumber"
-                      class="form-control"
-                      placeholder="Numer uprawnień instruktora"
-                      type="text"
-                      [required]="instructorCheckbox"
-                    />
+                      type="time"
+                      formControlName="organisationWorkingHoursFrom"
+                      />
                     <app-validation
-                      [control]="formControls.instructorNumber"
-                      [submit]="submit"
-                      [requiredMessage]="'Numer uprawnień jest wymagany'"
-                      [invalidIRNMessage]="
-                        'Numer uprawnień powinien składać się z 2-3 liter i 4 cyfr, na przykład SMI0112'
-                      "
+                    [control]="formControls.organisationWorkingHoursFrom"
+                    [submit]="submit"
+                    [requiredMessage]="'Godziny pracy są wymagane'"
+                    >
+                    </app-validation>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <label>do </label>
+                    <input
+                      type="time"
+                      formControlName="organisationWorkingHoursTo"
+                      />
+                    <app-validation
+                    [control]="formControls.organisationWorkingHoursTo"
+                    [submit]="submit"
+                    [requiredMessage]="'Godziny pracy są wymagane'"
                     >
                     </app-validation>
                   </div>
                 </div>
               </div>
+            </div>
+            <div *ngIf="this.submit && !areOrganisationHoursCorrect()" class="alert alert-danger validation-error">Godziny od nie mogą być takie same lub późniejsze niż godziny do.</div>
+          </div>
+          <div *ngIf="formType.name === 'employee'">
+            <div class="row">
+              <div class="col">
+                <div class="form-group">
+                  <label>Godziny pracy</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-group">
+                  <div class="custom-control custom-checkbox">
+                    <input
+                    [checked]="nondefaultEmployeeWorkingHours"
+                    (change)="nondefaultEmployeeWorkingHours = !nondefaultEmployeeWorkingHours"
+                    id="nondefaultEmployeeWorkingHours"
+                    class="custom-control-input"
+                    type="checkbox"
+                    />
+                    <label
+                      class="custom-control-label"
+                      for="nondefaultEmployeeWorkingHours"
+                      >Niestandardowe godziny pracy</label
+                      >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" *ngIf="nondefaultEmployeeWorkingHours">
               <div class="form-group">
-                <label>Ośrodek</label>
+                <label>Dni pracy</label>
                 <ng-select
-                  formControlName="organisation"
-                  [items]="organisations"
-                  [multiple]="false"
-                  bindLabel="name"
-                  [selectableGroup]="true"
-                  [selectableGroupAsModel]="false"
-                  [closeOnSelect]="false"
-                  notFoundText="Nie znaleziono"
-                  bindValue="uuid"
-                  [closeOnSelect]="true"
-                  (change)="onOrganisationChange($event)"
+                formControlName="employeeWorkingDays"
+                [items]="days"
+                [multiple]="true"
+                bindLabel="name"
+                [selectableGroup]="true"
+                [selectableGroupAsModel]="false"
+                [closeOnSelect]="false"
+                notFoundText="Nie znaleziono"
+                bindValue="id"
+                [closeOnSelect]="true"
+                (change)="onWorkingDaysChange('employee', formControls.employeeWorkingDays.value)"
                 >
-                  <ng-template
-                    ng-optgroup-tmp
-                    let-item="item"
-                    let-item$="item$"
-                    let-index="index"
+                <ng-template
+                  ng-optgroup-tmp
+                  let-item="item"
+                  let-item$="item$"
+                  let-index="index"
                   >
-                    <input
-                      id="item-{{ index }}"
-                      type="checkbox"
-                      formControlName="prodCode"
+                  <input
+                    id="item-{{ index }}"
+                    type="checkbox"
+                    formControlName="prodCode"
                     />
-                    {{ item.name | uppercase }}
-                  </ng-template>
+                  {{ item.name | uppercase }}
+                </ng-template>
                 </ng-select>
                 <app-validation
-                  [control]="formControls.organisation"
-                  [submit]="submit"
-                  [requiredMessage]="'Ośrodek jest wymagany'"
+                [control]="formControls.employeeWorkingDays"
+                [submit]="submit"
+                [requiredMessage]="'Wybierz co najmniej jeden dzień'"
                 >
                 </app-validation>
+              </div>
+              <span *ngFor="let day of formControls.employeeWorkingDays.value">
+                <div class="row">
+                  <div class="col">
+                    <label>{{calendarService.getDayName(day)}}</label>
+                  </div>
+                  <div class="col">
+                    <div class="form-group">
+                      <label>od</label>
+                      <input
+                        type="time"
+                        formControlName="employeeWorkingHoursFrom{{day}}"
+                        />
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="form-group">
+                      <label>do </label>
+                      <input
+                        type="time"
+                        formControlName="employeeWorkingHoursTo{{day}}"
+                        />
+                    </div>
+                  </div>
+                </div>
+              </span>
+            </div>
+            <div class="form-group" *ngIf="!nondefaultEmployeeWorkingHours">
+              <div class="row">
+                <div class="col">
+                  <label>Poniedziałek - piątek</label>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <label>od</label>
+                    <input
+                      type="time"
+                      formControlName="employeeWorkingHoursFrom"
+                      />
+                    <app-validation
+                    [control]="formControls.employeeWorkingHoursFrom"
+                    [submit]="submit"
+                    [requiredMessage]="'Godziny pracy są wymagane'"
+                    >
+                    </app-validation>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group">
+                    <label>do </label>
+                    <input
+                      type="time"
+                      formControlName="employeeWorkingHoursTo"
+                      />
+                    <app-validation
+                    [control]="formControls.employeeWorkingHoursTo"
+                    [submit]="submit"
+                    [requiredMessage]="'Godziny pracy są wymagane'"
+                    >
+                    </app-validation>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="form-group" *ngIf="instructorCheckbox && isOrganisationSelected()">
-                <label>Kategorie instruktora</label>
-                <ng-select
-                  formControlName="instructorCategories"
-                  [items]="organisationCategories"
-                  [multiple]="true"
-                  bindLabel="name"
-                  [selectableGroup]="true"
-                  [selectableGroupAsModel]="false"
-                  [closeOnSelect]="false"
-                  notFoundText="Nie znaleziono"
-                  bindValue="id"
-                  [closeOnSelect]="true"
-                >
-                  <ng-template
-                    ng-optgroup-tmp
-                    let-item="item"
-                    let-item$="item$"
-                    let-index="index"
-                  >
-                    <input
-                      id="item-{{ uuid }}"
-                      type="checkbox"
-                      formControlName="prodCode"
-                    />
-                    {{ item.name | uppercase }}
-                  </ng-template>
-                </ng-select>
-                <app-validation
-                  [control]="formControls.instructorCategories"
-                  [submit]="submit"
-                  [requiredMessage]="'Wybierz conajmniej jedną z kategorii'"
-                >
-                </app-validation>
-              </div>
+            <div *ngIf="this.submit && !areEmployeeHoursCorrect()" class="alert alert-danger validation-error">Godziny od nie mogą być takie same lub późniejsze niż godziny do.</div>
             <div class="form-group">
-              <label>Zgoda</label>
-              <div class="custom-control custom-checkbox">
-                <input
-                  formControlName="privacyPolicyCheckbox"
-                  id="privacyPolicyCheckboxId"
-                  class="custom-control-input"
-                  type="checkbox"
+              <label>Stanowisko</label>
+              <input
+                formControlName="position"
+                class="form-control"
+                placeholder="Stanowisko"
+                type="text"
                 />
-                <label
-                  class="custom-control-label"
-                  for="privacyPolicyCheckboxId"
-                  >Akceptuję <a href="#!">Politykę Prywatności</a></label
-                >
-              </div>
               <app-validation
-                [control]="formControls.privacyPolicyCheckbox"
-                [submit]="submit"
-                [requiredMessage]="'Zgoda jest wymagana'"
+              [control]="formControls.position"
+              [submit]="submit"
+              [requiredMessage]="'Stanowisko jest wymagane'"
+              [minLengthMessage]="
+              'Stanowisko powinno skladać się z przynajmniej dwóch znaków'
+              "
               >
               </app-validation>
+            </div>
+            <div class="row">
+              <div class="col">
+                <div class="form-group">
+                  <label>Instruktor</label>
+                  <div class="custom-control custom-checkbox">
+                    <input
+                    [checked]="instructorCheckbox"
+                    (change)="instructorCheckbox = !instructorCheckbox"
+                    id="instructorCheckbox"
+                    class="custom-control-input"
+                    type="checkbox"
+                    />
+                    <label
+                      class="custom-control-label"
+                      for="instructorCheckbox"
+                      >Tak</label
+                      >
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-group" *ngIf="instructorCheckbox">
+                  <label>Numer uprawnień instruktora</label>
+                  <input
+                    formControlName="instructorNumber"
+                    class="form-control"
+                    placeholder="Numer uprawnień instruktora"
+                    type="text"
+                    [required]="instructorCheckbox"
+                    />
+                  <app-validation
+                  [control]="formControls.instructorNumber"
+                  [submit]="submit"
+                  [requiredMessage]="'Numer uprawnień jest wymagany'"
+                  [invalidIRNMessage]="
+                  'Numer uprawnień powinien składać się z 2-3 liter i 4 cyfr, na przykład SMI0112'
+                  "
+                  >
+                  </app-validation>
+                </div>
+              </div>
             </div>
             <div class="form-group">
-              <label>Potwierdź, że nie jesteś robotem</label>
-              <re-captcha formControlName="captcha" required></re-captcha>
+              <label>Ośrodek</label>
+              <ng-select
+              formControlName="organisation"
+              [items]="organisations"
+              [multiple]="false"
+              bindLabel="name"
+              [selectableGroup]="true"
+              [selectableGroupAsModel]="false"
+              [closeOnSelect]="false"
+              notFoundText="Nie znaleziono"
+              bindValue="uuid"
+              [closeOnSelect]="true"
+              (change)="onOrganisationChange($event)"
+              >
+              <ng-template
+                ng-optgroup-tmp
+                let-item="item"
+                let-item$="item$"
+                let-index="index"
+                >
+                <input
+                  id="item-{{ index }}"
+                  type="checkbox"
+                  formControlName="prodCode"
+                  />
+                {{ item.name | uppercase }}
+              </ng-template>
+              </ng-select>
               <app-validation
-                [control]="formControls.captcha"
-                [submit]="submit"
-                [requiredMessage]="'Potwierdź, że nie jesteś robotem'"
+              [control]="formControls.organisation"
+              [submit]="submit"
+              [requiredMessage]="'Ośrodek jest wymagany'"
               >
               </app-validation>
             </div>
-            <div
-              *ngIf="invalidCredentials && responseErrorMessage"
-              class="alert alert-danger validation-error"
+          </div>
+          <div class="form-group" *ngIf="instructorCheckbox && isOrganisationSelected()">
+            <label>Kategorie instruktora</label>
+            <ng-select
+            formControlName="instructorCategories"
+            [items]="organisationCategories"
+            [multiple]="true"
+            bindLabel="name"
+            [selectableGroup]="true"
+            [selectableGroupAsModel]="false"
+            [closeOnSelect]="false"
+            notFoundText="Nie znaleziono"
+            bindValue="id"
+            [closeOnSelect]="true"
             >
-              {{ responseErrorMessage }}
-            </div>
-            <div class="text-center">
-              <button
-                [disabled]="loading"
-                (click)="onSubmit()"
-                class="btn btn-primary my-4"
-                type="submit"
+            <ng-template
+              ng-optgroup-tmp
+              let-item="item"
+              let-item$="item$"
+              let-index="index"
               >
-                <span
-                  *ngIf="loading"
-                  class="spinner-border spinner-border-sm mr-1"
-                ></span>
-                Stwórz konto
-              </button>
+              <input
+                id="item-{{ uuid }}"
+                type="checkbox"
+                formControlName="prodCode"
+                />
+              {{ item.name | uppercase }}
+            </ng-template>
+            </ng-select>
+            <app-validation
+            [control]="formControls.instructorCategories"
+            [submit]="submit"
+            [requiredMessage]="'Wybierz co najmniej jedną z kategorii'"
+            >
+            </app-validation>
+          </div>
+          <div class="form-group">
+            <label>Zgoda</label>
+            <div class="custom-control custom-checkbox">
+              <input
+                formControlName="privacyPolicyCheckbox"
+                id="privacyPolicyCheckboxId"
+                class="custom-control-input"
+                type="checkbox"
+                />
+              <label
+                class="custom-control-label"
+                for="privacyPolicyCheckboxId"
+                >Akceptuję <a href="#!">Politykę Prywatności</a></label
+                >
             </div>
+            <app-validation
+            [control]="formControls.privacyPolicyCheckbox"
+            [submit]="submit"
+            [requiredMessage]="'Zgoda jest wymagana'"
+            >
+            </app-validation>
+          </div>
+          <div class="form-group">
+            <label>Potwierdź, że nie jesteś robotem</label>
+            <re-captcha formControlName="captcha" required></re-captcha>
+            <app-validation
+            [control]="formControls.captcha"
+            [submit]="submit"
+            [requiredMessage]="'Potwierdź, że nie jesteś robotem'"
+            >
+            </app-validation>
+          </div>
+          <div
+            *ngIf="invalidCredentials && responseErrorMessage"
+            class="alert alert-danger validation-error"
+            >
+            {{ responseErrorMessage }}
+          </div>
+          <div class="text-center">
+            <button
+            [disabled]="loading"
+            (click)="onSubmit()"
+            class="btn btn-primary my-4"
+            type="submit"
+            >
+            <span
+              *ngIf="loading"
+              class="spinner-border spinner-border-sm mr-1"
+              ></span>
+            Stwórz konto
+            </button>
+          </div>
           </form>
         </div>
       </div>

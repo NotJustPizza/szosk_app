@@ -6,12 +6,37 @@ import { Drive } from 'src/app/main/components/drives/models/drive';
 export class CalendarService {
   constructor() {}
 
+  public getPossibleDays() {
+    return [
+      { id: '1', name: 'Poniedziałek' },
+      { id: '2', name: 'Wtorek' },
+      { id: '3', name: 'Środa' },
+      { id: '4', name: 'Czwartek' },
+      { id: '5', name: 'Piątek' },
+      { id: '6', name: 'Sobota' },
+      { id: '0', name: 'Niedziela' }
+    ];
+  }
+
+  public getDayName(id) {
+    return this.getPossibleDays().find(day => day.id === id).name;
+  }
+
   public timeToSeconds(time: string) {
     const timeSplitted = time.split(':');
     const timeHours = parseInt(timeSplitted[0], 10);
     const timeMinutes = parseInt(timeSplitted[1], 10);
     const seconds = timeHours * 3600 + timeMinutes * 60;
     return seconds;
+  }
+
+  public areTimesFollowing(time1, time2) {
+    const time1Splitted = time1.split(':');
+    const time2Splitted = time2.split(':');
+    if (time1Splitted.length < 2 || time2Splitted.length < 2) {
+      return false;
+    }
+    return this.timeToSeconds(time1) < this.timeToSeconds(time2);
   }
 
   public hoursToCalendarFormat(workingHours: WorkingHours[]) {

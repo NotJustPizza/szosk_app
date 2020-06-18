@@ -23,6 +23,8 @@ import { ApiResponseHandlingService } from '../../../../../shared/services/api-r
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {LocationModel} from "../../../../../shared/models/users/location-model";
 import {CategoriesService} from "../../../../../shared/services/categories/categories.service";
+import {CalendarService} from "../../../../../shared/services/calendar-service";
+import {WorkingHours} from "../../../../../main/components/drives/models/working-hours";
 
 @Component({
   selector: 'app-register',
@@ -37,6 +39,9 @@ export class RegisterComponent  extends BaseRegister {
    ]
    },
    { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner, additionalFields: [
+    { name: 'employeeWorkingHoursFrom', control: new FormControl('08:00', Validators.required) },
+    { name: 'employeeWorkingHoursTo', control: new FormControl('16:00', Validators.required) },
+    { name: 'employeeWorkingDays', control: new FormControl(['1', '2', '3', '4', '5'], Validators.required) },
     { name: 'organisationAddressVoivodeship', control: new FormControl('', Validators.required) },
     { name: 'organisationAddressStreet', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'organisationAddressNumber', control: new FormControl('', Validators.required) },
@@ -48,14 +53,18 @@ export class RegisterComponent  extends BaseRegister {
     { name: 'organisationName', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
     { name: 'defaultBilling', control: new FormControl('', [Validators.required, Validators.min(1), Validators.max(10000)]) },
     { name: 'organisationCategories', control: new FormControl('', Validators.required) },
-    { name: 'organisationWorkingHoursFrom', control: new FormControl('', Validators.required) },
-    { name: 'organisationWorkingHoursTo', control: new FormControl('', Validators.required) },
+    { name: 'organisationWorkingHoursFrom', control: new FormControl('08:00', Validators.required) },
+    { name: 'organisationWorkingHoursTo', control: new FormControl('16:00', Validators.required) },
+    { name: 'organisationWorkingDays', control: new FormControl(['1', '2', '3', '4', '5'], Validators.required) },
   ]
    },
    { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSubmitEmployee, additionalFields: [
+    { name: 'employeeWorkingHoursFrom', control: new FormControl('08:00', Validators.required) },
+    { name: 'employeeWorkingHoursTo', control: new FormControl('16:00', Validators.required) },
+    { name: 'employeeWorkingDays', control: new FormControl(['1', '2', '3', '4', '5'], Validators.required) },
+    { name: 'organisationAddressVoivodeship', control: new FormControl('', Validators.required) },
     { name: 'organisation', control: new FormControl('', Validators.required) },
     { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
-    { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
     { name: 'instructorNumber', control: new FormControl('', ValidateIRN) },
     { name: 'instructorCategories', control: new FormControl('', Validators.required) },
   ]
@@ -70,10 +79,12 @@ export class RegisterComponent  extends BaseRegister {
     protected apiResponseHandlingService: ApiResponseHandlingService,
     protected usersService: UsersService,
     protected categoriesService: CategoriesService,
+    protected calendarService: CalendarService,
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
-    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService, usersService, categoriesService, router, route);
+    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService,
+      usersService, categoriesService, calendarService, router, route);
     this.organisationService.getOrganisations().subscribe(organisations => {
       this.organisations = organisations;
       this.route.queryParams.subscribe(param => {
@@ -95,8 +106,13 @@ export class RegisterComponent  extends BaseRegister {
     this.removeAdditionalControls();
     this.formType = this.formTypes.filter(form => form.name === typeName)[0];
     this.addAdditionalControls();
+    if (this.formType.name === 'owner') {
+      this.onWorkingDaysChange('employee', ['1', '2', '3', '4', '5']);
+      this.onWorkingDaysChange('organisation', ['1', '2', '3', '4', '5']);
+    }
     if (this.formType.name === 'employee') {
       this.formControls['instructorCategories'].setValue(null);
+      this.onWorkingDaysChange('employee', ['1', '2', '3', '4', '5']);
     }
     this.loading = false;
     this.invalidCredentials = true;
@@ -146,6 +162,34 @@ export class RegisterComponent  extends BaseRegister {
   }
 
   onSubmitOwner(formControls, authService, user: BaseRegisterModel) {
+    const employeeWorkingHours: WorkingHours[] = [];
+    if (this.nondefaultEmployeeWorkingHours) {
+      for (const day of this.formControls.employeeWorkingDays.value) {
+        const from = this.formControls['employeeWorkingHoursFrom'.concat(day.toString())].value;
+        const to = this.formControls['employeeWorkingHoursTo'.concat(day.toString())].value;
+        employeeWorkingHours.push(new WorkingHours(day, from, to));
+        }
+    } else {
+      for (let i = 1; i < 6; i++) {
+        const from = this.formControls.employeeWorkingHoursFrom.value;
+        const to = this.formControls.employeeWorkingHoursTo.value;
+        employeeWorkingHours.push(new WorkingHours(i, from, to));
+      }
+    }
+    const organisationWorkingHours: WorkingHours[] = [];
+    if (this.nondefaultOrganisationWorkingHours) {
+      for (const day of this.formControls.organisationWorkingDays.value) {
+        const from = this.formControls['organisationWorkingHoursFrom'.concat(day.toString())].value;
+        const to = this.formControls['organisationWorkingHoursTo'.concat(day.toString())].value;
+        organisationWorkingHours.push(new WorkingHours(day, from, to));
+        }
+    } else {
+      for (let i = 1; i < 6; i++) {
+        const from = this.formControls.organisationWorkingHoursFrom.value;
+        const to = this.formControls.organisationWorkingHoursTo.value;
+        organisationWorkingHours.push(new WorkingHours(i, from, to));
+      }
+    }
     const owner: OwnerRegisterModel = new OwnerRegisterModel(
       user,
       formControls.organisationName.value,
@@ -167,12 +211,26 @@ export class RegisterComponent  extends BaseRegister {
   }
 
   onSubmitEmployee(formControls, authService, user: BaseRegisterModel) {
+    const employeeWorkingHours: WorkingHours[] = [];
+    if (this.nondefaultEmployeeWorkingHours) {
+      for (const day of this.formControls.employeeWorkingDays.value) {
+        const from = this.formControls['employeeWorkingHoursFrom'.concat(day.toString())].value;
+        const to = this.formControls['employeeWorkingHoursTo'.concat(day.toString())].value;
+        employeeWorkingHours.push(new WorkingHours(day, from, to));
+        }
+    } else {
+      for (let i = 1; i < 6; i++) {
+        const from = this.formControls.employeeWorkingHoursFrom.value;
+        const to = this.formControls.employeeWorkingHoursTo.value;
+        employeeWorkingHours.push(new WorkingHours(i, from, to));
+      }
+    }
     const employee: EmployeeRegisterModel = new EmployeeRegisterModel(
       user,
       formControls.organisation.value,
       [],
       formControls.position.value,
-      formControls.instructorCheckbox.value,
+      this.instructorCheckbox,
       formControls.instructorNumber.value,
       formControls.instructorCategories.value
     );
@@ -180,17 +238,48 @@ export class RegisterComponent  extends BaseRegister {
       .registerEmployee(employee, formControls.captcha.value);
   }
 
-  public areHoursCorrect(): Boolean {
-    const timeFromSplitted = this.formControls.organisationWorkingHoursFrom.value.split(':');
-    const timeToSplitted = this.formControls.organisationWorkingHoursTo.value.split(':');
-    if (timeFromSplitted.length < 2 || timeToSplitted.length < 2) {
-      return false;
+  areEmployeeHoursCorrect(): Boolean {
+    if (this.nondefaultEmployeeWorkingHours) {
+      for (const day of this.formControls.employeeWorkingDays.value) {
+        const time1 = this.formControls['employeeWorkingHoursFrom'.concat(day.toString())].value;
+        const time2 = this.formControls['employeeWorkingHoursTo'.concat(day.toString())].value;
+        if (!this.calendarService.areTimesFollowing(time1, time2)) {
+          return false;
+        }
+      }
+    } else {
+      const time1 = this.formControls.employeeWorkingHoursFrom.value;
+      const time2 = this.formControls.employeeWorkingHoursTo.value;
+      return this.calendarService.areTimesFollowing(time1, time2);
     }
-    const hoursFrom = timeFromSplitted[0];
-    const minutesFrom = timeFromSplitted[1];
-    const hoursTo = timeToSplitted[0];
-    const minutesTo = timeToSplitted[1];
-    return hoursFrom > hoursTo ? false : minutesFrom > minutesTo ? false : true;
+    return true;
+  }
+
+  areOrganisationHoursCorrect(): Boolean {
+    if (this.nondefaultOrganisationWorkingHours) {
+      for (const day of this.formControls.organisationWorkingDays.value) {
+        const time1 = this.formControls['organisationWorkingHoursFrom'.concat(day.toString())].value;
+        const time2 = this.formControls['organisationWorkingHoursTo'.concat(day.toString())].value;
+        if (!this.calendarService.areTimesFollowing(time1, time2)) {
+          return false;
+        }
+      }
+    } else {
+      const time1 = this.formControls.organisationWorkingHoursFrom.value;
+      const time2 = this.formControls.organisationWorkingHoursTo.value;
+      return this.calendarService.areTimesFollowing(time1, time2);
+    }
+    return true;
+  }
+
+  public areHoursCorrect(): Boolean {
+    if (this.formType.name === 'owner') {
+      return this.areEmployeeHoursCorrect() && this.areOrganisationHoursCorrect();
+    }
+    if (this.formType.name === 'employee') {
+      return this.areEmployeeHoursCorrect();
+    }
+    return true;
   }
 
   public onOrganisationChange() {
@@ -214,11 +303,22 @@ export class RegisterComponent  extends BaseRegister {
     return false;
   }
 
+  public onWorkingDaysChange(fieldPrefix: string, days) {
+    for (let i = 0; i < 6; i++) {
+      this.registerForm.removeControl(fieldPrefix.concat('WorkingHoursFrom', i.toString()));
+      this.registerForm.removeControl(fieldPrefix.concat('WorkingHoursTo', i.toString()));
+    }
+    for (const day of days) {
+      this.registerForm.addControl(fieldPrefix.concat('WorkingHoursFrom', day.toString()), new FormControl('08:00', Validators.required));
+      this.registerForm.addControl(fieldPrefix.concat('WorkingHoursTo', day.toString()), new FormControl('16:00', Validators.required));
+    }
+  }
+
   onSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
 
-    if (this.registerForm.invalid || (this.formType.name === 'owner' && !this.areHoursCorrect())) {
+    if (this.registerForm.invalid || !this.areHoursCorrect()) {
       return;
     }
 

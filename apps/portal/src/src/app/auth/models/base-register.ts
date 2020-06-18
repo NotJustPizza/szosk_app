@@ -9,6 +9,7 @@ import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { ApiResponseHandlingService } from 'src/app/shared/services/api-response-handling.service';
 import {UsersService} from "../../shared/services/users/users.service";
 import {CategoriesService} from "../../shared/services/categories/categories.service";
+import {CalendarService} from "../../shared/services/calendar-service";
 
 export class BaseRegister {
   public registerForm: FormGroup;
@@ -21,6 +22,9 @@ export class BaseRegister {
   organisations = [];
   organisationName = '';
   instructorCheckbox = false;
+  nondefaultOrganisationWorkingHours = false;
+  nondefaultEmployeeWorkingHours = false;
+  days = [];
   voivodeships = [];
   globalCategories = [];
   organisationCategories = [];
@@ -33,6 +37,7 @@ export class BaseRegister {
     protected apiResponseHandlingService: ApiResponseHandlingService,
     protected usersService: UsersService,
     protected categoriesService: CategoriesService,
+    protected calendarService: CalendarService,
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
@@ -53,6 +58,7 @@ export class BaseRegister {
       });
     });
     this.voivodeships = this.usersService.getVoivodeships();
+    this.days = this.calendarService.getPossibleDays();
     /* TO DO when categories endpoint won't require token
     this.categoriesService.getGlobalCategories().subscribe( globalCategories => {
       this.globalCategories = globalCategories;
