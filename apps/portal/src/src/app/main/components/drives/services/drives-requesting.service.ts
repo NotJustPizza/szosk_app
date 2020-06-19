@@ -3,7 +3,6 @@ import { Student } from '../models/student';
 import { Instructor } from '../models/instructor';
 import { Drive } from '../models/drive';
 import { StudentCourse } from '../models/student-course';
-import { WorkingHours } from '../models/working-hours';
 import { CalendarService } from 'src/app/shared/services/calendar-service';
 
 @Injectable({

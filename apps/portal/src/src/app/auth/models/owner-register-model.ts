@@ -1,8 +1,9 @@
 import { BaseRegisterModel } from './base-register-model';
-import { Time } from '@angular/common';
 import {LocationModel} from '../../shared/models/users/location-model';
+import {WorkingHours} from '../../shared/models/users/working-hours';
 
 export class OwnerRegisterModel extends BaseRegisterModel {
+  workingHours: WorkingHours[];
   organisation: {
     name: string,
     defaultBilling: number,
@@ -10,15 +11,14 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     email: string;
     phone: string;
     nip: string;
-    workingHoursFrom: Time;
-    workingHoursTo: Time;
     categories: string[];
+    workingHours: WorkingHours[];
   };
 
   public constructor(model: BaseRegisterModel, organisationName, defaultBilling,
     organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
     organisationAddressCity, organisationAddressCode, organisationEmail, organisationPhone,
-    organisationNip, organisationWorkingHoursFrom, organisationWorkingHoursTo, categories) {
+    organisationNip, organisationCategories, organisationWorkingHours, ownerWorkingHours) {
     super();
     this.id = model.id;
     this.password = model.password;
@@ -28,6 +28,7 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     this.location = model.location;
     this.email = model.email;
     this.phone = model.phone;
+    this.workingHours = ownerWorkingHours;
     this.organisation = {
       name: organisationName,
       defaultBilling: defaultBilling,
@@ -36,9 +37,8 @@ export class OwnerRegisterModel extends BaseRegisterModel {
       email: organisationEmail,
       phone: organisationPhone,
       nip: organisationNip,
-      workingHoursFrom: organisationWorkingHoursFrom,
-      workingHoursTo: organisationWorkingHoursTo,
-      categories: categories
+      categories: organisationCategories,
+      workingHours: organisationWorkingHours
     };
   }
 }

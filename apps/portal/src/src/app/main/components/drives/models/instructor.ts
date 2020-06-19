@@ -1,4 +1,4 @@
-import { WorkingHours } from "./working-hours";
+import {WorkingHours} from '../../../../shared/models/users/working-hours';
 
 export class Instructor {
   id: number;

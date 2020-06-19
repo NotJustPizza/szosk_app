@@ -10,6 +10,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { RegisterComponent } from './components/register/components/register/register.component';
 import { NewPasswordRequestComponent } from './components/register/components/new-password-request/new-password-request.component';
 import {NewPasswordComponent} from './components/register/components/new-password/new-password.component';
+import {StudentRegisterComponent} from './components/register/components/register/components/student-register/student-register.component';
+import {OwnerRegisterComponent} from './components/register/components/register/components/owner-register/owner-register.component';
+import {EmployeeRegisterComponent} from './components/register/components/register/components/employee-register/employee-register.component';
 
 @NgModule({
   imports: [
@@ -23,6 +26,9 @@ import {NewPasswordComponent} from './components/register/components/new-passwor
   ],
   declarations: [
     LoginComponent,
+    StudentRegisterComponent,
+    OwnerRegisterComponent,
+    EmployeeRegisterComponent,
     RegisterComponent,
     NewPasswordRequestComponent,
     NewPasswordComponent

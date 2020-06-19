@@ -1,4 +1,6 @@
 import { BaseRegisterModel } from './base-register-model';
+import {WorkingHours} from '../../shared/models/users/working-hours';
+
 export class EmployeeRegisterModel extends BaseRegisterModel {
   organisationUuid: string;
   permissions: string[];
@@ -6,8 +8,9 @@ export class EmployeeRegisterModel extends BaseRegisterModel {
   instructor: boolean;
   instructorNumber: string;
   categories: string[];
+  workingHours: WorkingHours[];
 
-  public constructor(model: BaseRegisterModel, organisationUuid, permissions, position, instructor, instructorNumber, categories) {
+  public constructor(model: BaseRegisterModel, organisationUuid, permissions, position, instructor, instructorNumber, categories, workingHours) {
     super();
     this.id = model.id;
     this.password = model.password;
@@ -23,5 +26,6 @@ export class EmployeeRegisterModel extends BaseRegisterModel {
     this.instructor = instructor;
     this.instructorNumber = instructorNumber;
     this.categories = categories;
+    this.workingHours = workingHours;
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { WorkingHours } from 'src/app/main/components/drives/models/working-hours';
 import { Drive } from 'src/app/main/components/drives/models/drive';
+import {WorkingHours} from "../models/users/working-hours";
 
 @Injectable({ providedIn: 'root' })
 export class CalendarService {

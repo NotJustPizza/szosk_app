@@ -58,6 +58,7 @@ export class AuthService {
           voivodeship: owner.location.voivodeship,
           city: owner.location.city,
       },
+      workingHours: owner.workingHours,
       organisation: {
         name: owner.organisation.name,
         default_billing: owner.organisation.defaultBilling,
@@ -71,9 +72,8 @@ export class AuthService {
         email: owner.organisation.email,
         phone: owner.organisation.phone,
         nip: owner.organisation.nip,
-        workingHoursFrom: owner.organisation.workingHoursFrom,
-        workingHoursTo: owner.organisation.workingHoursTo,
-        categories: owner.organisation.categories
+        categories: owner.organisation.categories,
+        workingHours: owner.organisation.workingHours,
       },
       captcha_token: captchaToken
     };
@@ -126,6 +126,7 @@ export class AuthService {
       position: employee.position,
       irn: employee.instructorNumber,
       categories: employee.categories,
+      workingHours: employee.workingHours,
       captcha_token: captchaToken
     };
     return this.http

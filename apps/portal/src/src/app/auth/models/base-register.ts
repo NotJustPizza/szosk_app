@@ -4,12 +4,9 @@ import { AuthService } from '../services/auth.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { OrganisationService } from '../services/organisation.service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { ApiResponseHandlingService } from 'src/app/shared/services/api-response-handling.service';
-import {UsersService} from "../../shared/services/users/users.service";
-import {CategoriesService} from "../../shared/services/categories/categories.service";
-import {CalendarService} from "../../shared/services/calendar-service";
+import { UsersService } from '../../shared/services/users/users.service';
+import { CalendarService } from '../../shared/services/calendar-service';
 
 export class BaseRegister {
   public registerForm: FormGroup;
@@ -19,16 +16,6 @@ export class BaseRegister {
   public APP_ROUTES = APP_ROUTES;
   public responseErrorMessage = '';
 
-  organisations = [];
-  organisationName = '';
-  instructorCheckbox = false;
-  nondefaultOrganisationWorkingHours = false;
-  nondefaultEmployeeWorkingHours = false;
-  days = [];
-  voivodeships = [];
-  globalCategories = [];
-  organisationCategories = [];
-
   constructor(
     protected formBuilder: FormBuilder,
     protected authService: AuthService,
@@ -36,7 +23,6 @@ export class BaseRegister {
     protected alertService: AlertService,
     protected apiResponseHandlingService: ApiResponseHandlingService,
     protected usersService: UsersService,
-    protected categoriesService: CategoriesService,
     protected calendarService: CalendarService,
     protected router: Router,
     protected route: ActivatedRoute,
@@ -44,33 +30,11 @@ export class BaseRegister {
     if (this.authService.currentUser.value) {
       this.router.navigate(['/']);
     }
-    this.organisationService.getOrganisations().subscribe(organisations => {
-      this.organisations = organisations;
-      this.route.queryParams.subscribe(param => {
-        const organisationName = param['organisationName'];
-        if (organisationName) {
-          const organisation = [this.organisations.find(x => x.name.toLowerCase().trim() === organisationName.toLowerCase().trim())];
-          if (organisation[0] !== undefined) {
-            this.registerForm.controls['organisation'].setValue(organisation[0].uuid);
-            this.organisations = organisation;
-          }
-        }
-      });
-    });
-    this.voivodeships = this.usersService.getVoivodeships();
-    this.days = this.calendarService.getPossibleDays();
-    /* TO DO when categories endpoint won't require token
-    this.categoriesService.getGlobalCategories().subscribe( globalCategories => {
-      this.globalCategories = globalCategories;
-    });
-    Then replace the line below with this */
-    this.globalCategories = categoriesService.getPossibleCategories();
   }
 
   get formControls() {
     return this.registerForm.controls;
   }
-
 
   showErrorMessage(fields) {
     const fieldNamesMap = {
