@@ -152,4 +152,39 @@ export class CalendarService {
   public drivesToEvents(drives: Drive[]) {
     return drives.map(x => this.driveToEvent(x));
   }
+
+  public areFormWorkingHoursCorrect(prefix, nondefaultHours: boolean, controls) {
+    if (nondefaultHours) {
+      for (const day of controls[`${prefix}WorkingDays`].value) {
+        const time1 = controls[`${prefix}WorkingHoursFrom${day}`].value;
+        const time2 = controls[`${prefix}WorkingHoursTo${day}`].value;
+        if (!this.areTimesFollowing(time1, time2)) {
+          return false;
+        }
+      }
+    } else {
+      const time1 = controls[`${prefix}WorkingHoursFrom`].value;
+      const time2 = controls[`${prefix}WorkingHoursTo`].value;
+      return this.areTimesFollowing(time1, time2);
+    }
+    return true;
+  }
+
+  public getFormWorkingHours(prefix, nondefaultHours: boolean, controls) {
+    const workingHours: WorkingHours[] = [];
+    if (nondefaultHours) {
+      for (const day of controls[`${prefix}WorkingDays`].value) {
+        const from = controls[`${prefix}WorkingHoursFrom${day}`].value;
+        const to = controls[`${prefix}WorkingHoursTo${day}`].value;
+        workingHours.push(new WorkingHours(day, from, to));
+      }
+    } else {
+      for (let i = 1; i < 6; i++) {
+        const from = controls[`${prefix}WorkingHoursFrom`].value;
+        const to = controls[`${prefix}WorkingHoursTo`].value;
+        workingHours.push(new WorkingHours(i, from, to));
+      }
+    }
+    return workingHours;
+  }
 }

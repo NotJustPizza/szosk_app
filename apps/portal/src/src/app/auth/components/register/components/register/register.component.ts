@@ -162,34 +162,10 @@ export class RegisterComponent  extends BaseRegister {
   }
 
   onSubmitOwner(formControls, authService, user: BaseRegisterModel) {
-    const employeeWorkingHours: WorkingHours[] = [];
-    if (this.nondefaultEmployeeWorkingHours) {
-      for (const day of this.formControls.employeeWorkingDays.value) {
-        const from = this.formControls['employeeWorkingHoursFrom'.concat(day.toString())].value;
-        const to = this.formControls['employeeWorkingHoursTo'.concat(day.toString())].value;
-        employeeWorkingHours.push(new WorkingHours(day, from, to));
-        }
-    } else {
-      for (let i = 1; i < 6; i++) {
-        const from = this.formControls.employeeWorkingHoursFrom.value;
-        const to = this.formControls.employeeWorkingHoursTo.value;
-        employeeWorkingHours.push(new WorkingHours(i, from, to));
-      }
-    }
-    const organisationWorkingHours: WorkingHours[] = [];
-    if (this.nondefaultOrganisationWorkingHours) {
-      for (const day of this.formControls.organisationWorkingDays.value) {
-        const from = this.formControls['organisationWorkingHoursFrom'.concat(day.toString())].value;
-        const to = this.formControls['organisationWorkingHoursTo'.concat(day.toString())].value;
-        organisationWorkingHours.push(new WorkingHours(day, from, to));
-        }
-    } else {
-      for (let i = 1; i < 6; i++) {
-        const from = this.formControls.organisationWorkingHoursFrom.value;
-        const to = this.formControls.organisationWorkingHoursTo.value;
-        organisationWorkingHours.push(new WorkingHours(i, from, to));
-      }
-    }
+    const employeeWorkingHours = this.calendarService.getFormWorkingHours('employee',
+      this.nondefaultEmployeeWorkingHours, this.formControls);
+    const organisationWorkingHours = this.calendarService.getFormWorkingHours('organisation',
+      this.nondefaultOrganisationWorkingHours, this.formControls);
     const owner: OwnerRegisterModel = new OwnerRegisterModel(
       user,
       formControls.organisationName.value,
@@ -211,20 +187,8 @@ export class RegisterComponent  extends BaseRegister {
   }
 
   onSubmitEmployee(formControls, authService, user: BaseRegisterModel) {
-    const employeeWorkingHours: WorkingHours[] = [];
-    if (this.nondefaultEmployeeWorkingHours) {
-      for (const day of this.formControls.employeeWorkingDays.value) {
-        const from = this.formControls['employeeWorkingHoursFrom'.concat(day.toString())].value;
-        const to = this.formControls['employeeWorkingHoursTo'.concat(day.toString())].value;
-        employeeWorkingHours.push(new WorkingHours(day, from, to));
-        }
-    } else {
-      for (let i = 1; i < 6; i++) {
-        const from = this.formControls.employeeWorkingHoursFrom.value;
-        const to = this.formControls.employeeWorkingHoursTo.value;
-        employeeWorkingHours.push(new WorkingHours(i, from, to));
-      }
-    }
+    const employeeWorkingHours = this.calendarService.getFormWorkingHours('employee',
+      this.nondefaultEmployeeWorkingHours, this.formControls);
     const employee: EmployeeRegisterModel = new EmployeeRegisterModel(
       user,
       formControls.organisation.value,
@@ -239,37 +203,13 @@ export class RegisterComponent  extends BaseRegister {
   }
 
   areEmployeeHoursCorrect(): Boolean {
-    if (this.nondefaultEmployeeWorkingHours) {
-      for (const day of this.formControls.employeeWorkingDays.value) {
-        const time1 = this.formControls['employeeWorkingHoursFrom'.concat(day.toString())].value;
-        const time2 = this.formControls['employeeWorkingHoursTo'.concat(day.toString())].value;
-        if (!this.calendarService.areTimesFollowing(time1, time2)) {
-          return false;
-        }
-      }
-    } else {
-      const time1 = this.formControls.employeeWorkingHoursFrom.value;
-      const time2 = this.formControls.employeeWorkingHoursTo.value;
-      return this.calendarService.areTimesFollowing(time1, time2);
-    }
-    return true;
+    return this.calendarService.areFormWorkingHoursCorrect('employee',
+      this.nondefaultEmployeeWorkingHours, this.formControls);
   }
 
   areOrganisationHoursCorrect(): Boolean {
-    if (this.nondefaultOrganisationWorkingHours) {
-      for (const day of this.formControls.organisationWorkingDays.value) {
-        const time1 = this.formControls['organisationWorkingHoursFrom'.concat(day.toString())].value;
-        const time2 = this.formControls['organisationWorkingHoursTo'.concat(day.toString())].value;
-        if (!this.calendarService.areTimesFollowing(time1, time2)) {
-          return false;
-        }
-      }
-    } else {
-      const time1 = this.formControls.organisationWorkingHoursFrom.value;
-      const time2 = this.formControls.organisationWorkingHoursTo.value;
-      return this.calendarService.areTimesFollowing(time1, time2);
-    }
-    return true;
+    return this.calendarService.areFormWorkingHoursCorrect('organisation',
+      this.nondefaultOrganisationWorkingHours, this.formControls);
   }
 
   public areHoursCorrect(): Boolean {
@@ -303,14 +243,17 @@ export class RegisterComponent  extends BaseRegister {
     return false;
   }
 
-  public onWorkingDaysChange(fieldPrefix: string, days) {
-    for (let i = 0; i < 6; i++) {
-      this.registerForm.removeControl(fieldPrefix.concat('WorkingHoursFrom', i.toString()));
-      this.registerForm.removeControl(fieldPrefix.concat('WorkingHoursTo', i.toString()));
-    }
-    for (const day of days) {
-      this.registerForm.addControl(fieldPrefix.concat('WorkingHoursFrom', day.toString()), new FormControl('08:00', Validators.required));
-      this.registerForm.addControl(fieldPrefix.concat('WorkingHoursTo', day.toString()), new FormControl('16:00', Validators.required));
+  public onWorkingDaysChange(prefix: string, days) {
+    for (let i = 0; i < 7; i++) {
+      const dayControlExists = this.registerForm.get(`${prefix}WorkingHoursFrom${i}`);
+      if (dayControlExists && !days.includes(i.toString())) {
+        this.registerForm.removeControl(`${prefix}WorkingHoursFrom${i}`);
+        this.registerForm.removeControl(`${prefix}WorkingHoursTo${i}`);
+      }
+      if (!dayControlExists && days.includes(i.toString())) {
+        this.registerForm.addControl((`${prefix}WorkingHoursFrom${i}`), new FormControl('08:00', Validators.required));
+        this.registerForm.addControl((`${prefix}WorkingHoursTo${i}`), new FormControl('16:00', Validators.required));
+      }
     }
   }
 
