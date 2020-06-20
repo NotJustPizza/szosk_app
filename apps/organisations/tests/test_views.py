@@ -30,3 +30,21 @@ class OrganisationViewSetTestCase(ViewSetTestCase):
         self.assertEqual(organisation['uuid'], self.organisation.uuid)
         self.assertEqual(organisation['name'], self.organisation.name)
         self.assertNotIn('default_billing', organisation)
+
+
+class UserOrganisationViewSetTestCase(ViewSetTestCase):
+    def setUp(self):
+        super().setUp()
+        self.user, _ = self.create_user()
+        self.superuser, _ = self.create_superuser()
+        self.organisation = self.create_organisation()
+
+    def test_list_userorganisations(self):
+        self.create_user_organisation(self.user, self.organisation)
+        resp = self.get_request('/api/v1/user-organisations/', auth_user=self.superuser)
+        user_organisation = resp.data[0]
+
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(user_organisation['organisation'], self.organisation.uuid)
+        self.assertEqual(user_organisation['user'], self.user.uuid)
+        self.assertTrue(user_organisation['is_active'])

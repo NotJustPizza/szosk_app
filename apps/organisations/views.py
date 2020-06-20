@@ -1,8 +1,8 @@
 from rest_framework.permissions import AllowAny
 from main.views import GuardedModelViewSet
-from .serializers import OrganisationSerializer
-from .filters import OrganisationFilter
-from .models import Organisation
+from .serializers import OrganisationSerializer, UserOrganisationSerializer
+from .filters import OrganisationFilter, UserOrganisationFilter
+from .models import Organisation, UserOrganisation
 
 
 class OrganisationViewSet(GuardedModelViewSet):
@@ -13,4 +13,14 @@ class OrganisationViewSet(GuardedModelViewSet):
     permission_classes_by_action_overrides = {'list': (AllowAny,)}
 
     def get_queryset(self):
-        return self.model.objects.all(is_active=True)
+        return self.model.objects.filter(is_active=True)
+
+
+class UserOrganisationViewSet(GuardedModelViewSet):
+    model = UserOrganisation
+    queryset = UserOrganisation.objects.none()
+    serializer_class = UserOrganisationSerializer
+    filter_class = UserOrganisationFilter
+
+    def get_queryset(self):
+        return self.model.objects.all()

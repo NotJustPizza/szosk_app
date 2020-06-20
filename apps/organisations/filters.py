@@ -1,5 +1,5 @@
 from rest_framework_filters import FilterSet, filters
-from .models import Organisation
+from .models import Organisation, UserOrganisation
 
 
 class OrganisationFilter(FilterSet):
@@ -8,3 +8,9 @@ class OrganisationFilter(FilterSet):
     class Meta:
         model = Organisation
         fields = ('is_active', 'user')
+
+
+class UserOrganisationFilter(FilterSet):
+    class Meta:
+        model = UserOrganisation
+        fields = ('organisation', 'user')

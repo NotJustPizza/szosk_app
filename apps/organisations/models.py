@@ -26,6 +26,7 @@ class UserOrganisation(BaseModel):
     user = models.ForeignKey(User, models.CASCADE)
     is_owner = models.BooleanField(default=False)
     is_instructor = models.BooleanField(default=False)
+    is_employee = models.BooleanField(default=False)
     is_student = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
 
