@@ -4,10 +4,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { BaseRegister } from 'src/app/auth/models/base-register';
-import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
-import { ValidateEmail } from 'src/app/shared/components/validation/validators/email-validator';
-import { ValidateAddressCode } from 'src/app/shared/components/validation/validators/addresscode-validator';
-import { ValidatePhone } from 'src/app/shared/components/validation/validators/phone-validator';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { OrganisationService } from 'src/app/auth/services/organisation.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -20,6 +16,7 @@ import { ApiResponseHandlingService } from '../../../../../shared/services/api-r
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {LocationModel} from '../../../../../shared/models/users/location-model';
 import {CalendarService} from '../../../../../shared/services/calendar-service';
+import {UserRegisterComponent} from './components/user-register/user-register.component';
 import {StudentRegisterComponent} from './components/student-register/student-register.component';
 import {OwnerRegisterComponent} from './components/owner-register/owner-register.component';
 import {EmployeeRegisterComponent} from './components/employee-register/employee-register.component';
@@ -36,7 +33,8 @@ export class RegisterComponent  extends BaseRegister {
    { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSubmitEmployee.bind(this) }
   ];
   private formType = this.formTypes.filter(form => form.name === 'student')[0];
-  private voivodeships;
+
+  @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
   @ViewChild(StudentRegisterComponent) private studentForm: StudentRegisterComponent;
   @ViewChild(OwnerRegisterComponent) private ownerForm: OwnerRegisterComponent;
   @ViewChild(EmployeeRegisterComponent) private employeeForm: EmployeeRegisterComponent;
@@ -55,7 +53,6 @@ export class RegisterComponent  extends BaseRegister {
     super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService,
       usersService, calendarService, router, route);
     this.initForm();
-    this.voivodeships = this.usersService.getVoivodeships();
     this.setFormType('student');
   }
 
@@ -68,16 +65,6 @@ export class RegisterComponent  extends BaseRegister {
 
   initForm() {
     this.registerForm = this.formBuilder.group({
-      name: ['', [Validators.required, Validators.minLength(2)], ],
-      surname: ['', [Validators.required, Validators.minLength(2)]],
-      pesel: ['', [Validators.required, ValidatePesel]],
-      addressVoivodeship: ['', Validators.required],
-      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
-      addressNumber: ['', Validators.required],
-      addressCity: ['', [Validators.required, Validators.minLength(2)]],
-      addressCode: ['', [Validators.required, ValidateAddressCode]],
-      email: ['', [Validators.required, ValidateEmail]],
-      phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
       privacyPolicyCheckbox: [false, Validators.requiredTrue],
       captcha: [null, Validators.required]
@@ -141,26 +128,27 @@ export class RegisterComponent  extends BaseRegister {
 
   canSubmit() {
     if (this.formType.name === 'student') {
-      return this.studentForm.canSubmit();
+      return this.userForm.canSubmit() && this.studentForm.canSubmit();
     }
     if (this.formType.name === 'owner') {
-      return this.ownerForm.canSubmit();
+      return this.userForm.canSubmit() && this.ownerForm.canSubmit();
     }
     if (this.formType.name === 'employee') {
-      return this.employeeForm.canSubmit();
+      return this.userForm.canSubmit() && this.employeeForm.canSubmit();
     }
     return true;
   }
 
   preSubmit() {
+    this.userForm.preSubmit();
     if (this.formType.name === 'student') {
-      return this.studentForm.preSubmit();
+      this.studentForm.preSubmit();
     }
     if (this.formType.name === 'owner') {
-      return this.ownerForm.preSubmit();
+      this.ownerForm.preSubmit();
     }
     if (this.formType.name === 'employee') {
-      return this.employeeForm.preSubmit();
+      this.employeeForm.preSubmit();
     }
   }
 
@@ -175,19 +163,20 @@ export class RegisterComponent  extends BaseRegister {
 
     this.loading = true;
     this.invalidCredentials = false;
+    const userFormControls = this.userForm.getControls();
     const user: BaseRegisterModel = {
       id: 0,
       password: this.formControls.password.value,
-      name: this.formControls.name.value,
-      surname: this.formControls.surname.value,
-      pesel: this.formControls.pesel.value,
-      location: new LocationModel(this.formControls.addressVoivodeship.value,
-        this.formControls.addressStreet.value,
-        this.formControls.addressNumber.value,
-        this.formControls.addressCity.value,
-        this.formControls.addressCode.value),
-      email: this.formControls.email.value,
-      phone: this.formControls.phone.value,
+      name: userFormControls.name.value,
+      surname: userFormControls.surname.value,
+      pesel: userFormControls.pesel.value,
+      location: new LocationModel(userFormControls.addressVoivodeship.value,
+        userFormControls.addressStreet.value,
+        userFormControls.addressNumber.value,
+        userFormControls.addressCity.value,
+        userFormControls.addressCode.value),
+      email: userFormControls.email.value,
+      phone: userFormControls.phone.value,
     };
 
     this.formType.onSubmit(user)

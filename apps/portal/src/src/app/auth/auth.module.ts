@@ -13,6 +13,7 @@ import {NewPasswordComponent} from './components/register/components/new-passwor
 import {StudentRegisterComponent} from './components/register/components/register/components/student-register/student-register.component';
 import {OwnerRegisterComponent} from './components/register/components/register/components/owner-register/owner-register.component';
 import {EmployeeRegisterComponent} from './components/register/components/register/components/employee-register/employee-register.component';
+import {UserRegisterComponent} from './components/register/components/register/components/user-register/user-register.component';
 
 @NgModule({
   imports: [
@@ -26,6 +27,7 @@ import {EmployeeRegisterComponent} from './components/register/components/regist
   ],
   declarations: [
     LoginComponent,
+    UserRegisterComponent,
     StudentRegisterComponent,
     OwnerRegisterComponent,
     EmployeeRegisterComponent,
