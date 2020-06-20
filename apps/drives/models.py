@@ -12,7 +12,7 @@ class Drive(BaseModel):
     instructor = models.ForeignKey(InstructorProfile, models.PROTECT)
     student = models.ForeignKey(StudentProfile, models.PROTECT)
     vehicle = models.ForeignKey(Vehicle, models.SET_NULL, null=True, blank=True)
-    trailers = models.ManyToManyField(Trailer, through='DriveTrailer', null=True, blank=True)
+    trailers = models.ManyToManyField(Trailer, through='DriveTrailer', blank=True)
     category = models.ForeignKey(Category, models.PROTECT)
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
