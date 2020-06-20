@@ -133,8 +133,9 @@ class BaseTestCase(DjangoTestCase):
         )
 
     @classmethod
-    def create_employee(cls):
-        user, _ = cls.create_user()
+    def create_employee(cls, user=None):
+        if user is None:
+            user, _ = cls.create_user()
         return cls._create_model_instance(
             EmployeeProfile,
             user=user,
@@ -151,8 +152,8 @@ class BaseTestCase(DjangoTestCase):
         )
 
     @classmethod
-    def create_instructor(cls):
-        employee = cls.create_employee()
+    def create_instructor(cls, user=None):
+        employee = cls.create_employee(user)
         return cls._create_model_instance(
             InstructorProfile,
             employee=employee,

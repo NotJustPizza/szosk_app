@@ -143,3 +143,13 @@ class UserViewSetTestCase(ViewSetTestCase):
         self.create_user()
         self.create_student(self.superuser)
         self.test_list_users(filters={'has_student_profile': 'true'})
+
+    def test_list_users_with_employee_profile_filter(self):
+        self.create_user()
+        self.create_employee(self.superuser)
+        self.test_list_users(filters={'has_employee_profile': 'true'})
+
+    def test_list_users_with_instructor_profile_filter(self):
+        self.create_user()
+        self.create_instructor(self.superuser)
+        self.test_list_users(filters={'has_instructor_profile': 'true'})
