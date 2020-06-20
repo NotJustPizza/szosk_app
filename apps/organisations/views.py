@@ -13,4 +13,4 @@ class OrganisationViewSet(GuardedModelViewSet):
     permission_classes_by_action_overrides = {'list': (AllowAny,)}
 
     def get_queryset(self):
-        return self.model.objects.all()
+        return self.model.objects.all(is_active=True)
