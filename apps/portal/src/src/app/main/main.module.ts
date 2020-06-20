@@ -23,6 +23,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
+import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
 
 @NgModule({
     imports: [
@@ -42,6 +43,7 @@ import {ChangePasswordComponent} from './components/user-profile/components/chan
     UserProfileComponent,
     ChangePasswordComponent,
     StudentsComponent,
+    AddEditStudentComponent,
     EmployeesComponent,
     DrivesComponent,
     LecturesComponent,

@@ -1,13 +1,20 @@
-from main.utils import swagger_fake_view_queryset_guard
 from main.views import GuardedModelViewSet
 from .serializers import InstructorProfileSerializer
 from .models import InstructorProfile
+from .filters import InstructorProfileFilter
 
 
 class InstructorProfileViewSet(GuardedModelViewSet):
+    model = InstructorProfile
     queryset = InstructorProfile.objects.none()
     serializer_class = InstructorProfileSerializer
+    filter_class = InstructorProfileFilter
 
-    @swagger_fake_view_queryset_guard
     def get_queryset(self):
-        InstructorProfile.objects.get(employee__user=self.kwargs['user_pk'])
+        # TODO: Extend it with permissions
+        user = self.request.user
+
+        if user.is_superuser:
+            return self.model.objects.all()
+        else:
+            return self.model.objects.filter(user=user)

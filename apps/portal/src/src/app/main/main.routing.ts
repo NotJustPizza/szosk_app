@@ -12,13 +12,15 @@ import { APP_ROUTES } from './routes-config/routes-config';
 import { StudentsGroupsComponent } from './components/students-groups/students-groups.component';
 import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
-import {NewPasswordComponent} from '../auth/components/register/components/new-password/new-password.component';
+import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
 
 export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.dashboard}`,    component: DashboardComponent },
   { path: APP_ROUTES.userProfile,  component: UserProfileComponent },
   { path: APP_ROUTES.changePassword,  component: ChangePasswordComponent },
   { path: APP_ROUTES.students,     component: StudentsComponent },
+  { path: `${APP_ROUTES.addStudent}`,   component: AddEditStudentComponent },
+  { path: `${APP_ROUTES.editStudent}/:id`,   component: AddEditStudentComponent },
   { path: APP_ROUTES.emlpoyees,    component: EmployeesComponent },
   { path: APP_ROUTES.vehicles,     component: VehiclesComponent },
   { path: APP_ROUTES.drives,       component: DrivesComponent },

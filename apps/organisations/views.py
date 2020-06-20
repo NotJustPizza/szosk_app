@@ -6,10 +6,11 @@ from .models import Organisation
 
 
 class OrganisationViewSet(GuardedModelViewSet):
-    queryset = Organisation.objects.all()
+    model = Organisation
+    queryset = Organisation.objects.none()
     serializer_class = OrganisationSerializer
     filter_class = OrganisationFilter
     permission_classes_by_action_overrides = {'list': (AllowAny,)}
 
     def get_queryset(self):
-        return Organisation.objects.all()
+        return self.model.objects.all()

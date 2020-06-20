@@ -1,4 +1,4 @@
-from random import randint
+from localflavor.pl.pl_voivodeships import VOIVODESHIP_CHOICES
 from main.models import User
 from main.tests.utils.cases import ViewTestCase
 from apps.organisations.models import Organisation
@@ -14,7 +14,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         self.fake.password()
 
         fields = {
-            'pesel': self.fake.pesel(),
+            'pesel': self.fake.ssn(),
             'name': name,
             'surname': surname,
             'email': self.fake.email(),
@@ -24,7 +24,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
         fields.update(profile_fields)
 
-        response, user = self.post_request_with_object_asserts(
+        resp, user = self.post_request_with_object_asserts(
             endpoint,
             User,
             data=fields,
@@ -41,7 +41,8 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
     def test_register_owner_action(self):
         organisation_name = self.fake.company()
-        default_billing = randint(1, 9999)
+        default_billing = self.fake.pyint(1, 9999)
+        address = self.fake.address().split('\n')
 
         user = self._test_register_profile_helper(
             '/api/v1/actions/registers/owner',
@@ -49,6 +50,13 @@ class RegisterActionsViewsTestCase(ViewTestCase):
                 'organisation': {
                     'name': organisation_name,
                     'default_billing': default_billing,
+                    'primary_location': {
+                        'address1': address[0],
+                        'address2': address[1],
+                        'zip_code': self.fake.postcode(),
+                        'voivodeship': self.fake.random_element(VOIVODESHIP_CHOICES)[0],
+                        'city': self.fake.city(),
+                    }
                 }
             }
         )

@@ -1,0 +1,57 @@
+<form role="form" [formGroup]="registerForm">
+  <div class="form-group">
+    <label>Numer profilu kandydata na kierowcę (PKK)</label>
+    <input
+      formControlName="pkk"
+      class="form-control"
+      placeholder="Numer profilu kandydata na kierowcę (PKK)"
+      type="text"
+      />
+    <app-validation
+    [control]="formControls.pkk"
+    [submit]="submit"
+    [requiredMessage]="
+    'Numer profilu kandydata na kierowcę jest wymagany'
+    "
+    [invalidPKKMessage]="
+    'Numer profilu kandydata na kierowcę powinien skladać się z dwudziestu cyfr'
+    "
+    >
+    </app-validation>
+  </div>
+  <div class="form-group">
+    <label>Ośrodek</label>
+    <ng-select
+    formControlName="studentOrganisation"
+    [items]="organisations"
+    [multiple]="false"
+    bindLabel="name"
+    [selectableGroup]="true"
+    [selectableGroupAsModel]="false"
+    [closeOnSelect]="false"
+    notFoundText="Nie znaleziono"
+    bindValue="uuid"
+    [closeOnSelect]="true"
+    >
+    <ng-template
+      ng-optgroup-tmp
+      let-item="item"
+      let-item$="item$"
+      let-index="index"
+      >
+      <input
+        id="item-{{ index }}"
+        type="checkbox"
+        formControlName="prodCode"
+        />
+      {{ item.name | uppercase }}
+    </ng-template>
+    </ng-select>
+    <app-validation
+    [control]="formControls.studentOrganisation"
+    [submit]="submit"
+    [requiredMessage]="'Ośrodek jest wymagany'"
+    >
+    </app-validation>
+  </div>
+</form>

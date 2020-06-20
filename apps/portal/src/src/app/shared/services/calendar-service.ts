@@ -1,10 +1,26 @@
 import { Injectable } from '@angular/core';
-import { WorkingHours } from 'src/app/main/components/drives/models/working-hours';
 import { Drive } from 'src/app/main/components/drives/models/drive';
+import {WorkingHours} from "../models/users/working-hours";
 
 @Injectable({ providedIn: 'root' })
 export class CalendarService {
   constructor() {}
+
+  public getPossibleDays() {
+    return [
+      { id: '1', name: 'Poniedziałek' },
+      { id: '2', name: 'Wtorek' },
+      { id: '3', name: 'Środa' },
+      { id: '4', name: 'Czwartek' },
+      { id: '5', name: 'Piątek' },
+      { id: '6', name: 'Sobota' },
+      { id: '0', name: 'Niedziela' }
+    ];
+  }
+
+  public getDayName(id) {
+    return this.getPossibleDays().find(day => day.id === id).name;
+  }
 
   public timeToSeconds(time: string) {
     const timeSplitted = time.split(':');
@@ -12,6 +28,15 @@ export class CalendarService {
     const timeMinutes = parseInt(timeSplitted[1], 10);
     const seconds = timeHours * 3600 + timeMinutes * 60;
     return seconds;
+  }
+
+  public areTimesFollowing(time1, time2) {
+    const time1Splitted = time1.split(':');
+    const time2Splitted = time2.split(':');
+    if (time1Splitted.length < 2 || time2Splitted.length < 2) {
+      return false;
+    }
+    return this.timeToSeconds(time1) < this.timeToSeconds(time2);
   }
 
   public hoursToCalendarFormat(workingHours: WorkingHours[]) {
@@ -126,5 +151,40 @@ export class CalendarService {
 
   public drivesToEvents(drives: Drive[]) {
     return drives.map(x => this.driveToEvent(x));
+  }
+
+  public areFormWorkingHoursCorrect(prefix, nondefaultHours: boolean, controls) {
+    if (nondefaultHours) {
+      for (const day of controls[`${prefix}WorkingDays`].value) {
+        const time1 = controls[`${prefix}WorkingHoursFrom${day}`].value;
+        const time2 = controls[`${prefix}WorkingHoursTo${day}`].value;
+        if (!this.areTimesFollowing(time1, time2)) {
+          return false;
+        }
+      }
+    } else {
+      const time1 = controls[`${prefix}WorkingHoursFrom`].value;
+      const time2 = controls[`${prefix}WorkingHoursTo`].value;
+      return this.areTimesFollowing(time1, time2);
+    }
+    return true;
+  }
+
+  public getFormWorkingHours(prefix, nondefaultHours: boolean, controls) {
+    const workingHours: WorkingHours[] = [];
+    if (nondefaultHours) {
+      for (const day of controls[`${prefix}WorkingDays`].value) {
+        const from = controls[`${prefix}WorkingHoursFrom${day}`].value;
+        const to = controls[`${prefix}WorkingHoursTo${day}`].value;
+        workingHours.push(new WorkingHours(day, from, to));
+      }
+    } else {
+      for (let i = 1; i < 6; i++) {
+        const from = controls[`${prefix}WorkingHoursFrom`].value;
+        const to = controls[`${prefix}WorkingHoursTo`].value;
+        workingHours.push(new WorkingHours(i, from, to));
+      }
+    }
+    return workingHours;
   }
 }

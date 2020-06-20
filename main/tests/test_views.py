@@ -29,71 +29,71 @@ class AuthActionsViewsTestCase(ViewTestCase):
         return self.post_request(endpoint, token=token)
 
     def test_login_action(self):
-        response = self._login_request_helper()
-        self.assertStatusEqual(response, status.HTTP_200_OK)
+        resp = self._login_request_helper()
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(
-            datetime.strptime(response.data['expiry'], '%Y-%m-%dT%H:%M:%S.%fZ').replace(microsecond=0),
+            datetime.strptime(resp.data['expiry'], '%Y-%m-%dT%H:%M:%S.%fZ').replace(microsecond=0),
             datetime.now().replace(microsecond=0) + timedelta(hours=1)
         )
 
     # Test if we can access pages with proper token
     def test_authorized_request(self):
         token = self._login_request_helper().data['token']
-        response = self.get_request('/api/v1/', token=token)
-        self.assertStatusEqual(response, status.HTTP_200_OK)
+        resp = self.get_request('/api/v1/', token=token)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
 
     # Test if root page returns 401 without token
     @prevent_request_warnings
     def test_unauthorized_request(self):
-        response = self.get_request('/api/v1/')
-        self.assertStatusEqual(response, status.HTTP_401_UNAUTHORIZED)
+        resp = self.get_request('/api/v1/')
+        self.assertStatusEqual(resp, status.HTTP_401_UNAUTHORIZED)
 
     def test_logout_action(self):
-        response = self._logout_request_helper(logout_all=False)
-        self.assertStatusEqual(response, status.HTTP_204_NO_CONTENT)
+        resp = self._logout_request_helper(logout_all=False)
+        self.assertStatusEqual(resp, status.HTTP_204_NO_CONTENT)
         self.test_unauthorized_request()
 
     def test_logout_all_action(self):
-        response = self._logout_request_helper(logout_all=True)
-        self.assertStatusEqual(response, status.HTTP_204_NO_CONTENT)
+        resp = self._logout_request_helper(logout_all=True)
+        self.assertStatusEqual(resp, status.HTTP_204_NO_CONTENT)
         self.test_unauthorized_request()
 
     # TODO: Add more scenarios (failing ones and corner cases)
     def test_reset_password_using_pesel_action(self):
-        response = self.post_request(
+        resp = self.post_request(
             '/api/v1/actions/password/reset/',
             data={
                 'pesel': self.user.pesel
             }
         )
-        self.assertStatusEqual(response, status.HTTP_201_CREATED)
-        self.assertIn('message', response.data)
+        self.assertStatusEqual(resp, status.HTTP_201_CREATED)
+        self.assertIn('message', resp.data)
         self.assertTrue(ResetToken.objects.filter(user=self.user).exists())
 
     def test_reset_password_using_email_action(self):
-        response = self.post_request(
+        resp = self.post_request(
             '/api/v1/actions/password/reset/',
             data={
                 'email': self.user.email
             }
         )
-        self.assertStatusEqual(response, status.HTTP_201_CREATED)
-        self.assertIn('message', response.data)
+        self.assertStatusEqual(resp, status.HTTP_201_CREATED)
+        self.assertIn('message', resp.data)
         self.assertTrue(ResetToken.objects.filter(user=self.user).exists())
 
     def test_new_password_action(self):
         token = self.create_reset_token(self.user)
         password = self.fake.password()
 
-        response = self.post_request(
+        resp = self.post_request(
             f'/api/v1/actions/password/new/{token.token}',
             data={
                 'password': password
             }
         )
 
-        self.assertStatusEqual(response, status.HTTP_201_CREATED)
-        self.assertIn('message', response.data)
+        self.assertStatusEqual(resp, status.HTTP_201_CREATED)
+        self.assertIn('message', resp.data)
 
         # Adjust password to new one and rerun login test
         self.user_password = password
@@ -103,45 +103,43 @@ class AuthActionsViewsTestCase(ViewTestCase):
 class UserViewSetTestCase(ViewSetTestCase):
     def setUp(self):
         super().setUp()
-        self.user, _ = self.create_user()
-        self.other_user, _ = self.create_user()
         self.superuser, _ = self.create_superuser()
 
-    def _list_users_request_helper(self, user):
-        return self.get_request('/api/v1/users/', auth_user=user)
-
-    def test_list_users(self) -> None:
-        response = self._list_users_request_helper(self.user)
-
-        self.assertStatusEqual(response, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['uuid'], self.user.uuid)
-        # Check if pesel field is included
-        self.assertNotIn('pesel', response.data[0])
-
-    def test_retrieve_user(self):
-        response = self.get_request(f'/api/v1/users/{self.user.uuid}/', auth_user=self.user)
-
-        self.assertStatusEqual(response, status.HTTP_200_OK)
-        self.assertEqual(response.data['uuid'], self.user.uuid)
-        self.assertEqual(response.data['pesel'], self.user.pesel)
-
-    def test_list_users_as_superuser(self):
-        response = self._list_users_request_helper(self.superuser)
-
-        self.assertStatusEqual(response, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 3)
-        # Check if pesel field is included
-        self.assertIn('pesel', response.data[0])
-
-    def test_create_user_as_superuser(self):
+    def test_create_user(self):
         name, surname = self.fake.name_tuple()
 
-        response, new_user = self.post_request_with_object_asserts('/api/v1/users/', User, data={
-            'pesel': self.fake.pesel(),
+        resp, new_user = self.post_request_with_object_asserts('/api/v1/users/', User, data={
+            'pesel': self.fake.ssn(),
             'name': name,
             'surname': surname,
             'email': self.fake.email(),
         }, auth_user=self.superuser)
 
         self.assertEqual(new_user.created_by, self.superuser)
+
+    def test_retrieve_user(self):
+        resp = self.get_request(f'/api/v1/users/{self.superuser.uuid}/', auth_user=self.superuser)
+
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(resp.data['uuid'], self.superuser.uuid)
+        self.assertEqual(resp.data['pesel'], self.superuser.pesel)
+
+    def test_list_users(self, filters=None, auth_user=None):
+        if auth_user is None:
+            auth_user = self.superuser
+
+        resp = self.get_request(f'/api/v1/users/{self.create_filters_query(filters)}', auth_user=auth_user)
+
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
+        self.assertEqual(resp.data[0]['uuid'], self.superuser.uuid)
+
+        if auth_user.is_superuser:
+            self.assertIn('pesel', resp.data[0])
+        else:
+            self.assertNotIn('pesel', resp.data[0])
+
+    def test_list_users_with_student_profile_filter(self):
+        self.create_user()
+        self.create_student(self.superuser)
+        self.test_list_users(filters={'has_student_profile': 'true'})

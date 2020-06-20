@@ -1,11 +1,13 @@
 export class TableButton {
   id: string;
   value;
+  text: string;
   onClick: (value, event) => void;
 
-  constructor(id: string, value, onClick: (value, event) => void) {
+  constructor(id: string, value, text: string, onClick: (value, event) => void) {
     this.id = id;
     this.value = value;
+    this.text = text;
     this.onClick = onClick;
   }
 

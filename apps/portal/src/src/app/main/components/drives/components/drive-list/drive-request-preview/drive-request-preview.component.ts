@@ -4,8 +4,8 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { Drive } from '../../../models/drive';
 import { DrivesRequestingService } from '../../../services/drives-requesting.service';
-import { WorkingHours } from '../../../models/working-hours';
 import { CalendarService } from 'src/app/shared/services/calendar-service';
+import {WorkingHours} from '../../../../../../shared/models/users/working-hours';
 
 @Component({
   selector: 'app-preview',

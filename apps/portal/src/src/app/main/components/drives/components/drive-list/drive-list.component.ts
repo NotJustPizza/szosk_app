@@ -64,7 +64,7 @@ export class DriveListComponent implements OnInit {
       rows[rowIndex].push(instructor.firstName + ' ' + instructor.lastName);
       rows[rowIndex].push(instructor.categories.join(', '));
       rows[rowIndex].push(this.calendarService.workingHoursAsString(instructor.workingHours));
-      elementButtons[rowIndex].push(new TableButton('select', instructor.id, this.instructorChoosen.bind(this)));
+      elementButtons[rowIndex].push(new TableButton('select', instructor.id, '', this.instructorChoosen.bind(this)));
       rowIndex = rowIndex + 1;
     }
     this.instructorsTable = new ExtendedTable(headers, rows, filters, elementButtons);

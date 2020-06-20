@@ -10,6 +10,8 @@ export enum APP_ROUTES {
 
   dashboard = 'dashboard',
   students = 'kursanci',
+  addStudent = 'kursanci/dodaj',
+  editStudent = 'kursanci/edycja',
   emlpoyees = 'pracownicy',
   vehicles = 'pojazdy',
   drives = 'jazdy',
@@ -41,6 +43,16 @@ export const ROUTES_PERMISSIONS = [
   {
     route: APP_ROUTES.students,
     name: 'Kursanci',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.addStudent,
+    name: 'Dodaj kursanta',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editStudent,
+    name: 'Edytuj kursanta',
     roles: STAFF_PERMISSIONS
   },
   {

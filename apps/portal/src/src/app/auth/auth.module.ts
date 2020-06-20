@@ -6,11 +6,14 @@ import { AuthRoutes } from './auth.routing';
 import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SharedModule } from '../shared/shared.module';
-import { EmployeeCreatesUserComponent } from './components/register/components/employee-creates-user/employee-creates-user.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { RegisterComponent } from './components/register/components/register/register.component';
 import { NewPasswordRequestComponent } from './components/register/components/new-password-request/new-password-request.component';
 import {NewPasswordComponent} from './components/register/components/new-password/new-password.component';
+import {StudentRegisterComponent} from './components/register/components/register/components/student-register/student-register.component';
+import {OwnerRegisterComponent} from './components/register/components/register/components/owner-register/owner-register.component';
+import {EmployeeRegisterComponent} from './components/register/components/register/components/employee-register/employee-register.component';
+import {UserRegisterComponent} from './components/register/components/register/components/user-register/user-register.component';
 
 @NgModule({
   imports: [
@@ -24,8 +27,11 @@ import {NewPasswordComponent} from './components/register/components/new-passwor
   ],
   declarations: [
     LoginComponent,
+    UserRegisterComponent,
+    StudentRegisterComponent,
+    OwnerRegisterComponent,
+    EmployeeRegisterComponent,
     RegisterComponent,
-    EmployeeCreatesUserComponent,
     NewPasswordRequestComponent,
     NewPasswordComponent
   ],

@@ -1,13 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild} from '@angular/core';
 import { AuthService } from '../../../../services/auth.service';
 import { Router, ActivatedRoute } from '@angular/router';
-import { FormBuilder, Validators, AbstractControl, FormControl } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { BaseRegister } from 'src/app/auth/models/base-register';
-import { ValidatePesel } from 'src/app/shared/components/validation/validators/pesel-validator';
-import { ValidateEmail } from 'src/app/shared/components/validation/validators/email-validator';
-import { ValidateAddressCode } from 'src/app/shared/components/validation/validators/addresscode-validator';
-import { ValidatePhone } from 'src/app/shared/components/validation/validators/phone-validator';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { OrganisationService } from 'src/app/auth/services/organisation.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -16,10 +12,14 @@ import { StudentRegisterModel } from 'src/app/auth/models/student-register-model
 import { BaseRegisterModel } from 'src/app/auth/models/base-register-model';
 import { OwnerRegisterModel } from 'src/app/auth/models/owner-register-model';
 import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
-import { ValidateNip } from 'src/app/shared/components/validation/validators/nip-validator';
-import { ValidatePKK } from 'src/app/shared/components/validation/validators/pkk-validator';
-import { ValidateIRN } from 'src/app/shared/components/validation/validators/irn-validator';
 import { ApiResponseHandlingService } from '../../../../../shared/services/api-response-handling.service';
+import {UsersService} from '../../../../../shared/services/users/users.service';
+import {LocationModel} from '../../../../../shared/models/users/location-model';
+import {CalendarService} from '../../../../../shared/services/calendar-service';
+import {UserRegisterComponent} from './components/user-register/user-register.component';
+import {StudentRegisterComponent} from './components/student-register/student-register.component';
+import {OwnerRegisterComponent} from './components/owner-register/owner-register.component';
+import {EmployeeRegisterComponent} from './components/employee-register/employee-register.component';
 
 @Component({
   selector: 'app-register',
@@ -27,116 +27,67 @@ import { ApiResponseHandlingService } from '../../../../../shared/services/api-r
   styleUrls: ['./register.component.scss'],
 })
 export class RegisterComponent  extends BaseRegister {
-  formTypes =  [
-   { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSubmitStudent, additionalFields: [
-     { name: 'studentOrganisation', control: new FormControl('', Validators.required) },
-     { name: 'pkk', control: new FormControl('', [Validators.required, ValidatePKK]) },
-   ]
-   },
-   { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner, additionalFields: [
-    { name: 'organisationAddressVoivodeship', control: new FormControl('', Validators.required) },
-    { name: 'organisationAddressStreet', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
-    { name: 'organisationAddressNumber', control: new FormControl('', Validators.required) },
-    { name: 'organisationAddressCity', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
-    { name: 'organisationAddressCode', control: new FormControl('', [Validators.required, ValidateAddressCode]) },
-    { name: 'organisationEmail', control: new FormControl('', [Validators.required, ValidateEmail]) },
-    { name: 'organisationPhone', control: new FormControl('', [Validators.required, ValidatePhone]) },
-    { name: 'organisationNip', control: new FormControl('', [Validators.required, ValidateNip]) },
-    { name: 'organisationName', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
-    { name: 'defaultBilling', control: new FormControl('', [Validators.required, Validators.min(1), Validators.max(10000)]) },
-    { name: 'organisationWorkingHoursFrom', control: new FormControl('', Validators.required) },
-    { name: 'organisationWorkingHoursTo', control: new FormControl('', Validators.required) },
-  ]
-   },
-   { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSubmitEmployee, additionalFields: [
-    { name: 'organisation', control: new FormControl('', Validators.required) },
-    { name: 'position', control: new FormControl('', [Validators.required, Validators.minLength(2)]) },
-    { name: 'instructorCheckbox', control: new FormControl(false, Validators.required) },
-    { name: 'instructorNumber', control: new FormControl('', ValidateIRN) },
-  ]
-   },
+  private formTypes =  [
+   { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSubmitStudent.bind(this) },
+   { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner.bind(this) },
+   { name: 'employee', title: 'Rejestracja pracownika', onSubmit: this.onSubmitEmployee.bind(this) }
   ];
-  formType = this.formTypes.filter(form => form.name === 'student')[0];
-  instructorCheckbox = false;
+  private formType = this.formTypes.filter(form => form.name === 'student')[0];
+
+  @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
+  @ViewChild(StudentRegisterComponent) private studentForm: StudentRegisterComponent;
+  @ViewChild(OwnerRegisterComponent) private ownerForm: OwnerRegisterComponent;
+  @ViewChild(EmployeeRegisterComponent) private employeeForm: EmployeeRegisterComponent;
+
   constructor(
     protected formBuilder: FormBuilder,
     protected authService: AuthService,
     protected organisationService: OrganisationService,
     protected alertService: AlertService,
     protected apiResponseHandlingService: ApiResponseHandlingService,
+    protected usersService: UsersService,
+    protected calendarService: CalendarService,
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
-    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService, router, route);
-    this.organisationService.getOrganisations().subscribe(organisations => {
-      this.organisations = organisations;
-      this.route.queryParams.subscribe(param => {
-        const organisationName = param['organisationName'];
-        if (organisationName) {
-          const organisation = [this.organisations.find(x => x.name.toLowerCase().trim() === organisationName.toLowerCase().trim())];
-          if (organisation[0] !== undefined) {
-            this.registerForm.controls['organisation'].setValue(organisation[0].uuid);
-            this.organisations = organisation;
-          }
-        }
-      });
-    });
+    super(formBuilder, authService, organisationService, alertService, apiResponseHandlingService,
+      usersService, calendarService, router, route);
     this.initForm();
     this.setFormType('student');
   }
 
   setFormType(typeName: string) {
-    this.removeAdditionalControls();
     this.formType = this.formTypes.filter(form => form.name === typeName)[0];
-    this.addAdditionalControls();
     this.loading = false;
     this.invalidCredentials = true;
     this.responseErrorMessage = '';
   }
 
-  addAdditionalControls() {
-    // tslint:disable-next-line: forin
-    for (const field of this.formType.additionalFields) {
-      this.registerForm.addControl(field.name, field.control);
-    }
-  }
-
-  removeAdditionalControls() {
-    // tslint:disable-next-line: forin
-    for (const field of this.formType.additionalFields) {
-      this.registerForm.removeControl(field.name);
-    }
-  }
-
   initForm() {
     this.registerForm = this.formBuilder.group({
-      name: ['', [Validators.required, Validators.minLength(2)], ],
-      surname: ['', [Validators.required, Validators.minLength(2)]],
-      pesel: ['', [Validators.required, ValidatePesel]],
-      addressVoivodeship: ['', Validators.required],
-      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
-      addressNumber: ['', Validators.required],
-      addressCity: ['', [Validators.required, Validators.minLength(2)]],
-      addressCode: ['', [Validators.required, ValidateAddressCode]],
-      email: ['', [Validators.required, ValidateEmail]],
-      phone: ['', [Validators.required, ValidatePhone]],
       password: ['', [Validators.required, Validators.minLength(8)]],
       privacyPolicyCheckbox: [false, Validators.requiredTrue],
       captcha: [null, Validators.required]
     });
   }
 
-  onSubmitStudent(formControls, authService, user: BaseRegisterModel) {
+  onSubmitStudent(user: BaseRegisterModel) {
+    const formControls = this.studentForm.getControls();
     const student: StudentRegisterModel = new StudentRegisterModel(
       user,
       formControls.studentOrganisation.value,
       formControls.pkk.value
     );
-    return authService
-      .registerStudent(student, formControls.captcha.value);
+    return this.authService
+      .registerStudent(student, this.formControls.captcha.value);
   }
 
-  onSubmitOwner(formControls, authService, user: BaseRegisterModel) {
+  onSubmitOwner(user: BaseRegisterModel) {
+    const formControls = this.ownerForm.getControls();
+    const ownerWorkingHours = this.calendarService.getFormWorkingHours('employee',
+      this.ownerForm.nondefaultEmployeeWorkingHours, formControls);
+    const organisationWorkingHours = this.calendarService.getFormWorkingHours('organisation',
+      this.ownerForm.nondefaultOrganisationWorkingHours, formControls);
     const owner: OwnerRegisterModel = new OwnerRegisterModel(
       user,
       formControls.organisationName.value,
@@ -149,65 +100,86 @@ export class RegisterComponent  extends BaseRegister {
       formControls.organisationEmail.value,
       formControls.organisationPhone.value,
       formControls.organisationNip.value,
-      formControls.organisationWorkingHoursFrom.value,
-      formControls.organisationWorkingHoursTo.value
+      formControls.organisationCategories.value,
+      organisationWorkingHours,
+      ownerWorkingHours
     );
-    return authService
-      .registerOwner(owner, formControls.captcha.value);
+    return this.authService
+      .registerOwner(owner, this.formControls.captcha.value);
   }
 
-  onSubmitEmployee(formControls, authService, user: BaseRegisterModel) {
+  onSubmitEmployee(user: BaseRegisterModel) {
+    const formControls = this.employeeForm.getControls();
+    const employeeWorkingHours = this.calendarService.getFormWorkingHours('employee',
+      this.employeeForm.nondefaultEmployeeWorkingHours, formControls);
     const employee: EmployeeRegisterModel = new EmployeeRegisterModel(
       user,
       formControls.organisation.value,
       [],
       formControls.position.value,
-      formControls.instructorCheckbox.value,
-      formControls.instructorNumber.value
+      this.employeeForm.instructorCheckbox,
+      formControls.instructorNumber.value,
+      formControls.instructorCategories.value,
+      employeeWorkingHours
     );
-    return authService
-      .registerEmployee(employee, formControls.captcha.value);
+    return this.authService
+      .registerEmployee(employee, this.formControls.captcha.value);
   }
 
-  public areHoursCorrect(): Boolean {
-    const timeFromSplitted = this.formControls.organisationWorkingHoursFrom.value.split(':');
-    const timeToSplitted = this.formControls.organisationWorkingHoursTo.value.split(':');
-    if (timeFromSplitted.length < 2 || timeToSplitted.length < 2) {
-      return false;
+  canSubmit() {
+    if (this.formType.name === 'student') {
+      return this.userForm.canSubmit() && this.studentForm.canSubmit();
     }
-    const hoursFrom = timeFromSplitted[0];
-    const minutesFrom = timeFromSplitted[1];
-    const hoursTo = timeToSplitted[0];
-    const minutesTo = timeToSplitted[1];
-    return hoursFrom > hoursTo ? false : minutesFrom > minutesTo ? false : true;
+    if (this.formType.name === 'owner') {
+      return this.userForm.canSubmit() && this.ownerForm.canSubmit();
+    }
+    if (this.formType.name === 'employee') {
+      return this.userForm.canSubmit() && this.employeeForm.canSubmit();
+    }
+    return true;
+  }
+
+  preSubmit() {
+    this.userForm.preSubmit();
+    if (this.formType.name === 'student') {
+      this.studentForm.preSubmit();
+    }
+    if (this.formType.name === 'owner') {
+      this.ownerForm.preSubmit();
+    }
+    if (this.formType.name === 'employee') {
+      this.employeeForm.preSubmit();
+    }
   }
 
   onSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
 
-    if (this.registerForm.invalid || (this.formType.name === 'owner' && !this.areHoursCorrect())) {
-      return;
+    this.preSubmit();
+    if (this.registerForm.invalid || !this.canSubmit()) {
+       return;
     }
 
     this.loading = true;
     this.invalidCredentials = false;
+    const userFormControls = this.userForm.getControls();
     const user: BaseRegisterModel = {
       id: 0,
       password: this.formControls.password.value,
-      name: this.formControls.name.value,
-      surname: this.formControls.surname.value,
-      pesel: this.formControls.pesel.value,
-      addressVoivodeship: this.formControls.addressVoivodeship.value,
-      addressStreet: this.formControls.addressStreet.value,
-      addressNumber: this.formControls.addressNumber.value,
-      addressCity: this.formControls.addressCity.value,
-      addressCode: this.formControls.addressCode.value,
-      email: this.formControls.email.value,
-      phone: this.formControls.phone.value,
+      name: userFormControls.name.value,
+      surname: userFormControls.surname.value,
+      pesel: userFormControls.pesel.value,
+      location: new LocationModel(userFormControls.addressVoivodeship.value,
+        userFormControls.addressStreet.value,
+        userFormControls.addressNumber.value,
+        userFormControls.addressCity.value,
+        userFormControls.addressCode.value),
+      email: userFormControls.email.value,
+      phone: userFormControls.phone.value,
     };
 
-    this.formType.onSubmit(this.formControls, this.authService, user)
+    this.formType.onSubmit(user)
       .subscribe(
         (response: Response) => {
             this.alertService.success('Utworzono konto', autoCloseOptions);

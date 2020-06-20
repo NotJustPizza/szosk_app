@@ -1,9 +1,11 @@
+from django.db import transaction
 from rest_framework import serializers
 from main.serializers import UserPasswordSerializerMixin, BaseModelSerializer
 from main.models import User
 from main.validators import PKKalidator, IRNValidator
 from apps.organisations.models import Organisation, UserOrganisation
 from apps.organisations.serializers import OrganisationSerializer
+from apps.locations.models import Location
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
@@ -15,6 +17,7 @@ class RegisterStudentSerializer(BaseProfileSerializer):
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
 
+    @transaction.atomic
     def create(self, validated_data):
         pkk = validated_data.pop('pkk')
         user = super().create(validated_data)
@@ -46,6 +49,7 @@ class RegisterEmployeeSerializer(BaseProfileSerializer):
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
 
+    @transaction.atomic
     def create(self, validated_data):
         position = validated_data.pop('position')
         user = super().create(validated_data)
@@ -78,6 +82,7 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
     password = serializers.CharField(write_only=True)
     organisation_uuid = serializers.UUIDField(write_only=True)
 
+    @transaction.atomic
     def create(self, validated_data):
         irn = validated_data.pop('irn')
         user = super().create(validated_data)
@@ -108,14 +113,22 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
 class RegisterOwnerSerializer(UserPasswordSerializerMixin, BaseModelSerializer):
     organisation = OrganisationSerializer()
 
+    @transaction.atomic
     def create(self, validated_data):
         user = super().create(validated_data)
-        org_data = validated_data.pop('organisation')
+        # OrganisationSerializer breaks when w remove original data
+        org_data = validated_data['organisation'].copy()
+        loc_data = org_data.pop('primary_location')
 
         organisation = Organisation.objects.create(**org_data)
         organisation.created_by = user
         organisation.full_clean()
         organisation.save()
+
+        location = Location.objects.create(**loc_data, organisation=organisation, is_primary=True)
+        location.created_by = user
+        location.full_clean()
+        location.save()
 
         user_organisation = UserOrganisation.objects.create(
             user=user,

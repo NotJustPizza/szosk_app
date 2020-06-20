@@ -27,20 +27,13 @@ class CategoryViewSetTestCase(ViewSetTestCase):
             # We need additional category to check if filter works
             self.create_category()
 
-            filters_query = '?'
+        resp = self.get_request(f'/api/v1/categories/{self.create_filters_query(filters)}', auth_user=auth_user)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
+        self.assertEqual(resp.data[0]['uuid'], self.category.uuid)
+        self.assertEqual(resp.data[0]['name'], self.category.name)
 
-            for key, value in filters.items():
-                filters_query += f'{key}={value.uuid}&'
-        else:
-            filters_query = ''
-
-        response = self.get_request(f'/api/v1/categories/{filters_query}', auth_user=auth_user)
-        self.assertStatusEqual(response, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['uuid'], self.category.uuid)
-        self.assertEqual(response.data[0]['name'], self.category.name)
-
-        return response
+        return resp
 
     def test_list_organisation_categories(self):
         organisation = self.create_organisation()

@@ -1,52 +1,44 @@
 import { BaseRegisterModel } from './base-register-model';
-import { Time } from '@angular/common';
+import {LocationModel} from '../../shared/models/users/location-model';
+import {WorkingHours} from '../../shared/models/users/working-hours';
 
 export class OwnerRegisterModel extends BaseRegisterModel {
+  workingHours: WorkingHours[];
   organisation: {
     name: string,
     defaultBilling: number,
-    addressVoivodeship: string;
-    addressStreet: string;
-    addressNumber: string;
-    addressCity: string;
-    addressCode: string;
+    location: LocationModel,
     email: string;
     phone: string;
     nip: string;
-    workingHoursFrom: Time;
-    workingHoursTo: Time;
+    categories: string[];
+    workingHours: WorkingHours[];
   };
 
   public constructor(model: BaseRegisterModel, organisationName, defaultBilling,
     organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
     organisationAddressCity, organisationAddressCode, organisationEmail, organisationPhone,
-    organisationNip, organisationWorkingHoursFrom, organisationWorkingHoursTo) {
+    organisationNip, organisationCategories, organisationWorkingHours, ownerWorkingHours) {
     super();
     this.id = model.id;
     this.password = model.password;
     this.name = model.name;
     this.surname = model.surname;
     this.pesel = model.pesel;
-    this.addressVoivodeship = model.addressVoivodeship;
-    this.addressStreet = model.addressStreet;
-    this.addressNumber = model.addressNumber;
-    this.addressCity = model.addressCity;
-    this.addressCode = model.addressCode;
+    this.location = model.location;
     this.email = model.email;
     this.phone = model.phone;
+    this.workingHours = ownerWorkingHours;
     this.organisation = {
       name: organisationName,
       defaultBilling: defaultBilling,
-      addressVoivodeship: organisationAddressVoivodeship,
-      addressStreet: organisationAddressStreet,
-      addressNumber: organisationAddressNumber,
-      addressCity: organisationAddressCity,
-      addressCode: organisationAddressCode,
+      location: new LocationModel(organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
+                organisationAddressCity, organisationAddressCode),
       email: organisationEmail,
       phone: organisationPhone,
       nip: organisationNip,
-      workingHoursFrom: organisationWorkingHoursFrom,
-      workingHoursTo: organisationWorkingHoursTo
+      categories: organisationCategories,
+      workingHours: organisationWorkingHours
     };
   }
 }
