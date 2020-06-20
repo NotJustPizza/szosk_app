@@ -8,4 +8,6 @@ class InstructorProfileFilter(FilterSet):
 
     class Meta:
         model = InstructorProfile
-        fields = ('organisation', 'user')
+        fields = {
+            'user': ['exact', 'in']
+        }
