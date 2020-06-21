@@ -1,22 +1,20 @@
 # Run this script after migrations
-
 import os
+from django.core.wsgi import get_wsgi_application
 
 os.chdir("..")
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'main.settings')
 
+application = get_wsgi_application()
 
 from main.tests.utils.cases import ViewSetTestCase
 from main.models import User
-
 
 v = ViewSetTestCase()
 
 v.create_superuser()
 
 u = User.objects.first()
-u.set_password('aaaaaaaa')
-u.save()
 
 v.create_user()
 
@@ -50,5 +48,7 @@ v.create_user_location(user=u)
 
 v.create_organisation_location()
 
-print(u.pesel)
-print('aaaaaaaa')
+for user in User.objects.all():
+    user.set_password('aaaaaaaa')
+    user.save()
+    print('pesel: ', user.pesel, ', hasło: aaaaaaaa, is_superuser: ', user.is_superuser)
