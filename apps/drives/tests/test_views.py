@@ -29,6 +29,7 @@ class DriveViewSetTestCase(ViewSetTestCase):
                 # Output value is returned with timezone, so we need to set it here as well
                 'start_date': self.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
                 'end_date': self.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
+                'is_approved': True,
                 'is_finalized': False
             },
             auth_user=self.superuser
@@ -61,6 +62,7 @@ class DriveViewSetTestCase(ViewSetTestCase):
         self.assertEqual(resp.data[0]['category'], drive.category.uuid)
         self.assertEqual(resp.data[0]['start_date'], drive.formatted_date('start_date'))
         self.assertEqual(resp.data[0]['end_date'], drive.formatted_date('end_date'))
+        self.assertEqual(resp.data[0]['is_approved'], drive.is_approved)
         self.assertEqual(resp.data[0]['is_finalized'], drive.is_finalized)
         self.assertFalse(drive.is_finalized)
 

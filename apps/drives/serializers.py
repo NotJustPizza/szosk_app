@@ -28,5 +28,6 @@ class DriveSerializer(BaseModelSerializer):
             'category',
             'start_date',
             'end_date',
+            'is_approved',
             'is_finalized'
         ]
