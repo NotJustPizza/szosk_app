@@ -46,7 +46,6 @@ class ResetTokenSerializer(BaseNestedModelSerializer):
 
 
 class UserSerializer(BaseModelSerializer):
-    is_active = serializers.ReadOnlyField()
     reset_tokens = ResetTokenSerializer(many=True, read_only=True)
     student_profile = serializers.SerializerMethodField()
     employee_profile = serializers.SerializerMethodField()
