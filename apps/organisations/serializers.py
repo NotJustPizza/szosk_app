@@ -1,8 +1,13 @@
+import datetime
+from django.db.models import Sum
 from rest_framework import serializers
 from main.serializers import BaseModelSerializer
 from main.models import User
 from apps.locations.serializers import LocationSerializer
 from apps.categories.models import Category
+from apps.students.models import StudentProfile
+from apps.drives.models import Drive
+from apps.payments.models import Billing
 from .models import Organisation, UserOrganisation
 
 
@@ -39,6 +44,32 @@ class OrganisationSerializer(BaseModelSerializer):
 class UserOrganisationSerializer(BaseModelSerializer):
     organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.all())
     user = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+    drive_hours = serializers.SerializerMethodField()
+    drive_hours_limit = serializers.SerializerMethodField()
+
+    def get_drive_hours(self, obj):
+        try:
+            drives = Drive.objects.filter(organisation=obj.organisation, student=obj.user.student)
+            td = datetime.timedelta(0)
+
+            for drive in drives:
+                td += drive.end_date - drive.start_date
+
+            return td.seconds//3600
+        except StudentProfile.DoesNotExist:
+            return 0
+
+    def get_drive_hours_limit(self, obj):
+        try:
+            limit = Billing.objects.filter(organisation=obj.organisation, student=obj.user.student) \
+                .aggregate(Sum('drive_hours'))['drive_hours__sum']
+        except StudentProfile.DoesNotExist:
+            limit = 0
+
+        if limit is None:
+            return 0
+
+        return limit
 
     class Meta:
         model = UserOrganisation
@@ -50,5 +81,7 @@ class UserOrganisationSerializer(BaseModelSerializer):
             'is_instructor',
             'is_employee',
             'is_student',
-            'is_active'
+            'is_active',
+            'drive_hours',
+            'drive_hours_limit'
         ]

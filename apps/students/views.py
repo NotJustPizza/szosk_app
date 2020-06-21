@@ -19,4 +19,4 @@ class StudentProfileViewSet(GuardedModelViewSet):
         else:
             queryset = self.model.objects.filter(user=user)
 
-        return queryset.prefetch_related('drive_set')
+        return queryset

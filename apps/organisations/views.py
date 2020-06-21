@@ -23,4 +23,6 @@ class UserOrganisationViewSet(GuardedModelViewSet):
     filter_class = UserOrganisationFilter
 
     def get_queryset(self):
-        return self.model.objects.all()
+        return self.model.objects.all().select_related('user__student') \
+                   .prefetch_related('user__student__drive_set') \
+                   .prefetch_related('user__student__billing_set')
