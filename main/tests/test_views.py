@@ -158,3 +158,4 @@ class UserViewSetTestCase(ViewSetTestCase):
         profile = self.create_instructor(self.superuser)
         resp = self.test_list_users(filters={'has_instructor_profile': 'true'})
         self.assertEqual(resp.data[0]['instructor_profile'], profile.uuid)
+
