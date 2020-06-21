@@ -18,11 +18,15 @@ class OrganisationSerializer(BaseModelSerializer):
         model = Organisation
         fields = [
             'uuid',
+            'nip',
             'name',
+            'email',
+            'phone',
             'default_billing',
+            'is_active',
             'primary_location',
             'categories',
-            'is_active'
+
         ]
         action_fields = {
             'list': [

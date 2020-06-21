@@ -39,6 +39,10 @@ class BaseTestCase(DjangoTestCase):
         return cls._create_model_instance(
             Organisation,
             name=cls.fake.company(),
+            # TODO: Add proper NIP generator
+            nip=str(cls.fake.pyint(0, 10**10-1)).zfill(10),
+            email=cls.fake.email(),
+            phone=cls.fake.e164(),
             default_billing=cls.fake.pyint(0, 9999),
             is_active=True
         )

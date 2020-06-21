@@ -51,6 +51,10 @@ class RegisterActionsViewsTestCase(ViewTestCase):
             {
                 'organisation': {
                     'name': organisation_name,
+                    # TODO: Add proper NIP generator
+                    'nip': str(self.fake.pyint(0, 10**10-1)).zfill(10),
+                    'email': self.fake.email(),
+                    'phone': self.fake.e164(),
                     'default_billing': default_billing,
                     'primary_location': {
                         'address1': address[0],
