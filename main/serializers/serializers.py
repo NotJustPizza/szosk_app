@@ -43,7 +43,6 @@ class ResetTokenSerializer(BaseNestedModelSerializer):
 
 
 class UserSerializer(BaseModelSerializer):
-    is_active = serializers.ReadOnlyField()
     reset_tokens = ResetTokenSerializer(many=True, read_only=True)
 
     class Meta:
