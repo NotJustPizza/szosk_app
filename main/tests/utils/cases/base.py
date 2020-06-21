@@ -70,7 +70,7 @@ class BaseTestCase(DjangoTestCase):
     @classmethod
     def create_user_organisation(cls, user=None, organisation=None, is_owner=False):
         if user is None:
-            user = cls.create_user()
+            user, _ = cls.create_user()
         if organisation is None:
             organisation = cls.create_organisation()
 

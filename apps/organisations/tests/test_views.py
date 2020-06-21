@@ -39,12 +39,21 @@ class UserOrganisationViewSetTestCase(ViewSetTestCase):
         self.superuser, _ = self.create_superuser()
         self.organisation = self.create_organisation()
 
-    def test_list_userorganisations(self):
+    def test_list_userorganisations(self, filters=None):
         self.create_user_organisation(self.user, self.organisation)
-        resp = self.get_request('/api/v1/user-organisations/', auth_user=self.superuser)
+        resp = self.get_request(f'/api/v1/user-organisations/{self.create_filters_query(filters)}', auth_user=self.superuser)
         user_organisation = resp.data[0]
 
         self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
         self.assertEqual(user_organisation['organisation'], self.organisation.uuid)
         self.assertEqual(user_organisation['user'], self.user.uuid)
         self.assertTrue(user_organisation['is_active'])
+
+    def test_list_userorganisations_for_user(self):
+        self.create_user_organisation()
+        self.test_list_userorganisations(filters={'user': self.user})
+
+    def test_list_userorganisations_for_organisation(self):
+        self.create_user_organisation()
+        self.test_list_userorganisations(filters={'organisation': self.organisation})
