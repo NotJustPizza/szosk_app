@@ -12,6 +12,11 @@ export class RequestsService {
     private authService: AuthService) {
   }
 
+  public getRequest(url) {
+    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
+    return this.http.get<any>(url, options);
+  }
+
   public getRequestAuthenticated(url) {
     const token = this.authService.currentUser.value.token;
     const options = { headers: {'Authorization': 'Token ' + token} };

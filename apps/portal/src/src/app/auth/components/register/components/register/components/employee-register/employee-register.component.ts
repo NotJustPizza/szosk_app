@@ -80,14 +80,11 @@ export class EmployeeRegisterComponent {
     return selectedOrganisation !== '' && selectedOrganisation !== null;
   }
 
-  public onOrganisationChange() {
+  public onOrganisationChange(organisation) {
     const selectedOrganisation = this.formControls.organisation.value;
-    /* TO DO when categories endpoint won't require token
     this.categoriesService.getCategoriesFromOrganisation(selectedOrganisation).subscribe( organisationCategories => {
       this.organisationCategories = organisationCategories;
     });
-    Then replace the line below with this */
-    this.organisationCategories = this.categoriesService.getPossibleCategories();
     this.formControls.instructorCategories.setValue(null);
   }
 
