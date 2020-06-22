@@ -97,7 +97,7 @@ export class AuthService {
           voivodeship: student.location.voivodeship,
           city: student.location.city,
       },
-      organisation_uuid: student.organisationUuid,
+      organisation: student.organisationUuid,
       pkk: student.pkk,
       captcha_token: captchaToken
     };
@@ -122,7 +122,7 @@ export class AuthService {
           voivodeship: employee.location.voivodeship,
           city: employee.location.city,
       },
-      organisation_uuid: employee.organisationUuid,
+      organisation: employee.organisationUuid,
       position: employee.position,
       irn: employee.instructorNumber,
       categories: employee.categories,
