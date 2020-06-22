@@ -14,14 +14,12 @@ import {ValidatePhone} from '../../../../../../../shared/components/validation/v
 export class UserRegisterComponent {
   public registerForm: FormGroup;
   public submit = false;
-  private voivodeships;
 
   constructor(
     protected formBuilder: FormBuilder,
     protected usersService: UsersService,
   ) {
     this.initForm();
-    this.voivodeships = this.usersService.getVoivodeships();
   }
 
   initForm() {
@@ -29,11 +27,6 @@ export class UserRegisterComponent {
       name: ['', [Validators.required, Validators.minLength(2)], ],
       surname: ['', [Validators.required, Validators.minLength(2)]],
       pesel: ['', [Validators.required, ValidatePesel]],
-      addressVoivodeship: ['', Validators.required],
-      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
-      addressNumber: ['', Validators.required],
-      addressCity: ['', [Validators.required, Validators.minLength(2)]],
-      addressCode: ['', [Validators.required, ValidateAddressCode]],
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
     });

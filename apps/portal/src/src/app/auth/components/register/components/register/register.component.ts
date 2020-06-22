@@ -20,6 +20,7 @@ import {UserRegisterComponent} from './components/user-register/user-register.co
 import {StudentRegisterComponent} from './components/student-register/student-register.component';
 import {OwnerRegisterComponent} from './components/owner-register/owner-register.component';
 import {EmployeeRegisterComponent} from './components/employee-register/employee-register.component';
+import {UserLocationComponent} from './components/user-location/user-location.component';
 
 @Component({
   selector: 'app-register',
@@ -35,6 +36,7 @@ export class RegisterComponent  extends BaseRegister {
   private formType = this.formTypes.filter(form => form.name === 'student')[0];
 
   @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
+  @ViewChild(UserLocationComponent) private userLocationForm: UserLocationComponent;
   @ViewChild(StudentRegisterComponent) private studentForm: StudentRegisterComponent;
   @ViewChild(OwnerRegisterComponent) private ownerForm: OwnerRegisterComponent;
   @ViewChild(EmployeeRegisterComponent) private employeeForm: EmployeeRegisterComponent;
@@ -128,19 +130,20 @@ export class RegisterComponent  extends BaseRegister {
 
   canSubmit() {
     if (this.formType.name === 'student') {
-      return this.userForm.canSubmit() && this.studentForm.canSubmit();
+      return this.userForm.canSubmit() && this.userLocationForm.canSubmit() && this.studentForm.canSubmit();
     }
     if (this.formType.name === 'owner') {
-      return this.userForm.canSubmit() && this.ownerForm.canSubmit();
+      return this.userForm.canSubmit() && this.userLocationForm.canSubmit() && this.ownerForm.canSubmit();
     }
     if (this.formType.name === 'employee') {
-      return this.userForm.canSubmit() && this.employeeForm.canSubmit();
+      return this.userForm.canSubmit() && this.userLocationForm.canSubmit() && this.employeeForm.canSubmit();
     }
     return true;
   }
 
   preSubmit() {
     this.userForm.preSubmit();
+    this.userLocationForm.preSubmit();
     if (this.formType.name === 'student') {
       this.studentForm.preSubmit();
     }
@@ -164,17 +167,18 @@ export class RegisterComponent  extends BaseRegister {
     this.loading = true;
     this.invalidCredentials = false;
     const userFormControls = this.userForm.getControls();
+    const userLocationFormControls = this.userLocationForm.getControls();
     const user: BaseRegisterModel = {
       id: 0,
       password: this.formControls.password.value,
       name: userFormControls.name.value,
       surname: userFormControls.surname.value,
       pesel: userFormControls.pesel.value,
-      location: new LocationModel(userFormControls.addressVoivodeship.value,
-        userFormControls.addressStreet.value,
-        userFormControls.addressNumber.value,
-        userFormControls.addressCity.value,
-        userFormControls.addressCode.value),
+      location: new LocationModel(userLocationFormControls.addressVoivodeship.value,
+        userLocationFormControls.addressStreet.value,
+        userLocationFormControls.addressNumber.value,
+        userLocationFormControls.addressCity.value,
+        userLocationFormControls.addressCode.value),
       email: userFormControls.email.value,
       phone: userFormControls.phone.value,
     };

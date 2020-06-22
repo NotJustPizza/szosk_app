@@ -75,7 +75,6 @@ export const ROUTES_PERMISSIONS = [
     name: 'Zapis na jazdy',
     roles: [Roles.Student]
   },
-
   {
     route: APP_ROUTES.payments,
     name: 'Płatności',
