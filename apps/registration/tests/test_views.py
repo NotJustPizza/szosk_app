@@ -40,6 +40,8 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         return user
 
     def test_register_owner_action(self):
+        category = self.create_category()
+
         organisation_name = self.fake.company()
         default_billing = self.fake.pyint(1, 9999)
         address = self.fake.address().split('\n')
@@ -49,6 +51,10 @@ class RegisterActionsViewsTestCase(ViewTestCase):
             {
                 'organisation': {
                     'name': organisation_name,
+                    # TODO: Add proper NIP generator
+                    'nip': str(self.fake.pyint(0, 10**10-1)).zfill(10),
+                    'email': self.fake.email(),
+                    'phone': self.fake.e164(),
                     'default_billing': default_billing,
                     'primary_location': {
                         'address1': address[0],
@@ -56,7 +62,10 @@ class RegisterActionsViewsTestCase(ViewTestCase):
                         'zip_code': self.fake.postcode(),
                         'voivodeship': self.fake.random_element(VOIVODESHIP_CHOICES)[0],
                         'city': self.fake.city(),
-                    }
+                    },
+                    'categories': [
+                        category.uuid
+                    ]
                 }
             }
         )
@@ -78,7 +87,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
             '/api/v1/actions/registers/student',
             {
                 'pkk': pkk,
-                'organisation_uuid': self.organisation.uuid
+                'organisation': self.organisation.uuid
             }
         )
 
@@ -94,7 +103,7 @@ class RegisterActionsViewsTestCase(ViewTestCase):
             {
 
                 'position': position,
-                'organisation_uuid': self.organisation.uuid
+                'organisation': self.organisation.uuid
             }
         )
 
@@ -103,6 +112,8 @@ class RegisterActionsViewsTestCase(ViewTestCase):
         self.assertEqual(user.employee.position, position)
 
     def test_register_instructor_action(self):
+        category = self.create_category()
+
         position = self.fake.job()
         irn = self.fake.irn()
 
@@ -111,7 +122,10 @@ class RegisterActionsViewsTestCase(ViewTestCase):
             {
                 'irn': irn,
                 'position': position,
-                'organisation_uuid': self.organisation.uuid
+                'organisation': self.organisation.uuid,
+                'categories': [
+                    category.uuid
+                ]
             }
         )
 

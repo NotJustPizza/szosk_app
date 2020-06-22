@@ -15,6 +15,8 @@ class StudentProfileViewSet(GuardedModelViewSet):
         user = self.request.user
 
         if user.is_superuser:
-            return self.model.objects.all()
+            queryset = self.model.objects.all()
         else:
-            return self.model.objects.filter(user=user)
+            queryset = self.model.objects.filter(user=user)
+
+        return queryset

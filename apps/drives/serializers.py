@@ -9,10 +9,10 @@ from .models import Drive
 
 
 class DriveSerializer(BaseModelSerializer):
-    organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.all())
+    organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.filter(is_active=True))
     instructor = serializers.PrimaryKeyRelatedField(queryset=InstructorProfile.objects.all())
     student = serializers.PrimaryKeyRelatedField(queryset=StudentProfile.objects.all())
-    vehicle = serializers.PrimaryKeyRelatedField(queryset=Vehicle.objects.all())
+    vehicle = serializers.PrimaryKeyRelatedField(queryset=Vehicle.objects.all(), required=False)
     trailers = serializers.PrimaryKeyRelatedField(queryset=Trailer.objects.all(), many=True, required=False)
     category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all())
 
@@ -28,5 +28,6 @@ class DriveSerializer(BaseModelSerializer):
             'category',
             'start_date',
             'end_date',
+            'is_approved',
             'is_finalized'
         ]

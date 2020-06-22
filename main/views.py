@@ -179,13 +179,16 @@ class UserViewSet(GuardedModelViewSet):
     @swagger_fake_view_queryset_guard
     def get_queryset(self) -> QuerySet:
         if self.request.user.is_superuser:
-            return self.model.objects.all()
+            queryset = self.model.objects.all()
         else:
-            return self.model.objects.filter(
+            queryset = self.model.objects.filter(
                 Q(id=self.request.user.uuid)
                 | Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_user'))
                 | Q(organisation__in=create_owned_organisations_subquery(self.request.user))
             )
+
+        return queryset.select_related('student', 'employee') \
+                       .prefetch_related('reset_tokens')
 
 
 class UserResetTokenViewSet(GuardedModelViewSet):

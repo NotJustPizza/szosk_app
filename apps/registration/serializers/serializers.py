@@ -3,6 +3,7 @@ from rest_framework import serializers
 from main.serializers import UserPasswordSerializerMixin, BaseModelSerializer
 from main.models import User
 from main.validators import PKKalidator, IRNValidator
+from apps.categories.models import Category
 from apps.organisations.models import Organisation, UserOrganisation
 from apps.organisations.serializers import OrganisationSerializer
 from apps.locations.models import Location
@@ -15,7 +16,7 @@ from .base import BaseProfileSerializer
 class RegisterStudentSerializer(BaseProfileSerializer):
     pkk = serializers.CharField(min_length=20, max_length=20, write_only=True, validators=[PKKalidator()])
     password = serializers.CharField(write_only=True)
-    organisation_uuid = serializers.UUIDField(write_only=True)
+    organisation = serializers.UUIDField(write_only=True)
 
     @transaction.atomic
     def create(self, validated_data):
@@ -40,14 +41,14 @@ class RegisterStudentSerializer(BaseProfileSerializer):
             'email',
             'phone',
             'password',
-            'organisation_uuid'
+            'organisation'
         ]
 
 
 class RegisterEmployeeSerializer(BaseProfileSerializer):
     position = serializers.CharField(write_only=True)
     password = serializers.CharField(write_only=True)
-    organisation_uuid = serializers.UUIDField(write_only=True)
+    organisation = serializers.UUIDField(write_only=True)
 
     @transaction.atomic
     def create(self, validated_data):
@@ -72,7 +73,7 @@ class RegisterEmployeeSerializer(BaseProfileSerializer):
             'phone',
             'position',
             'password',
-            'organisation_uuid'
+            'organisation'
         ]
 
 
@@ -80,17 +81,26 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
     irn = serializers.CharField(min_length=6, max_length=7, write_only=True, validators=[IRNValidator()])
     position = serializers.CharField(write_only=True)
     password = serializers.CharField(write_only=True)
-    organisation_uuid = serializers.UUIDField(write_only=True)
+    organisation = serializers.UUIDField(write_only=True)
+    categories = serializers.PrimaryKeyRelatedField(
+        write_only=True,
+        many=True,
+        queryset=Category.objects.filter(is_active=True)
+    )
 
     @transaction.atomic
     def create(self, validated_data):
         irn = validated_data.pop('irn')
+        categories = validated_data.pop('categories')
         user = super().create(validated_data)
 
         profile = InstructorProfile(employee=user.employee, irn=irn)
         profile.created_by = user
         profile.full_clean()
         profile.save()
+
+        for category in categories:
+            profile.category_set.add(category)
 
         return user
 
@@ -106,7 +116,8 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
             'phone',
             'position',
             'password',
-            'organisation_uuid',
+            'organisation',
+            'categories'
         ]
 
 
@@ -119,11 +130,15 @@ class RegisterOwnerSerializer(UserPasswordSerializerMixin, BaseModelSerializer):
         # OrganisationSerializer breaks when w remove original data
         org_data = validated_data['organisation'].copy()
         loc_data = org_data.pop('primary_location')
+        categories = org_data.pop('categories')
 
         organisation = Organisation.objects.create(**org_data)
         organisation.created_by = user
         organisation.full_clean()
         organisation.save()
+
+        for category in categories:
+            organisation.category_set.add(category)
 
         location = Location.objects.create(**loc_data, organisation=organisation, is_primary=True)
         location.created_by = user

@@ -6,7 +6,7 @@ from apps.organisations.models import Organisation, UserOrganisation
 class UserOrganisationSerializerMixin:
     @transaction.atomic
     def create(self, validated_data):
-        org_uuid = validated_data.pop('organisation_uuid')
+        org_uuid = validated_data.pop('organisation')
         user = super().create(validated_data)
 
         try:

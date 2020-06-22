@@ -39,6 +39,10 @@ class BaseTestCase(DjangoTestCase):
         return cls._create_model_instance(
             Organisation,
             name=cls.fake.company(),
+            # TODO: Add proper NIP generator
+            nip=str(cls.fake.pyint(0, 10**10-1)).zfill(10),
+            email=cls.fake.email(),
+            phone=cls.fake.e164(),
             default_billing=cls.fake.pyint(0, 9999),
             is_active=True
         )
@@ -70,7 +74,7 @@ class BaseTestCase(DjangoTestCase):
     @classmethod
     def create_user_organisation(cls, user=None, organisation=None, is_owner=False):
         if user is None:
-            user = cls.create_user()
+            user, _ = cls.create_user()
         if organisation is None:
             organisation = cls.create_organisation()
 
@@ -133,8 +137,9 @@ class BaseTestCase(DjangoTestCase):
         )
 
     @classmethod
-    def create_employee(cls):
-        user, _ = cls.create_user()
+    def create_employee(cls, user=None):
+        if user is None:
+            user, _ = cls.create_user()
         return cls._create_model_instance(
             EmployeeProfile,
             user=user,
@@ -151,8 +156,8 @@ class BaseTestCase(DjangoTestCase):
         )
 
     @classmethod
-    def create_instructor(cls):
-        employee = cls.create_employee()
+    def create_instructor(cls, user=None):
+        employee = cls.create_employee(user)
         return cls._create_model_instance(
             InstructorProfile,
             employee=employee,

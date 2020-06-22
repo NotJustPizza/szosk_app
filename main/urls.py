@@ -28,7 +28,7 @@ from .swagger import schema_view
 from apps.portal.views import home_view
 from apps.registration.urls import urlpatterns as registers_urlpatterns
 from apps.categories.views import CategoryViewSet
-from apps.organisations.views import OrganisationViewSet
+from apps.organisations.views import OrganisationViewSet, UserOrganisationViewSet
 from apps.locations.views import UserLocationViewSet, OrganisationLocationViewSet
 from apps.groups.views import LectureGroupViewSet
 from apps.students.views import StudentProfileViewSet
@@ -44,6 +44,7 @@ router.register(r'drives', DriveViewSet, basename='drive')
 router.register(r'profiles/employees', EmployeeProfileViewSet, basename='employee')
 router.register(r'profiles/instructors', InstructorProfileViewSet, basename='instructor')
 router.register(r'profiles/students', StudentProfileViewSet, basename='student')
+router.register(r'user-organisations', UserOrganisationViewSet, basename='user-organisation')
 
 router.register(r'organisations', OrganisationViewSet, basename='organisation')
 organisations_router = NestedSimpleRouter(router, r'organisations', lookup='organisation')

@@ -72,6 +72,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django_currentuser.middleware.ThreadLocalUserMiddleware',
+    'querycount.middleware.QueryCountMiddleware'
 ]
 
 ROOT_URLCONF = 'main.urls'
@@ -203,6 +204,19 @@ LOGGING = {
     },
 }
 
+# Debug only query count indicator
+QUERYCOUNT = {
+    'THRESHOLDS': {
+        'MEDIUM': 10,
+        'HIGH': 20,
+        'MIN_TIME_TO_LOG': 0,
+        'MIN_QUERY_COUNT_TO_LOG': 1
+    },
+    'DISPLAY_DUPLICATES': 10,
+    'RESPONSE_HEADER': 'X-QueryCount',
+    # Disable authentication queries
+    'IGNORE_SQL_PATTERNS': [r'knox_']
+}
 
 # REST framework settings
 

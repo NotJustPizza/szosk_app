@@ -1,10 +1,18 @@
 from django.db import models
+from phonenumber_field.modelfields import PhoneNumberField
 from main.models import BaseModel, User
 from . import rules
 
 
 class Organisation(BaseModel):
+    # TODO: Add NIP validator
+    nip = models.CharField(max_length=10, unique=True)
     name = models.CharField(max_length=255, unique=True)
+    email = models.EmailField(unique=True)
+    phone = PhoneNumberField(unique=True)
+    default_billing = models.PositiveSmallIntegerField()
+    is_active = models.BooleanField(default=False)
+
     users = models.ManyToManyField(
         User,
         through='UserOrganisation',
@@ -12,8 +20,6 @@ class Organisation(BaseModel):
         related_name='user_organisation',
         related_query_name='organisation'
     )
-    default_billing = models.PositiveSmallIntegerField()
-    is_active = models.BooleanField(default=False)
 
     field_permissions = {
         # We need to allow access for users registering via form
@@ -25,6 +31,9 @@ class UserOrganisation(BaseModel):
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     user = models.ForeignKey(User, models.CASCADE)
     is_owner = models.BooleanField(default=False)
+    is_instructor = models.BooleanField(default=False)
+    is_employee = models.BooleanField(default=False)
+    is_student = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
 
     class Meta:
