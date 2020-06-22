@@ -347,7 +347,7 @@
     [selectableGroupAsModel]="false"
     [closeOnSelect]="false"
     notFoundText="Nie znaleziono"
-    bindValue="id"
+    bindValue="uuid"
     [closeOnSelect]="true"
     >
     <ng-template
@@ -367,7 +367,7 @@
     <app-validation
     [control]="formControls.organisationCategories"
     [submit]="submit"
-    [requiredMessage]="'Wybierz conajmniej jedną z kategorii'"
+    [requiredMessage]="'Wybierz co najmniej jedną z kategorii'"
     >
     </app-validation>
   </div>
