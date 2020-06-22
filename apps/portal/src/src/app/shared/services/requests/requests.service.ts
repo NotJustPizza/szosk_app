@@ -29,4 +29,9 @@ export class RequestsService {
     return this.http.post<any>(url, params, options);
   }
 
+  public putRequestAuthenticated(url, body) {
+    const token = this.authService.currentUser.value.token;
+    const options = { headers: {'Authorization': 'Token ' + token} };
+    return this.http.put<any>(url, body, options);
+  }
 }

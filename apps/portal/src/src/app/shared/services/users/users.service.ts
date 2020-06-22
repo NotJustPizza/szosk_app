@@ -3,6 +3,8 @@ import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
 import {RequestsService} from "../requests/requests.service";
+import {useAnimation} from "@angular/animations";
+import {User} from "../../models/users/user-model";
 
 @Injectable({
   providedIn: 'root',
@@ -49,6 +51,31 @@ export class UsersService {
     return this.getUsersFromActiveOrganisationWithFilters('');
   }
 
+  public updateUser(user: User, updatedUser: User) {
+    const url = `${this.backendUrl}/api/v1/users/${user.id}/`;
+    const body = {
+      pesel: updatedUser.pesel,
+      name: updatedUser.name,
+      surname: updatedUser.surname,
+      email: updatedUser.email,
+      phone: updatedUser.phone,
+      is_active: updatedUser.isActive
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public activateUser(user: User) {
+    const updatedUser = { ...user };
+    updatedUser.isActive = true;
+    return this.updateUser(user, updatedUser);
+  }
+
+  public deactivateUser(user: User) {
+    const updatedUser = { ...user };
+    updatedUser.isActive = false;
+    return this.updateUser(user, updatedUser);
+  }
+
   public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters: string) {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`.concat('&', filters);
@@ -57,5 +84,19 @@ export class UsersService {
 
   public getUserProfilesFromActiveOrganisation(profileName: string) {
     return this.getUserProfilesFromActiveOrganisationWithFilters(profileName, '');
+  }
+
+  public getUserOrganisationsFromActiveOrganisationWithFilters(filters: string) {
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${organisationId}`.concat('&', filters);
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getUserOrganisationFromActiveOrganisationWithFilters(userId: string) {
+    return this.getUserOrganisationsFromActiveOrganisationWithFilters(`user=${userId}`);
+  }
+
+  public getUserOrganisationsFromActiveOrganisation() {
+    return this.getUserOrganisationsFromActiveOrganisationWithFilters('');
   }
 }
