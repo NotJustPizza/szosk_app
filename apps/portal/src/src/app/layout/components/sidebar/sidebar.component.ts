@@ -30,11 +30,11 @@ export class SidebarComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.organisationService.getOrganisations().subscribe((organisations) => {
+    this.currentUser = this.authService.currentUser.value;
+    this.organisationService.getUserOrganisations(this.currentUser.id).subscribe((organisations) => {
       this.organisations = organisations;
     });
     this.currentOrganisation = this.authService.getCurrentOrganisation();
-    this.currentUser = this.authService.currentUser.value;
 
     this.router.events.subscribe((event) => {
       this.isCollapsed = true;

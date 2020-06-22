@@ -12,42 +12,6 @@
             <h3 class="text-muted">Zaloguj się</h3>
           </div>
           <form role="form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-            <div class="form-group">
-              <div class="row">
-                <div class="input-group">
-                  <div class="col-sm-2"></div>
-                  <div class="btn-group col-sm-8">
-                    <button
-                      type="button"
-                      class="btn btn-primary dropdown-toggle col-12"
-                      data-toggle="dropdown"
-                    >
-                      {{
-                        formControls.organisation.value.name ||
-                          "Wybierz organizację"
-                      }}
-                    </button>
-                    <div class="dropdown-menu">
-                      <a
-                        *ngFor="let organisation of organisations"
-                        class="dropdown-item"
-                        (click)="selectOrganisation(organisation)"
-                      >
-                        {{ organisation.name }}
-                      </a>
-                    </div>
-                  </div>
-                  <div class="col-sm-2"></div>
-                </div>
-              </div>
-              <app-validation
-                [control]="formControls.organisation"
-                [submit]="submit"
-                [requiredMessage]="'Organizacja jest wymagana'"
-              >
-              </app-validation>
-            </div>
-
             <div class="form-group mb-3">
               <div class="input-group input-group-alternative">
                 <div class="input-group-prepend">

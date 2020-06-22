@@ -35,7 +35,7 @@ export class AuthService {
       return null;
     }
 
-    const user = new User(userData.expiry, userData.token, userData.username, userData.roles as Roles[]);
+    const user = new User(userData.id, userData.expiry, userData.token, userData.username, userData.roles as Roles[]);
     user.lastRefreshDate = new Date(user.lastRefreshDate);
     user.expiry = new Date(user.expiry);
     user.temporaryRole = userData.temporaryRole;
@@ -146,6 +146,7 @@ export class AuthService {
       .pipe(
         map((user) => {
           const currentUser = new User(
+            user.user,
             new Date(user.expiry),
             user.token,
             username,
@@ -238,7 +239,11 @@ export class AuthService {
   }
 
   public getCurrentOrganisation(): Organisation {
-    return JSON.parse(this.cookieService.get('organisation')) as Organisation;
+    const organisation = this.cookieService.get('organisation');
+    if (!organisation) {
+      return null;
+    }
+    return JSON.parse(organisation) as Organisation;
   }
 
   public changeRole(roles: number[]) {
