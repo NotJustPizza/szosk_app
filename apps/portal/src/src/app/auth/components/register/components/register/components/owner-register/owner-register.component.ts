@@ -33,12 +33,9 @@ export class OwnerRegisterComponent {
     this.initForm();
     this.voivodeships = this.usersService.getVoivodeships();
     this.days = this.calendarService.getPossibleDays();
-    /* TO DO when categories endpoint won't require token
     this.categoriesService.getGlobalCategories().subscribe( globalCategories => {
       this.globalCategories = globalCategories;
     });
-    Then replace the line below with this */
-    this.globalCategories = categoriesService.getPossibleCategories();
   }
 
   initForm() {
