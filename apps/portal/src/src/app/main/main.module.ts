@@ -24,6 +24,7 @@ import { AddEditGroupComponent } from './components/students-groups/components/a
 import { FullCalendarModule } from '@fullcalendar/angular';
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
+import {AuthModule} from "../auth/auth.module";
 
 @NgModule({
     imports: [
@@ -36,7 +37,8 @@ import {AddEditStudentComponent} from './components/students/components/add-edit
         ClipboardModule,
         SharedModule,
         NgSelectModule,
-        FullCalendarModule
+        FullCalendarModule,
+        AuthModule
     ],
   declarations: [
     DashboardComponent,

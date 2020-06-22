@@ -144,26 +144,26 @@ export class StudentsComponent implements OnInit {
     }
 
     studentActivate(studentId, event) {
-      const studentUser = this.students.find(student => student.user.id === studentId).user;
-      this.studentsService.activateStudent(studentUser).subscribe(response => {
-        studentUser.isActive = true;
+      const user = this.students.find(student => student.user.id === studentId).user;
+      this.studentsService.activateStudent(user).subscribe(response => {
+        user.isActive = true;
         this.initTable();
-        this.alertService.success(`Aktywowano konto ${studentUser.name} ${studentUser.surname}`, autoCloseOptions);
+        this.alertService.success(`Aktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
       },
       error => {
-        this.alertService.error(`Błąd podczas aktywacji konta ${studentUser.name} ${studentUser.surname}`, autoCloseOptions);
+        this.alertService.error(`Błąd podczas aktywacji konta ${user.name} ${user.surname}`, autoCloseOptions);
       });
     }
 
     studentDeactivate(studentId, event) {
-      const studentUser = this.students.find(student => student.user.id === studentId).user;
-      this.studentsService.deactivateStudent(studentUser).subscribe(response => {
-        studentUser.isActive = false;
+      const user = this.students.find(student => student.user.id === studentId).user;
+      this.studentsService.deactivateStudent(user).subscribe(response => {
+        user.isActive = false;
         this.initTable();
-        this.alertService.success(`Dezaktywowano konto ${studentUser.name} ${studentUser.surname}`, autoCloseOptions);
+        this.alertService.success(`Dezaktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
       },
       error => {
-        this.alertService.error(`Błąd podczas dezaktywacji konta ${studentUser.name} ${studentUser.surname}`, autoCloseOptions);
+        this.alertService.error(`Błąd podczas dezaktywacji konta ${user.name} ${user.surname}`, autoCloseOptions);
       });
     }
 

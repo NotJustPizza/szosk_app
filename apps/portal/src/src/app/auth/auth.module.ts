@@ -16,25 +16,29 @@ import {EmployeeRegisterComponent} from './components/register/components/regist
 import {UserRegisterComponent} from './components/register/components/register/components/user-register/user-register.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    HttpClientModule,
-    FormsModule,
-    ReactiveFormsModule,
-    RouterModule.forChild(AuthRoutes),
-    SharedModule,
-    NgSelectModule
-  ],
-  declarations: [
-    LoginComponent,
+    imports: [
+        CommonModule,
+        HttpClientModule,
+        FormsModule,
+        ReactiveFormsModule,
+        RouterModule.forChild(AuthRoutes),
+        SharedModule,
+        NgSelectModule
+    ],
+    declarations: [
+        LoginComponent,
+        UserRegisterComponent,
+        StudentRegisterComponent,
+        OwnerRegisterComponent,
+        EmployeeRegisterComponent,
+        RegisterComponent,
+        NewPasswordRequestComponent,
+        NewPasswordComponent
+    ],
+  exports: [
     UserRegisterComponent,
-    StudentRegisterComponent,
-    OwnerRegisterComponent,
-    EmployeeRegisterComponent,
-    RegisterComponent,
-    NewPasswordRequestComponent,
-    NewPasswordComponent
+    StudentRegisterComponent
   ],
-  providers: []
+    providers: []
 })
 export class AuthModule { }
