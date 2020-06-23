@@ -19,6 +19,7 @@ export enum APP_ROUTES {
   payments = 'platnosci',
   lectures = 'zajecia',
   userProfile = 'profilUzytkownika',
+  editProfile = 'edycjaProfilUzytkownika',
   changePassword= 'zmienHaslo',
   studentsGroups = 'grupyKursantow',
   addStudentsGroup = 'grupyKursantow/dodaj',
@@ -38,6 +39,11 @@ export const ROUTES_PERMISSIONS = [
   {
     route: APP_ROUTES.dashboard,
     name: 'Dashboard',
+    roles: ANY_ROLE_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editProfile,
+    name: 'Edycja profilu użytkownika',
     roles: ANY_ROLE_PERMISSIONS
   },
   {

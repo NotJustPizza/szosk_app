@@ -68,7 +68,7 @@ export class ChangePasswordComponent implements OnInit {
     // TO DO
   }
 
-    public arePasswordsEqual(): Boolean {
+  public arePasswordsEqual(): Boolean {
     return this.formControls.password.value === this.formControls.passwordConfirmation.value;
   }
 }
