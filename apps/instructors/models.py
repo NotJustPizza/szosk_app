@@ -8,10 +8,18 @@ class InstructorProfile(BaseModel):
     employee = models.OneToOneField(
         EmployeeProfile,
         on_delete=models.CASCADE,
-        unique=True,
+        primary_key=True,
         related_name='instructor'
     )
     irn = models.CharField(max_length=7, unique=True, validators=[IRNValidator()])
 
+    @property
+    def id(self):
+        return self.employee_id
+
+    @property
+    def uuid(self):
+        return self.employee_id
+
     class Meta:
-        db_table = 'instructor_profile'
+        db_table = 'instructors_instructor_profile'

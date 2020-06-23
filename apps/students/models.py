@@ -14,11 +14,11 @@ class StudentProfile(BaseModel):
 
     @property
     def id(self):
-        return self.user.id
+        return self.user_id
 
     @property
     def uuid(self):
-        return self.user.id
+        return self.user_id
 
     class Meta:
         db_table = 'students_student_profile'
