@@ -16,7 +16,6 @@ import { AuthModule } from '../auth/auth.module';
     NgbModule,
     RouterModule,
     MainModule,
-    AuthModule,
     SharedModule
   ],
   declarations: [
