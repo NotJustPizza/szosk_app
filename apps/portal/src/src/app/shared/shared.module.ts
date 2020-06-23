@@ -17,6 +17,7 @@ import { PageHeaderComponent } from './components/page-header/page-header.compon
 import { AddPageComponent } from './components/add-page/add-page.component';
 import { ExtendedTableComponent } from './components/table/extended-table/extended-table.component';
 import { NavigationComponent } from '../layout/components/sidebar/components/navigation/navigation.component';
+import { OrganisationSwitcherComponent } from '../layout/components/sidebar/components/organisation-switcher/organisation-switcher.component';
 
 @NgModule({
   imports: [
@@ -41,7 +42,8 @@ import { NavigationComponent } from '../layout/components/sidebar/components/nav
     AlertComponent,
     FiltersComponent,
     PageHeaderComponent,
-    AddPageComponent
+    AddPageComponent,
+    OrganisationSwitcherComponent
   ],
   exports: [
     FooterComponent,

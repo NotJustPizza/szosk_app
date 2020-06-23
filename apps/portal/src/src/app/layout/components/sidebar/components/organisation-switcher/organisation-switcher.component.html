@@ -1,0 +1,16 @@
+<div class="btn-group">
+  <button type="button" class="btn btn-primary dropdown-toggle col-12" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    <span *ngIf="currentOrganisation">{{currentOrganisation.name}}</span>
+    <span *ngIf="!currentOrganisation">Wybierz organizację</span>
+  </button>
+  <div class="dropdown-menu">
+    <b *ngIf="ownedOrganisations?.length">Moje ośrodki</b>
+    <a *ngFor="let organisation of ownedOrganisations" class="dropdown-item" (click)="changeOrganisation(organisation)">
+      {{organisation.name}}
+    </a>
+    <b *ngIf="notOwnedOrganisations?.length">Wszystkie ośrodki</b>
+    <a *ngFor="let organisation of notOwnedOrganisations" class="dropdown-item" (click)="changeOrganisation(organisation)">
+      {{organisation.name}}
+    </a>
+  </div>
+</div>
