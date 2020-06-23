@@ -8,4 +8,6 @@ class EmployeeProfileFilter(FilterSet):
 
     class Meta:
         model = EmployeeProfile
-        fields = ('organisation', 'user')
+        fields = {
+            'user': ['exact', 'in']
+        }

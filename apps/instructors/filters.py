@@ -3,9 +3,9 @@ from .models import InstructorProfile
 
 
 class InstructorProfileFilter(FilterSet):
-    user = filters.UUIDFilter(field_name='user', distinct=True)
+    user = filters.UUIDFilter(field_name='employee__user', distinct=True)
     organisation = filters.UUIDFilter(field_name='employee__user__organisation', distinct=True)
 
     class Meta:
         model = InstructorProfile
-        fields = ('organisation', 'user')
+        fields = {}

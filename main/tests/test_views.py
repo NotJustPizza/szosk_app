@@ -139,7 +139,23 @@ class UserViewSetTestCase(ViewSetTestCase):
         else:
             self.assertNotIn('pesel', resp.data[0])
 
+        return resp
+
     def test_list_users_with_student_profile_filter(self):
         self.create_user()
-        self.create_student(self.superuser)
-        self.test_list_users(filters={'has_student_profile': 'true'})
+        profile = self.create_student(self.superuser)
+        resp = self.test_list_users(filters={'has_student_profile': 'true'})
+        self.assertEqual(resp.data[0]['student_profile'], profile.uuid)
+
+    def test_list_users_with_employee_profile_filter(self):
+        self.create_user()
+        profile = self.create_employee(self.superuser)
+        resp = self.test_list_users(filters={'has_employee_profile': 'true'})
+        self.assertEqual(resp.data[0]['employee_profile'], profile.uuid)
+
+    def test_list_users_with_instructor_profile_filter(self):
+        self.create_user()
+        profile = self.create_instructor(self.superuser)
+        resp = self.test_list_users(filters={'has_instructor_profile': 'true'})
+        self.assertEqual(resp.data[0]['instructor_profile'], profile.uuid)
+
