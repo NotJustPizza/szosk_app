@@ -7,10 +7,9 @@ import {Student} from './models/student';
 import {StudentProfile} from './models/studentProfile';
 import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
 import {UserOrganisation} from '../../../shared/models/users/user-organisation-model';
-import {User} from '../../../shared/models/users/user-model';
 import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
 import {AlertService} from '../../../shared/services/alert.service';
-import {Router} from "@angular/router";
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-students',
@@ -35,11 +34,7 @@ export class StudentsComponent implements OnInit {
   initStudentProfiles() {
     this.studentsService.getStudentProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
-        const currentProfile = new StudentProfile(
-          profile.uuid,
-          profile.user,
-          profile.pkk
-        );
+        const currentProfile = this.studentsService.getStudentProfileFromResponse(profile);
         this.studentProfiles.push(currentProfile);
       }
       this.initStudentOrganisations();
@@ -49,18 +44,7 @@ export class StudentsComponent implements OnInit {
   initStudentOrganisations() {
     this.studentsService.getStudentUserOrganisations().subscribe((studentOrganisations) => {
       for (const studentOrganisation of studentOrganisations) {
-        const currentOrganisation = new UserOrganisation(
-          studentOrganisation.uuid,
-          studentOrganisation.organisation,
-          studentOrganisation.user,
-          studentOrganisation.is_owner,
-          studentOrganisation.is_instructor,
-          studentOrganisation.is_employee,
-          studentOrganisation.is_student,
-          studentOrganisation.is_active,
-          studentOrganisation.drive_hours,
-          studentOrganisation.drive_hours_limit,
-        );
+        const currentOrganisation = this.studentsService.getUserOrganisationFromResponse(studentOrganisation);
         this.studentOrganisations.push(currentOrganisation);
       }
       this.initStudents();
@@ -72,18 +56,7 @@ export class StudentsComponent implements OnInit {
       for (const student of students) {
         const currentProfile = this.studentProfiles.find(profile => profile.userId === student.uuid);
         const currentOrganisation = this.studentOrganisations.find(organisation => organisation.userId === student.uuid);
-        const currentUser = new User(
-          student.uuid,
-          student.pesel,
-          student.name,
-          student.surname,
-          student.email,
-          student.phone,
-          student.is_active,
-          student.student_profile,
-          student.employee_profile,
-          student.instructor_profile,
-        );
+        const currentUser = this.studentsService.getUserFromResponse(student);
         const currentStudent = new Student(
           currentUser,
           currentProfile,

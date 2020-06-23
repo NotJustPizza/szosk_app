@@ -51,4 +51,16 @@ export class StudentsService {
   public updateStudentProfile(studentProfile: StudentProfile) {
     return this.usersService.updateStudentProfile(studentProfile);
   }
+
+  public getUserFromResponse(response) {
+    return this.usersService.getUserFromResponse(response);
+  }
+
+  public getUserOrganisationFromResponse(response) {
+    return this.usersService.getUserOrganisationFromResponse(response);
+  }
+
+  public getStudentProfileFromResponse(response) {
+    return this.usersService.getStudentProfileFromResponse(response);
+  }
 }

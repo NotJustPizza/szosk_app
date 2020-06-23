@@ -52,18 +52,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
 
   private getUser() {
     this.usersService.getUserByUserId(this.authService.currentUser.value.id).subscribe((user) => {
-      this.user = new User(
-        user.uuid,
-        user.pesel,
-        user.name,
-        user.surname,
-        user.email,
-        user.phone,
-        user.is_active,
-        user.student_profile,
-        user.employee_profile,
-        user.instructor_profile,
-      );
+      this.user = this.usersService.getUserFromResponse(user);
       this.populateControls();
     });
   }

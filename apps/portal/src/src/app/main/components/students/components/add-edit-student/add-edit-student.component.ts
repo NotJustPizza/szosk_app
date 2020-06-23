@@ -66,18 +66,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
 
   private getStudent(studentId) {
     this.studentsService.getStudent(studentId).subscribe((student) => {
-      const user = new User(
-          student.uuid,
-          student.pesel,
-          student.name,
-          student.surname,
-          student.email,
-          student.phone,
-          student.is_active,
-          student.student_profile,
-          student.employee_profile,
-          student.instructor_profile,
-        );
+      const user = this.studentsService.getUserFromResponse(student);
         const s = new Student(
           user,
           null,

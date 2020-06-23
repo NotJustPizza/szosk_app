@@ -3,9 +3,9 @@ import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
 import {RequestsService} from "../requests/requests.service";
-import {useAnimation} from "@angular/animations";
 import {User} from "../../models/users/user-model";
 import {StudentProfile} from "../../../main/components/students/models/studentProfile";
+import {UserOrganisation} from "../../models/users/user-organisation-model";
 
 @Injectable({
   providedIn: 'root',
@@ -138,5 +138,42 @@ export class UsersService {
 
   public getUserOrganisationsFromActiveOrganisation() {
     return this.getUserOrganisationsFromActiveOrganisationWithFilters('');
+  }
+
+  public getUserFromResponse(response) {
+    return new User(
+      response.uuid,
+      response.pesel,
+      response.name,
+      response.surname,
+      response.email,
+      response.phone,
+      response.is_active,
+      response.student_profile,
+      response.employee_profile,
+      response.instructor_profile,
+    );
+  }
+
+  public getUserOrganisationFromResponse(response) {
+    return new UserOrganisation(
+      response.uuid,
+      response.organisation,
+      response.user,
+      response.is_owner,
+      response.is_instructor,
+      response.is_employee,
+      response.is_student,
+      response.is_active,
+      response.drive_hours,
+      response.drive_hours_limit,
+    );
+  }
+  public getStudentProfileFromResponse(response) {
+    return new StudentProfile(
+      response.uuid,
+      response.user,
+      response.pkk
+    );
   }
 }
