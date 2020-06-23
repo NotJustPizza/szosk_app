@@ -78,7 +78,13 @@
           <span *ngIf="!currentOrganisation">Wybierz organizację</span>
         </button>
         <div class="dropdown-menu">
-          <a *ngFor="let organisation of organisations" class="dropdown-item" (click)="changeOrganisation(organisation)">
+          <b>Moje ośrodki</b>
+          <a *ngFor="let organisation of ownedOrganisations" class="dropdown-item" (click)="changeOrganisation(organisation)">
+            {{organisation.name}}
+          </a>
+
+          <b>Wszystkie ośrodki</b>
+          <a *ngFor="let organisation of notOwnedOrganisations" class="dropdown-item" (click)="changeOrganisation(organisation)">
             {{organisation.name}}
           </a>
         </div>
