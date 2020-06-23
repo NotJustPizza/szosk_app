@@ -2,16 +2,14 @@ import {AfterContentChecked, Component, OnInit, ViewChild} from '@angular/core';
 import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
 import {FormBuilder, FormGroup} from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
 import {User} from '../../../../../shared/models/users/user-model';
 import {autoCloseOptions} from '../../../../../shared/models/alert/alert-options';
 import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
-import {Student} from "../../../students/models/student";
-import {AuthService} from "../../../../../auth/services/auth.service";
-import {StudentProfile} from "../../../students/models/studentProfile";
+import {AuthService} from '../../../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-edit-profile',
@@ -35,8 +33,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
     private usersService: UsersService,
     private apiResponseHandlingService: ApiResponseHandlingService,
     private authService: AuthService,
-    private router: Router,
-    private route: ActivatedRoute
+    private router: Router
   ) {  }
 
   @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
