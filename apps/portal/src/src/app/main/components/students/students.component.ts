@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { TableDataService } from 'src/app/shared/services/table-data.service';
-import {ExtendedTable} from "../../../shared/models/table/extended-table";
-import {TableButton} from "../../../shared/models/table/table-button";
-import {StudentsService} from "./services/students.services";
-import {Student} from "./models/student";
-import {StudentProfile} from "./models/studentProfile";
+import {ExtendedTable} from '../../../shared/models/table/extended-table';
+import {TableButton} from '../../../shared/models/table/table-button';
+import {StudentsService} from './services/students.services';
+import {Student} from './models/student';
+import {StudentProfile} from './models/studentProfile';
 import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
-import {UserOrganisation} from "../../../shared/models/users/user-organisation-model";
-import {User} from "../../../shared/models/users/user-model";
-import {autoCloseOptions} from "../../../shared/models/alert/alert-options";
-import {AlertService} from "../../../shared/services/alert.service";
+import {UserOrganisation} from '../../../shared/models/users/user-organisation-model';
+import {User} from '../../../shared/models/users/user-model';
+import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
+import {AlertService} from '../../../shared/services/alert.service';
+import {Router} from "@angular/router";
 
 @Component({
   selector: 'app-students',
@@ -24,7 +25,8 @@ export class StudentsComponent implements OnInit {
   studentOrganisations: UserOrganisation[] = [];
   students: Student[] = [];
 
-  constructor(private dataService: TableDataService, private studentsService: StudentsService, private alertService: AlertService) { }
+  constructor(private dataService: TableDataService, private studentsService: StudentsService,
+    private router: Router, private alertService: AlertService) { }
 
   ngOnInit() {
     this.initTableData();
@@ -34,6 +36,7 @@ export class StudentsComponent implements OnInit {
     this.studentsService.getStudentProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
         const currentProfile = new StudentProfile(
+          profile.uuid,
           profile.user,
           profile.pkk
         );
@@ -44,7 +47,7 @@ export class StudentsComponent implements OnInit {
   }
 
   initStudentOrganisations() {
-    this.studentsService.getStudentOrganisations().subscribe((studentOrganisations) => {
+    this.studentsService.getStudentUserOrganisations().subscribe((studentOrganisations) => {
       for (const studentOrganisation of studentOrganisations) {
         const currentOrganisation = new UserOrganisation(
           studentOrganisation.uuid,
@@ -140,7 +143,7 @@ export class StudentsComponent implements OnInit {
   }
 
     studentEdit(studentId, event) {
-      console.log(studentId);
+      this.router.navigate(['/' + APP_ROUTES.editStudent + `/${studentId}`]);
     }
 
     studentActivate(studentId, event) {

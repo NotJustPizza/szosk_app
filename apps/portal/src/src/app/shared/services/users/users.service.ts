@@ -5,6 +5,7 @@ import {AuthService} from '../../../auth/services/auth.service';
 import {RequestsService} from "../requests/requests.service";
 import {useAnimation} from "@angular/animations";
 import {User} from "../../models/users/user-model";
+import {StudentProfile} from "../../../main/components/students/models/studentProfile";
 
 @Injectable({
   providedIn: 'root',
@@ -47,12 +48,22 @@ export class UsersService {
     return this.requestsService.getRequestAuthenticated(url);
   }
 
+  public getUserByUserId(id: string) {
+    const url = `${this.backendUrl}/api/v1/users/${id}/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getUserProfileByProfileId(profileId: string, profileName: string) {
+    const url = `${this.backendUrl}/api/v1/profiles/${profileName}/${profileId}/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
   public getUsersFromActiveOrganisation() {
     return this.getUsersFromActiveOrganisationWithFilters('');
   }
 
-  public updateUser(user: User, updatedUser: User) {
-    const url = `${this.backendUrl}/api/v1/users/${user.id}/`;
+  public updateUser(updatedUser: User) {
+    const url = `${this.backendUrl}/api/v1/users/${updatedUser.id}/`;
     const body = {
       pesel: updatedUser.pesel,
       name: updatedUser.name,
@@ -64,16 +75,24 @@ export class UsersService {
     return this.requestsService.putRequestAuthenticated(url, body);
   }
 
+  public updateStudentProfile(updatedProfile: StudentProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/students/${updatedProfile.id}/`;
+    const body = {
+      pkk: updatedProfile.pkk
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
   public activateUser(user: User) {
     const updatedUser = { ...user };
     updatedUser.isActive = true;
-    return this.updateUser(user, updatedUser);
+    return this.updateUser(updatedUser);
   }
 
   public deactivateUser(user: User) {
     const updatedUser = { ...user };
     updatedUser.isActive = false;
-    return this.updateUser(user, updatedUser);
+    return this.updateUser(updatedUser);
   }
 
   public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters: string) {
@@ -92,7 +111,7 @@ export class UsersService {
     return this.requestsService.getRequestAuthenticated(url);
   }
 
-  public getUserOrganisationFromActiveOrganisationWithFilters(userId: string) {
+  public getUserOrganisationFromActiveOrganisationByUserId(userId: string) {
     return this.getUserOrganisationsFromActiveOrganisationWithFilters(`user=${userId}`);
   }
 

@@ -1,6 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
@@ -8,6 +8,10 @@ import { Student } from '../../models/student';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
 import {StudentRegisterComponent} from '../../../../../shared/components/register/components/student-register/student-register.component';
+import {StudentsService} from '../../services/students.services';
+import {User} from '../../../../../shared/models/users/user-model';
+import {StudentProfile} from '../../models/studentProfile';
+import {autoCloseOptions} from "../../../../../shared/models/alert/alert-options";
 
 @Component({
   selector: 'app-add-edit-student',
@@ -26,6 +30,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
     private formBuilder: FormBuilder,
     private alertService: AlertService,
     private usersService: UsersService,
+    private studentsService: StudentsService,
     private router: Router,
     private route: ActivatedRoute
   ) { super(); }
@@ -35,11 +40,48 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
 
   ngOnInit() {
     this.initForm();
-    const studentId = +this.route.snapshot.paramMap.get('id');
+    const studentId = this.route.snapshot.paramMap.get('id');
     if (!studentId) {
       this.editedStudent = null;
+    } else {
+      this.getStudent(studentId);
     }
-    this.initForm();
+  }
+
+  private getStudentProfile(profileId) {
+    this.studentsService.getStudentProfile(profileId).subscribe((profile) => {
+        const p = new StudentProfile(
+          profile.uuid,
+          profile.user,
+          profile.pkk
+        );
+        this.editedStudent.profile = p;
+        this.populateControls();
+   });
+  }
+
+  private getStudent(studentId) {
+    this.studentsService.getStudent(studentId).subscribe((student) => {
+      const user = new User(
+          student.uuid,
+          student.pesel,
+          student.name,
+          student.surname,
+          student.email,
+          student.phone,
+          student.is_active,
+          student.student_profile,
+          student.employee_profile,
+          student.instructor_profile,
+        );
+        const s = new Student(
+          user,
+          null,
+          null
+        );
+        this.editedStudent = s;
+        this.getStudentProfile(s.user.studentProfile);
+    });
   }
 
   private isEditPage() {
@@ -47,25 +89,59 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
   }
 
   protected initForm() {
-    const name = this.editedStudent?.user.name || '';
-    const surname = this.editedStudent?.user.surname || '';
-    const pesel = this.editedStudent?.user.pesel || '';
-    const email = this.editedStudent?.user.email || '';
-    const phone = this.editedStudent?.user.phone || '';
-    const pkk = this.editedStudent?.profile.pkk || '';
+    this.addForm = this.formBuilder.group({});
+  }
+
+  private populateControls() {
+    this.userForm.formControls['name'].setValue(this.editedStudent.user.name);
+    this.userForm.formControls['surname'].setValue(this.editedStudent.user.surname);
+    this.userForm.formControls['pesel'].setValue(this.editedStudent.user.pesel);
+    this.userForm.formControls['email'].setValue(this.editedStudent.user.email);
+    this.userForm.formControls['phone'].setValue(this.editedStudent.user.phone);
+    this.studentForm.formControls['pkk'].setValue(this.editedStudent.profile.pkk);
+    this.studentForm.formControls['studentOrganisation'].disable();
+  }
+
+  private updateEditedInstance() {
+    this.editedStudent.user = new User(
+      this.editedStudent.user.id,
+      this.userForm.formControls['pesel'].value,
+      this.userForm.formControls['name'].value,
+      this.userForm.formControls['surname'].value,
+      this.userForm.formControls['email'].value,
+      this.userForm.formControls['phone'].value,
+      this.editedStudent.user.isActive,
+      this.editedStudent.user.studentProfile,
+      this.editedStudent.user.employeeProfile,
+      this.editedStudent.user.instructorProfile,
+    );
   }
 
   public onSubmit() {
     this.submit = true;
     this.addForm.markAllAsTouched();
 
-    if (this.addForm.invalid) {
+    this.userForm.preSubmit();
+    this.studentForm.preSubmit();
+
+    if (this.addForm.invalid || !this.userForm.canSubmit() || !this.studentForm.canSubmit()) {
       return;
     }
 
     this.loading = true;
     this.invalidCredentials = false;
 
-    // To do
+    if (this.isEditPage()) {
+      this.updateEditedInstance();
+      this.studentsService.updateUser(this.editedStudent.user).subscribe(response => {
+        this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`, autoCloseOptions);
+        this.router.navigate(['/' + APP_ROUTES.students]);
+      },
+      error => {
+        this.alertService.error(`Błąd podczas edycji`, autoCloseOptions);
+      });
+    } else {
+
+    }
   }
 }
