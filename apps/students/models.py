@@ -7,10 +7,18 @@ class StudentProfile(BaseModel):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
-        unique=True,
+        primary_key=True,
         related_name='student'
     )
     pkk = models.CharField(max_length=20, unique=True, validators=[PKKalidator()])
 
+    @property
+    def id(self):
+        return self.user.id
+
+    @property
+    def uuid(self):
+        return self.user.id
+
     class Meta:
-        db_table = 'student_profile'
+        db_table = 'students_student_profile'
