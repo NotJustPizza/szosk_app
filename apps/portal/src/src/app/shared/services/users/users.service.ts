@@ -82,16 +82,27 @@ export class UsersService {
       name: user.name,
       surname: user.surname,
       email: user.email,
-      phone: user.phone
+      phone: user.phone,
+      is_active: true
     };
     return this.requestsService.postRequestAuthenticated(url, body);
   }
 
-  public createStudentProfile(user: User, profile: StudentProfile) {
+  public createStudentProfile(profile: StudentProfile) {
     const url = `${this.backendUrl}/api/v1/profiles/students/`;
     const body = {
       pkk: profile.pkk,
-      user: user.id
+      user: profile.userId
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createUserOrganisationForActiveOrganisation(userId: string) {
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const url = `${this.backendUrl}/api/v1/user-organisations/`;
+    const body = {
+      organisation: organisationId,
+      user: userId
     };
     return this.requestsService.postRequestAuthenticated(url, body);
   }

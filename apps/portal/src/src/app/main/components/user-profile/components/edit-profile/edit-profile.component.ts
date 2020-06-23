@@ -3,13 +3,13 @@ import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes
 import {FormBuilder, FormGroup} from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
-import {UsersService} from '../../../../../shared/services/users/users.service';
 import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
 import {User} from '../../../../../shared/models/users/user-model';
 import {autoCloseOptions} from '../../../../../shared/models/alert/alert-options';
 import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {AuthService} from '../../../../../auth/services/auth.service';
+import {UsersService} from '../../../../../shared/services/users/users.service';
 
 @Component({
   selector: 'app-edit-profile',

@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
+// @ts-ignore
 import {UsersService} from '../../../../shared/services/users/users.service';
 import {User} from '../../../../shared/models/users/user-model';
-import {StudentProfile} from "../models/studentProfile";
+import {StudentProfile} from '../models/studentProfile';
 
 @Injectable({
   providedIn: 'root',
@@ -62,5 +63,17 @@ export class StudentsService {
 
   public getStudentProfileFromResponse(response) {
     return this.usersService.getStudentProfileFromResponse(response);
+  }
+
+  public createUser(user: User) {
+    return this.usersService.createUser(user);
+  }
+
+  public createStudentProfile(profile: StudentProfile) {
+    return this.usersService.createStudentProfile(profile);
+  }
+
+  public createUserOrganisationForActiveOrganisation(userId: string) {
+    return this.usersService.createUserOrganisationForActiveOrganisation(userId);
   }
 }

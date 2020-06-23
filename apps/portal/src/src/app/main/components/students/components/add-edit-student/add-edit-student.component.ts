@@ -5,7 +5,6 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
 import { Student } from '../../models/student';
-import {UsersService} from '../../../../../shared/services/users/users.service';
 import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
 import {StudentRegisterComponent} from '../../../../../shared/components/register/components/student-register/student-register.component';
 import {StudentsService} from '../../services/students.services';
@@ -14,6 +13,7 @@ import {StudentProfile} from '../../models/studentProfile';
 import {autoCloseOptions} from '../../../../../shared/models/alert/alert-options';
 import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
+import {UsersService} from '../../../../../shared/services/users/users.service';
 
 @Component({
   selector: 'app-add-edit-student',
@@ -138,6 +138,52 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
     this.showErrorMessage(error.error);
   }
 
+   private createProfile(responseUser) {
+     const profile = new StudentProfile(
+       null,
+       responseUser.id,
+       this.studentForm.formControls['pkk'].value
+     );
+     this.studentsService.createStudentProfile(profile).subscribe(profileCreateResponse => {
+         this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
+         this.router.navigate(['/' + APP_ROUTES.students]);
+     },
+     (error: HttpErrorResponse) => {
+         this.onError(error);
+     });
+   }
+
+  private createUserOrganisation(responseUser) {
+    this.studentsService.createUserOrganisationForActiveOrganisation(responseUser.id).subscribe(userOrganisationCreateResponse => {
+      this.createProfile(responseUser);
+    },
+    (error: HttpErrorResponse) => {
+        this.onError(error);
+    });
+  }
+
+  private createUser() {
+    const user = new User(
+      null,
+      this.userForm.formControls['pesel'].value,
+      this.userForm.formControls['name'].value,
+      this.userForm.formControls['surname'].value,
+      this.userForm.formControls['email'].value,
+      this.userForm.formControls['phone'].value,
+      true,
+      null,
+      null,
+      null,
+    );
+    this.studentsService.createUser(user).subscribe(response => {
+        const responseUser = this.studentsService.getUserFromResponse(response);
+        this.createUserOrganisation(responseUser);
+      },
+      (error: HttpErrorResponse) => {
+        this.onError(error);
+      });
+  }
+
   public onSubmit() {
     this.submit = true;
     this.addForm.markAllAsTouched();
@@ -155,19 +201,20 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
     if (this.isEditPage()) {
       this.updateEditedInstance();
       this.studentsService.updateUser(this.editedStudent.user).subscribe(response => {
-        this.studentsService.updateStudentProfile(this.editedStudent.profile).subscribe(profileUpdateResponse => {
-          this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`, autoCloseOptions);
-          this.router.navigate(['/' + APP_ROUTES.students]);
+          this.studentsService.updateStudentProfile(this.editedStudent.profile).subscribe(profileUpdateResponse => {
+              this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
+                autoCloseOptions);
+              this.router.navigate(['/' + APP_ROUTES.students]);
+            },
+            (error: HttpErrorResponse) => {
+              this.onError(error);
+            });
         },
         (error: HttpErrorResponse) => {
           this.onError(error);
         });
-      },
-        (error: HttpErrorResponse) => {
-          this.onError(error);
-        });
     } else {
-      // To do when endpoints are finished
+      this.createUser();
     }
   }
 }
