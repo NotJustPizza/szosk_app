@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {AfterContentChecked, Component, OnInit, ViewChild} from '@angular/core';
 import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
 import { FormBuilder } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -11,14 +11,17 @@ import {StudentRegisterComponent} from '../../../../../shared/components/registe
 import {StudentsService} from '../../services/students.services';
 import {User} from '../../../../../shared/models/users/user-model';
 import {StudentProfile} from '../../models/studentProfile';
-import {autoCloseOptions} from "../../../../../shared/models/alert/alert-options";
+import {autoCloseOptions} from '../../../../../shared/models/alert/alert-options';
+import {HttpErrorResponse} from '@angular/common/http';
+import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 
 @Component({
   selector: 'app-add-edit-student',
   templateUrl: 'add-edit-student.component.html',
   styleUrls: ['add-edit-student.component.scss']
 })
-export class AddEditStudentComponent extends BaseAddPage implements OnInit {
+
+export class AddEditStudentComponent extends BaseAddPage implements OnInit, AfterContentChecked {
   private editedStudent: Student;
   public loading = false;
   public submit = false;
@@ -31,6 +34,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
     private alertService: AlertService,
     private usersService: UsersService,
     private studentsService: StudentsService,
+    private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
     private route: ActivatedRoute
   ) { super(); }
@@ -92,6 +96,12 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
     this.addForm = this.formBuilder.group({});
   }
 
+  public ngAfterContentChecked(): void {
+    if (this.studentForm) {
+      this.studentForm.formControls['studentOrganisation'].disable();
+    }
+  }
+
   private populateControls() {
     this.userForm.formControls['name'].setValue(this.editedStudent.user.name);
     this.userForm.formControls['surname'].setValue(this.editedStudent.user.surname);
@@ -99,7 +109,6 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
     this.userForm.formControls['email'].setValue(this.editedStudent.user.email);
     this.userForm.formControls['phone'].setValue(this.editedStudent.user.phone);
     this.studentForm.formControls['pkk'].setValue(this.editedStudent.profile.pkk);
-    this.studentForm.formControls['studentOrganisation'].disable();
   }
 
   private updateEditedInstance() {
@@ -115,6 +124,29 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
       this.editedStudent.user.employeeProfile,
       this.editedStudent.user.instructorProfile,
     );
+    this.editedStudent.profile = new StudentProfile(
+      this.editedStudent.profile.id,
+      this.editedStudent.profile.userId,
+      this.studentForm.formControls['pkk'].value,
+    );
+  }
+
+  showErrorMessage(fields) {
+    const fieldNamesMap = {
+      'name': 'Imię',
+      'surname': 'Nazwisko',
+      'pesel': 'Pesel',
+      'email': 'Email',
+      'phone': 'Numer telefonu',
+      'pkk': 'PKK'
+    };
+    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
+  }
+
+  private onError(error: HttpErrorResponse) {
+    this.loading = false;
+    this.invalidCredentials = true;
+    this.showErrorMessage(error.error);
   }
 
   public onSubmit() {
@@ -134,14 +166,19 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit {
     if (this.isEditPage()) {
       this.updateEditedInstance();
       this.studentsService.updateUser(this.editedStudent.user).subscribe(response => {
-        this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`, autoCloseOptions);
-        this.router.navigate(['/' + APP_ROUTES.students]);
+        this.studentsService.updateStudentProfile(this.editedStudent.profile).subscribe(profileUpdateResponse => {
+          this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`, autoCloseOptions);
+          this.router.navigate(['/' + APP_ROUTES.students]);
+        },
+        (error: HttpErrorResponse) => {
+          this.onError(error);
+        });
       },
-      error => {
-        this.alertService.error(`Błąd podczas edycji`, autoCloseOptions);
-      });
+        (error: HttpErrorResponse) => {
+          this.onError(error);
+        });
     } else {
-
+      // To do when endpoints are finished
     }
   }
 }

@@ -75,6 +75,27 @@ export class UsersService {
     return this.requestsService.putRequestAuthenticated(url, body);
   }
 
+  public createUser(user: User) {
+    const url = `${this.backendUrl}/api/v1/users/`;
+    const body = {
+      pesel: user.pesel,
+      name: user.name,
+      surname: user.surname,
+      email: user.email,
+      phone: user.phone
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createStudentProfile(user: User, profile: StudentProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/students/`;
+    const body = {
+      pkk: profile.pkk,
+      user: user.id
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
   public updateStudentProfile(updatedProfile: StudentProfile) {
     const url = `${this.backendUrl}/api/v1/profiles/students/${updatedProfile.id}/`;
     const body = {

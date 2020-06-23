@@ -6,6 +6,12 @@
   <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
   <app-user-register></app-user-register>
   <app-student-register></app-student-register>
+  <div
+    *ngIf="invalidCredentials && responseErrorMessage"
+    class="alert alert-danger validation-error"
+    >
+    {{ responseErrorMessage }}
+  </div>
   <div class="text-center">
     <button
     [disabled]="loading"
