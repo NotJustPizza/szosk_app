@@ -6,8 +6,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
 import { Student } from '../../models/student';
 import {UsersService} from '../../../../../shared/services/users/users.service';
-import {UserRegisterComponent} from '../../../../../auth/components/register/components/register/components/user-register/user-register.component';
-import {StudentRegisterComponent} from '../../../../../auth/components/register/components/register/components/student-register/student-register.component';
+import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
+import {StudentRegisterComponent} from '../../../../../shared/components/register/components/student-register/student-register.component';
 
 @Component({
   selector: 'app-add-edit-student',

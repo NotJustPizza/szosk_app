@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {UsersService} from '../../../../../../../shared/services/users/users.service';
-import {ValidatePesel} from '../../../../../../../shared/components/validation/validators/pesel-validator';
-import {ValidateAddressCode} from '../../../../../../../shared/components/validation/validators/addresscode-validator';
-import {ValidateEmail} from '../../../../../../../shared/components/validation/validators/email-validator';
-import {ValidatePhone} from '../../../../../../../shared/components/validation/validators/phone-validator';
+import {UsersService} from '../../../../services/users/users.service';
+import {ValidatePesel} from '../../../validation/validators/pesel-validator';
+import {ValidateEmail} from '../../../validation/validators/email-validator';
+import {ValidatePhone} from '../../../validation/validators/phone-validator';
 
 @Component({
   selector: 'app-user-register',

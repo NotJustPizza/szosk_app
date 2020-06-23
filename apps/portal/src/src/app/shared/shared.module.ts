@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import { FormsModule } from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { FooterComponent } from '../layout/components/footer/footer.component';
 import { NavbarComponent } from '../layout/components/navbar/navbar.component';
 import { SidebarComponent } from '../layout/components/sidebar/sidebar.component';
@@ -17,6 +17,12 @@ import { PageHeaderComponent } from './components/page-header/page-header.compon
 import { AddPageComponent } from './components/add-page/add-page.component';
 import { ExtendedTableComponent } from './components/table/extended-table/extended-table.component';
 import { NavigationComponent } from '../layout/components/sidebar/components/navigation/navigation.component';
+import {EmployeeRegisterComponent} from './components/register/components/employee-register/employee-register.component';
+import {OwnerRegisterComponent} from './components/register/components/owner-register/owner-register.component';
+import {StudentRegisterComponent} from './components/register/components/student-register/student-register.component';
+import {UserLocationComponent} from './components/register/components/user-location/user-location.component';
+import {UserRegisterComponent} from './components/register/components/user-register/user-register.component';
+import {NgSelectModule} from "@ng-select/ng-select";
 
 @NgModule({
   imports: [
@@ -24,7 +30,9 @@ import { NavigationComponent } from '../layout/components/sidebar/components/nav
     RouterModule,
     NgbModule,
     FormsModule,
+    ReactiveFormsModule,
     RecaptchaFormsModule,
+    NgSelectModule,
     RecaptchaModule.forRoot()
   ],
   declarations: [
@@ -41,7 +49,12 @@ import { NavigationComponent } from '../layout/components/sidebar/components/nav
     AlertComponent,
     FiltersComponent,
     PageHeaderComponent,
-    AddPageComponent
+    AddPageComponent,
+    EmployeeRegisterComponent,
+    OwnerRegisterComponent,
+    StudentRegisterComponent,
+    UserLocationComponent,
+    UserRegisterComponent
   ],
   exports: [
     FooterComponent,
@@ -57,7 +70,12 @@ import { NavigationComponent } from '../layout/components/sidebar/components/nav
     RecaptchaFormsModule,
     RecaptchaModule,
     PageHeaderComponent,
-    AddPageComponent
+    AddPageComponent,
+    EmployeeRegisterComponent,
+    OwnerRegisterComponent,
+    StudentRegisterComponent,
+    UserLocationComponent,
+    UserRegisterComponent
   ]
 })
 export class SharedModule { }

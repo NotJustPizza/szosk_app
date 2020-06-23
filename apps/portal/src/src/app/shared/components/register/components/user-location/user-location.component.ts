@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {UsersService} from '../../../../../../../shared/services/users/users.service';
-import {ValidateAddressCode} from '../../../../../../../shared/components/validation/validators/addresscode-validator';
+import {ValidateAddressCode} from '../../../validation/validators/addresscode-validator';
+import {UsersService} from '../../../../services/users/users.service';
 
 @Component({
   selector: 'app-user-location',

@@ -16,11 +16,11 @@ import { ApiResponseHandlingService } from '../../../../../shared/services/api-r
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {LocationModel} from '../../../../../shared/models/users/location-model';
 import {CalendarService} from '../../../../../shared/services/calendar-service';
-import {UserRegisterComponent} from './components/user-register/user-register.component';
-import {StudentRegisterComponent} from './components/student-register/student-register.component';
-import {OwnerRegisterComponent} from './components/owner-register/owner-register.component';
-import {EmployeeRegisterComponent} from './components/employee-register/employee-register.component';
-import {UserLocationComponent} from './components/user-location/user-location.component';
+import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
+import {StudentRegisterComponent} from '../../../../../shared/components/register/components/student-register/student-register.component';
+import {UserLocationComponent} from '../../../../../shared/components/register/components/user-location/user-location.component';
+import {OwnerRegisterComponent} from '../../../../../shared/components/register/components/owner-register/owner-register.component';
+import {EmployeeRegisterComponent} from '../../../../../shared/components/register/components/employee-register/employee-register.component';
 
 @Component({
   selector: 'app-register',
