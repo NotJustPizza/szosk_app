@@ -63,7 +63,11 @@ class ViewTestCase(BaseTestCase):
 
         self.assertStatusEqual(resp, status.HTTP_201_CREATED)
 
-        obj = obj_cls.objects.get(id=resp.data['uuid'])
+        try:
+            obj = obj_cls.objects.get(id=resp.data['uuid'])
+        except KeyError:
+            # For profiles that have user as primary key
+            obj = obj_cls.objects.get(user=resp.data['user'])
 
         for key, value in data.items():
             if only_asserts is None or key in only_asserts:

@@ -27,6 +27,26 @@ class Organisation(BaseModel):
     }
 
 
+class OrganisationWorkDay(BaseModel):
+    class Days(models.IntegerChoices):
+        SUNDAY = 0
+        MONDAY = 1
+        TUESDAY = 2
+        WEDNESDAY = 3
+        THURSDAY = 4
+        FRIDAY = 5
+        SATURDAY = 6
+
+    organisation = models.ForeignKey(Organisation, models.CASCADE)
+    day = models.PositiveSmallIntegerField(choices=Days.choices)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+
+    class Meta:
+        unique_together = [('organisation', 'day')]
+        db_table = "organisations_work_days"
+
+
 class UserOrganisation(BaseModel):
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     user = models.ForeignKey(User, models.CASCADE)
@@ -37,4 +57,4 @@ class UserOrganisation(BaseModel):
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        db_table = "user_organisation"
+        db_table = "organisations_user_organisation"
