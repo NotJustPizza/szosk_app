@@ -53,19 +53,19 @@ class UserSerializer(BaseModelSerializer):
 
     def get_student_profile(self, obj):
         try:
-            return obj.student_id
+            return obj.student.uuid
         except StudentProfile.DoesNotExist:
             return None
 
     def get_employee_profile(self, obj):
         try:
-            return obj.employee_id
+            return obj.employee.uuid
         except EmployeeProfile.DoesNotExist:
             return None
 
     def get_instructor_profile(self, obj):
         try:
-            return obj.employee.instructor_id
+            return obj.employee.instructor.uuid
         except (EmployeeProfile.DoesNotExist, InstructorProfile.DoesNotExist):
             return None
 
