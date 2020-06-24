@@ -1,7 +1,7 @@
 import {StudentProfile} from './studentProfile';
-import {UserOrganisation} from '../../../../shared/models/users/user-organisation-model';
-import {User} from '../../../../shared/models/users/user-model';
-import {UserLocation} from '../../../../shared/models/users/user-locations';
+import {UserOrganisation} from './user-organisation-model';
+import {User} from './user-model';
+import {UserLocation} from './user-locations';
 
 export class Student {
   user: User;

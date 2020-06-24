@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core';
 import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
-import {RequestsService} from "../requests/requests.service";
-import {User} from "../../models/users/user-model";
-import {StudentProfile} from "../../../main/components/students/models/studentProfile";
-import {UserOrganisation} from "../../models/users/user-organisation-model";
-import {UserLocation} from "../../models/users/user-locations";
+import {RequestsService} from '../requests/requests.service';
+import {User} from '../../models/users/user-model';
+import {StudentProfile} from '../../models/users/studentProfile';
+import {UserOrganisation} from '../../models/users/user-organisation-model';
+import {UserLocation} from '../../models/users/user-locations';
 
 @Injectable({
   providedIn: 'root',

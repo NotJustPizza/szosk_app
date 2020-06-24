@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-// @ts-ignore
 import {UsersService} from '../../../../shared/services/users/users.service';
 import {User} from '../../../../shared/models/users/user-model';
-import {StudentProfile} from '../models/studentProfile';
+import {StudentProfile} from '../../../../shared/models/users/studentProfile';
 
 @Injectable({
   providedIn: 'root',
