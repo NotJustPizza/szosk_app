@@ -35,7 +35,7 @@ export class OwnerRegisterModel extends BaseRegisterModel {
                 organisationAddressCity, organisationAddressCode),
       email: organisationEmail,
       phone: organisationPhone,
-      nip: organisationNip,
+      nip: organisationNip.replace('-', '').replace(' ', ''),
       categories: organisationCategories,
       workingHours: organisationWorkingHours
     };
