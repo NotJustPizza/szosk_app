@@ -41,14 +41,6 @@ export class StudentsService {
     return this.usersService.getUserLocationsByUserId(studentId);
   }
 
-  public activateStudent(user: User) {
-    return this.usersService.activateUser(user);
-  }
-
-  public deactivateStudent(user: User) {
-    return this.usersService.deactivateUser(user);
-  }
-
   public updateUser(user: User) {
     return this.usersService.updateUser(user);
   }

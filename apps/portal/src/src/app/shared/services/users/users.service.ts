@@ -135,7 +135,7 @@ export class UsersService {
   }
 
   public updateUserLocation(userLocation: UserLocation) {
-    const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/${userLocation.id}`;
+    const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/${userLocation.id}/`;
     const body = {
       address1: userLocation.address1,
       address2: userLocation.address2,

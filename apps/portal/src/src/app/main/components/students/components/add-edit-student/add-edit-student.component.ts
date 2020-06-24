@@ -26,10 +26,7 @@ import {UserLocation} from '../../../../../shared/models/users/user-locations';
 export class AddEditStudentComponent extends BaseAddPage implements OnInit, AfterContentChecked {
   private editedStudent: Student;
   private includeAddress = true;
-  public loading = false;
-  public submit = false;
   public invalidCredentials = false;
-  public APP_ROUTES = APP_ROUTES;
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   public responseErrorMessage = '';
 
@@ -192,12 +189,8 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       null
     );
     this.usersService.createUserLocation(location).subscribe(locationCreateResponse => {
-        this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
-        this.router.navigate(['/' + APP_ROUTES.students]);
-      },
-      (error: HttpErrorResponse) => {
-        this.onError(error);
-      });
+        this.onCreateSuccess(responseUser);
+      }, (error: HttpErrorResponse) => { this.onError(error); });
   }
 
   private createProfile(responseUser: User) {
@@ -209,22 +202,15 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
         if (this.includeAddress) {
           this.createUserLocation(responseUser);
         } else {
-          this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
-          this.router.navigate(['/' + APP_ROUTES.students]);
+          this.onCreateSuccess(responseUser);
         }
-      },
-      (error: HttpErrorResponse) => {
-        this.onError(error);
-      });
+      }, (error: HttpErrorResponse) => { this.onError(error); });
   }
 
   private createUserOrganisation(responseUser: User) {
     this.studentsService.createUserOrganisationForActiveOrganisation(responseUser.id).subscribe(userOrganisationCreateResponse => {
         this.createProfile(responseUser);
-      },
-      (error: HttpErrorResponse) => {
-        this.onError(error);
-      });
+      }, (error: HttpErrorResponse) => { this.onError(error); });
   }
 
   private createUser() {
@@ -243,21 +229,13 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
     this.studentsService.createUser(user).subscribe(response => {
         const responseUser = this.studentsService.getUserFromResponse(response);
         this.createUserOrganisation(responseUser);
-      },
-      (error: HttpErrorResponse) => {
-        this.onError(error);
-      });
+      }, (error: HttpErrorResponse) => { this.onError(error); });
   }
 
   private updateUserLocation() {
     this.usersService.updateUserLocation(this.editedStudent.location).subscribe(locationUpdateResponse => {
-        this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
-          autoCloseOptions);
-        this.router.navigate(['/' + APP_ROUTES.students]);
-      },
-      (error: HttpErrorResponse) => {
-        this.onError(error);
-      });
+        this.onUpdateSuccess();
+      }, (error: HttpErrorResponse) => { this.onError(error); });
   }
 
   private updateStudentProfile() {
@@ -269,24 +247,26 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
             this.createUserLocation(this.editedStudent.user);
           }
         } else {
-          this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
-            autoCloseOptions);
-          this.router.navigate(['/' + APP_ROUTES.students]);
+          this.onUpdateSuccess();
         }
-      },
-      (error: HttpErrorResponse) => {
-        this.onError(error);
-      });
-
+      }, (error: HttpErrorResponse) => { this.onError(error); });
   }
 
   private updateUser() {
     this.studentsService.updateUser(this.editedStudent.user).subscribe(response => {
         this.updateStudentProfile();
-      },
-      (error: HttpErrorResponse) => {
-        this.onError(error);
-      });
+      }, (error: HttpErrorResponse) => { this.onError(error); });
+  }
+
+  private onCreateSuccess(responseUser: User) {
+    this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
+    this.router.navigate(['/' + APP_ROUTES.students]);
+  }
+
+  private onUpdateSuccess() {
+    this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
+      autoCloseOptions);
+    this.router.navigate(['/' + APP_ROUTES.students]);
   }
 
   public onSubmit() {

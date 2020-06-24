@@ -10,6 +10,7 @@ import {UserOrganisation} from '../../../shared/models/users/user-organisation-m
 import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
 import {AlertService} from '../../../shared/services/alert.service';
 import {Router} from '@angular/router';
+import {UsersService} from '../../../shared/services/users/users.service';
 
 @Component({
   selector: 'app-students',
@@ -25,7 +26,7 @@ export class StudentsComponent implements OnInit {
   students: Student[] = [];
 
   constructor(private dataService: TableDataService, private studentsService: StudentsService,
-    private router: Router, private alertService: AlertService) { }
+    private usersService: UsersService, private router: Router, private alertService: AlertService) { }
 
   ngOnInit() {
     this.initTableData();
@@ -122,7 +123,7 @@ export class StudentsComponent implements OnInit {
 
     studentActivate(studentId, event) {
       const user = this.students.find(student => student.user.id === studentId).user;
-      this.studentsService.activateStudent(user).subscribe(response => {
+      this.usersService.activateUser(user).subscribe(response => {
         user.isActive = true;
         this.initTable();
         this.alertService.success(`Aktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
@@ -134,7 +135,7 @@ export class StudentsComponent implements OnInit {
 
     studentDeactivate(studentId, event) {
       const user = this.students.find(student => student.user.id === studentId).user;
-      this.studentsService.deactivateStudent(user).subscribe(response => {
+      this.usersService.deactivateUser(user).subscribe(response => {
         user.isActive = false;
         this.initTable();
         this.alertService.success(`Dezaktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
@@ -143,5 +144,4 @@ export class StudentsComponent implements OnInit {
         this.alertService.error(`Błąd podczas dezaktywacji konta ${user.name} ${user.surname}`, autoCloseOptions);
       });
     }
-
 }
