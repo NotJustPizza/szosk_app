@@ -7,6 +7,8 @@ import {User} from '../../models/users/user-model';
 import {StudentProfile} from '../../models/users/studentProfile';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
 import {UserLocation} from '../../models/users/user-locations';
+import {InstructorProfile} from '../../models/users/instructor-profile';
+import {EmployeeProfile} from '../../models/users/employee-profile';
 
 @Injectable({
   providedIn: 'root',
@@ -103,6 +105,24 @@ export class UsersService {
     return this.requestsService.postRequestAuthenticated(url, body);
   }
 
+  public createInstructorProfile(profile: InstructorProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/instructors/`;
+    const body = {
+      employee: profile.userId,
+      irn: profile.irn
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createEmployeeProfile(profile: EmployeeProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/employees/`;
+    const body = {
+      user: profile.userId,
+      position: profile.position
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
   public createUserOrganisationForActiveOrganisation(userId: string) {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const url = `${this.backendUrl}/api/v1/user-organisations/`;
@@ -130,6 +150,24 @@ export class UsersService {
     const body = {
       user: updatedProfile.userId,
       pkk: updatedProfile.pkk
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateInstructorProfile(updatedProfile: InstructorProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/instructors/${updatedProfile.userId}/`;
+    const body = {
+      employee: updatedProfile.userId,
+      irn: updatedProfile.irn
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateEmployeeProfile(updatedProfile: EmployeeProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/employees/${updatedProfile.userId}/`;
+    const body = {
+      user: updatedProfile.userId,
+      position: updatedProfile.position
     };
     return this.requestsService.putRequestAuthenticated(url, body);
   }
@@ -216,6 +254,20 @@ export class UsersService {
     return new StudentProfile(
       response.user,
       response.pkk
+    );
+  }
+
+  public getEmployeeProfileFromResponse(response) {
+    return new EmployeeProfile(
+      response.user,
+      response.position
+    );
+  }
+
+  public getInstructorProfileFromResponse(response) {
+    return new InstructorProfile(
+      response.employee,
+      response.irn
     );
   }
 

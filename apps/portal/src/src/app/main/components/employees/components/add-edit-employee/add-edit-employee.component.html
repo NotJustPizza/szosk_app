@@ -1,0 +1,49 @@
+<app-page-header
+[addBtnRedirectPath]="['/' + APP_ROUTES.emlpoyees]"
+[addBtnText]="'Powrót'"
+></app-page-header>
+<app-add-page>
+  <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
+  <app-user-register></app-user-register>
+  <app-employee-register></app-employee-register>
+  <div class="form-group">
+    <div class="custom-control custom-checkbox">
+      <input
+      [checked]="includeAddress"
+      (change)="includeAddress = !includeAddress"
+      id="includeAddressCheckbox"
+      class="custom-control-input"
+      type="checkbox"
+      />
+      <label
+        class="custom-control-label"
+        for="includeAddressCheckbox"
+        >Adres</label
+        >
+    </div>
+  </div>
+  <div class="form-group" *ngIf="includeAddress">
+    <app-user-location></app-user-location>
+  </div>
+  <div
+    *ngIf="invalidCredentials && responseErrorMessage"
+    class="alert alert-danger validation-error"
+    >
+    {{ responseErrorMessage }}
+  </div>
+  <div class="text-center">
+    <button
+    [disabled]="loading"
+    (click)="onSubmit()"
+    class="btn btn-primary my-4"
+    type="submit"
+    >
+    <span
+      *ngIf="loading"
+      class="spinner-border spinner-border-sm mr-1"
+      ></span>
+    Zapisz
+    </button>
+  </div>
+  </form>
+</app-add-page>

@@ -14,6 +14,7 @@ import { AddEditGroupComponent } from './components/students-groups/components/a
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
 import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
+import {AddEditEmployeeComponent} from './components/employees/components/add-edit-employee/add-edit-employee.component';
 
 export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.dashboard}`,    component: DashboardComponent },
@@ -24,6 +25,8 @@ export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.addStudent}`,   component: AddEditStudentComponent },
   { path: `${APP_ROUTES.editStudent}/:id`,   component: AddEditStudentComponent },
   { path: APP_ROUTES.emlpoyees,    component: EmployeesComponent },
+  { path: `${APP_ROUTES.addEmlpoyee}`,   component: AddEditEmployeeComponent },
+  { path: `${APP_ROUTES.editEmlpoyee}/:id`,   component: AddEditEmployeeComponent },
   { path: APP_ROUTES.vehicles,     component: VehiclesComponent },
   { path: APP_ROUTES.drives,       component: DrivesComponent },
   { path: APP_ROUTES.addingDrives, component: DriveListComponent },

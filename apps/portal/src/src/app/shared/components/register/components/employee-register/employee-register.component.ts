@@ -41,6 +41,7 @@ export class EmployeeRegisterComponent {
       employeeWorkingHoursFrom: ['08:00', Validators.required],
       employeeWorkingHoursTo: ['16:00', Validators.required],
       employeeWorkingDays: [['1', '2', '3', '4', '5'], Validators.required],
+      instructorCheckboxControl: [this.instructorCheckbox],
       organisation: ['', Validators.required],
       position: ['', [Validators.required, Validators.minLength(2)]],
       instructorNumber: [''],

@@ -24,7 +24,8 @@ import { AddEditGroupComponent } from './components/students-groups/components/a
 import { FullCalendarModule } from '@fullcalendar/angular';
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
-import {EditProfileComponent} from "./components/user-profile/components/edit-profile/edit-profile.component";
+import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
+import {AddEditEmployeeComponent} from './components/employees/components/add-edit-employee/add-edit-employee.component';
 
 @NgModule({
     imports: [
@@ -47,6 +48,7 @@ import {EditProfileComponent} from "./components/user-profile/components/edit-pr
     StudentsComponent,
     AddEditStudentComponent,
     EmployeesComponent,
+    AddEditEmployeeComponent,
     DrivesComponent,
     LecturesComponent,
     PaymentsComponent,
