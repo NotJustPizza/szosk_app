@@ -150,14 +150,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
   }
 
   showErrorMessage(fields) {
-    const fieldNamesMap = {
-      'name': 'Imię',
-      'surname': 'Nazwisko',
-      'pesel': 'Pesel',
-      'email': 'Email',
-      'phone': 'Numer telefonu',
-    };
-    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
+    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fields);
   }
 
   private onUpdateSuccess() {

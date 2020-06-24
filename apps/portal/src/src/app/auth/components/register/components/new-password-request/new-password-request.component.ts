@@ -45,13 +45,7 @@ export class NewPasswordRequestComponent implements OnInit {
   }
 
   showErrorMessage(fields) {
-    const fieldNamesMap = {
-      'pesel': 'Pesel',
-      'email': 'Email',
-      'error': 'Email lub pesel',
-      'detail': '',
-    };
-    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
+    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fields);
   }
 
   onSubmit() {

@@ -158,15 +158,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   }
 
   showErrorMessage(fields) {
-    const fieldNamesMap = {
-      'name': 'Imię',
-      'surname': 'Nazwisko',
-      'pesel': 'Pesel',
-      'email': 'Email',
-      'phone': 'Numer telefonu',
-      'pkk': 'PKK'
-    };
-    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
+    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fields);
   }
 
   private onError(error: HttpErrorResponse) {
