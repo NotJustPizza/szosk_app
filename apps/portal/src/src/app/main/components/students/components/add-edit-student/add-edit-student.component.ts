@@ -141,7 +141,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
     );
     if (this.includeAddress) {
       this.editedStudent.location = new UserLocation(
-        null,
+        this.editedStudent.location?.id || null,
         this.locationForm.formControls['addressStreet'].value,
         this.locationForm.formControls['addressNumber'].value,
         this.locationForm.formControls['addressCode'].value,

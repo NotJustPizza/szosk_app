@@ -107,7 +107,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
     );
     if (this.includeAddress) {
       this.userLocation = new UserLocation(
-        this.userLocation.id,
+        this.userLocation?.id || null,
         this.locationForm.formControls['addressStreet'].value,
         this.locationForm.formControls['addressNumber'].value,
         this.locationForm.formControls['addressCode'].value,
@@ -124,19 +124,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
   }
 
   private createUserLocation() {
-    const location = new UserLocation(
-      null,
-      this.locationForm.formControls['addressStreet'].value,
-      this.locationForm.formControls['addressNumber'].value,
-      this.locationForm.formControls['addressCode'].value,
-      this.locationForm.formControls['addressVoivodeship'].value,
-      this.locationForm.formControls['addressCity'].value,
-      'PL',
-      true,
-      this.user.id,
-      null
-    );
-    this.usersService.createUserLocation(location).subscribe(locationCreateResponse => {
+    this.usersService.createUserLocation(this.userLocation).subscribe(locationCreateResponse => {
         this.onUpdateSuccess();
       }, (error: HttpErrorResponse) => { this.onError(error); });
   }

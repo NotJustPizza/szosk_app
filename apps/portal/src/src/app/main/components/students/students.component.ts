@@ -26,7 +26,7 @@ export class StudentsComponent implements OnInit {
   students: Student[] = [];
 
   constructor(private dataService: TableDataService, private studentsService: StudentsService,
-    private usersService: UsersService, private router: Router, private alertService: AlertService) { }
+    private usersService: UsersService, private router: Router, private alertService: AlertService) {}
 
   ngOnInit() {
     this.initTableData();
@@ -39,7 +39,7 @@ export class StudentsComponent implements OnInit {
         this.studentProfiles.push(currentProfile);
       }
       this.initStudentOrganisations();
-   });
+    });
   }
 
   initStudentOrganisations() {
@@ -49,7 +49,7 @@ export class StudentsComponent implements OnInit {
         this.studentOrganisations.push(currentOrganisation);
       }
       this.initStudents();
-   });
+    });
   }
 
   initStudents() {
@@ -67,7 +67,7 @@ export class StudentsComponent implements OnInit {
         this.students.push(currentStudent);
       }
       this.initTable();
-   });
+    });
   }
 
   initTableData() {
@@ -117,13 +117,13 @@ export class StudentsComponent implements OnInit {
     this.studentsTable = new ExtendedTable(headers, rows, filters, elementButtons);
   }
 
-    studentEdit(studentId, event) {
-      this.router.navigate(['/' + APP_ROUTES.editStudent + `/${studentId}`]);
-    }
+  studentEdit(studentId, event) {
+    this.router.navigate(['/' + APP_ROUTES.editStudent + `/${studentId}`]);
+  }
 
-    studentActivate(studentId, event) {
-      const user = this.students.find(student => student.user.id === studentId).user;
-      this.usersService.activateUser(user).subscribe(response => {
+  studentActivate(studentId, event) {
+    const user = this.students.find(student => student.user.id === studentId).user;
+    this.usersService.activateUser(user).subscribe(response => {
         user.isActive = true;
         this.initTable();
         this.alertService.success(`Aktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
@@ -131,11 +131,11 @@ export class StudentsComponent implements OnInit {
       error => {
         this.alertService.error(`Błąd podczas aktywacji konta ${user.name} ${user.surname}`, autoCloseOptions);
       });
-    }
+  }
 
-    studentDeactivate(studentId, event) {
-      const user = this.students.find(student => student.user.id === studentId).user;
-      this.usersService.deactivateUser(user).subscribe(response => {
+  studentDeactivate(studentId, event) {
+    const user = this.students.find(student => student.user.id === studentId).user;
+    this.usersService.deactivateUser(user).subscribe(response => {
         user.isActive = false;
         this.initTable();
         this.alertService.success(`Dezaktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
@@ -143,5 +143,5 @@ export class StudentsComponent implements OnInit {
       error => {
         this.alertService.error(`Błąd podczas dezaktywacji konta ${user.name} ${user.surname}`, autoCloseOptions);
       });
-    }
+  }
 }
