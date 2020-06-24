@@ -37,6 +37,10 @@ export class StudentsService {
     return this.usersService.getUserOrganisationFromActiveOrganisationByUserId(studentId);
   }
 
+  public getUserLocations(studentId: string) {
+    return this.usersService.getUserLocationsByUserId(studentId);
+  }
+
   public activateStudent(user: User) {
     return this.usersService.activateUser(user);
   }
@@ -63,6 +67,10 @@ export class StudentsService {
 
   public getStudentProfileFromResponse(response) {
     return this.usersService.getStudentProfileFromResponse(response);
+  }
+
+  public getUserPrimaryLocationFromResponse(response) {
+    return this.usersService.getUserPrimaryLocationFromResponse(response);
   }
 
   public createUser(user: User) {

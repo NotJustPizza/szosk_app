@@ -6,6 +6,7 @@ import {RequestsService} from "../requests/requests.service";
 import {User} from "../../models/users/user-model";
 import {StudentProfile} from "../../../main/components/students/models/studentProfile";
 import {UserOrganisation} from "../../models/users/user-organisation-model";
+import {UserLocation} from "../../models/users/user-locations";
 
 @Injectable({
   providedIn: 'root',
@@ -62,6 +63,11 @@ export class UsersService {
     return this.getUsersFromActiveOrganisationWithFilters('');
   }
 
+  public getUserLocationsByUserId(userId: string) {
+    const url = `${this.backendUrl}/api/v1/users/${userId}/locations/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
   public updateUser(updatedUser: User) {
     const url = `${this.backendUrl}/api/v1/users/${updatedUser.id}/`;
     const body = {
@@ -107,10 +113,35 @@ export class UsersService {
     return this.requestsService.postRequestAuthenticated(url, body);
   }
 
-  public updateStudentProfile(updatedProfile: StudentProfile) {
-    const url = `${this.backendUrl}/api/v1/profiles/students/${updatedProfile.id}/`;
+  public createUserLocation(userLocation: UserLocation) {
+    const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/`;
     const body = {
+      address1: userLocation.address1,
+      address2: userLocation.address2,
+      zip_code: userLocation.zipCode,
+      voivodeship: userLocation.voivodeship,
+      city: userLocation.city
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public updateStudentProfile(updatedProfile: StudentProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/students/${updatedProfile.userId}/`;
+    const body = {
+      user: updatedProfile.userId,
       pkk: updatedProfile.pkk
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateUserLocation(userLocation: UserLocation) {
+    const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/${userLocation.id}`;
+    const body = {
+      address1: userLocation.address1,
+      address2: userLocation.address2,
+      zip_code: userLocation.zipCode,
+      voivodeship: userLocation.voivodeship,
+      city: userLocation.city
     };
     return this.requestsService.putRequestAuthenticated(url, body);
   }
@@ -180,11 +211,34 @@ export class UsersService {
       response.drive_hours_limit,
     );
   }
+
   public getStudentProfileFromResponse(response) {
     return new StudentProfile(
-      response.uuid,
       response.user,
       response.pkk
     );
+  }
+
+  public getUserPrimaryLocationFromResponse(response) {
+    for (const location of response) {
+        if (!location.uuid) {
+          return null;
+        }
+        if (!location.is_primary) {
+          continue;
+        }
+        return new UserLocation(
+          location.uuid,
+          location.address1,
+          location.address2,
+          location.zip_code,
+          location.voivodeship,
+          location.city,
+          location.country,
+          location.is_primary,
+          location.user,
+          location.organisation
+        );
+    }
   }
 }

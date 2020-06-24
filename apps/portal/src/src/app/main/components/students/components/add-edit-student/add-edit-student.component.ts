@@ -1,6 +1,6 @@
 import {AfterContentChecked, Component, OnInit, ViewChild} from '@angular/core';
 import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
-import { FormBuilder } from '@angular/forms';
+import {FormBuilder} from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
@@ -14,6 +14,8 @@ import {autoCloseOptions} from '../../../../../shared/models/alert/alert-options
 import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
+import {UserLocationComponent} from '../../../../../shared/components/register/components/user-location/user-location.component';
+import {UserLocation} from '../../../../../shared/models/users/user-locations';
 
 @Component({
   selector: 'app-add-edit-student',
@@ -23,12 +25,14 @@ import {UsersService} from '../../../../../shared/services/users/users.service';
 
 export class AddEditStudentComponent extends BaseAddPage implements OnInit, AfterContentChecked {
   private editedStudent: Student;
+  private includeAddress = true;
   public loading = false;
   public submit = false;
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   public responseErrorMessage = '';
+
   constructor(
     private formBuilder: FormBuilder,
     private alertService: AlertService,
@@ -37,41 +41,51 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
     private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
     private route: ActivatedRoute
-  ) { super(); }
+  ) {
+    super();
+  }
 
   @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
   @ViewChild(StudentRegisterComponent) private studentForm: StudentRegisterComponent;
+  @ViewChild(UserLocationComponent) private locationForm: UserLocationComponent;
 
   ngOnInit() {
     this.initForm();
     const studentId = this.route.snapshot.paramMap.get('id');
-    if (studentId) {
+    if (!studentId) {
+      this.editedStudent = null;
+    } else {
       this.getStudent(studentId);
     }
   }
 
+  private getStudentLocation() {
+    this.studentsService.getUserLocations(this.editedStudent.user.id).subscribe((locations) => {
+      const location = this.studentsService.getUserPrimaryLocationFromResponse(locations);
+      this.editedStudent.location = location;
+      this.populateControls();
+    });
+  }
+
   private getStudentProfile(profileId) {
     this.studentsService.getStudentProfile(profileId).subscribe((profile) => {
-        const p = new StudentProfile(
-          profile.uuid,
-          profile.user,
-          profile.pkk
-        );
-        this.editedStudent.profile = p;
-        this.populateControls();
-   });
+      const p = this.studentsService.getStudentProfileFromResponse(profile);
+      this.editedStudent.profile = p;
+      this.getStudentLocation();
+    });
   }
 
   private getStudent(studentId) {
     this.studentsService.getStudent(studentId).subscribe((student) => {
       const user = this.studentsService.getUserFromResponse(student);
-        const s = new Student(
-          user,
-          null,
-          null
-        );
-        this.editedStudent = s;
-        this.getStudentProfile(s.user.studentProfile);
+      const s = new Student(
+        user,
+        null,
+        null,
+        null
+      );
+      this.editedStudent = s;
+      this.getStudentProfile(s.user.studentProfile);
     });
   }
 
@@ -80,7 +94,9 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   }
 
   protected initForm() {
-    this.addForm = this.formBuilder.group({});
+    this.addForm = this.formBuilder.group({
+      includeAddressCheckbox: [this.includeAddress],
+    });
   }
 
   public ngAfterContentChecked(): void {
@@ -96,6 +112,17 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
     this.userForm.formControls['email'].setValue(this.editedStudent.user.email);
     this.userForm.formControls['phone'].setValue(this.editedStudent.user.phone);
     this.studentForm.formControls['pkk'].setValue(this.editedStudent.profile.pkk);
+    if (this.isEditPage()) {
+      if (this.editedStudent.location) {
+        this.locationForm.formControls['addressStreet'].setValue(this.editedStudent.location.address1);
+        this.locationForm.formControls['addressNumber'].setValue(this.editedStudent.location.address2);
+        this.locationForm.formControls['addressCity'].setValue(this.editedStudent.location.city);
+        this.locationForm.formControls['addressCode'].setValue(this.editedStudent.location.zipCode);
+        this.locationForm.formControls['addressVoivodeship'].setValue(this.editedStudent.location.voivodeship);
+      } else {
+        this.includeAddress = false;
+      }
+    }
   }
 
   private updateEditedInstance() {
@@ -112,10 +139,25 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       this.editedStudent.user.instructorProfile,
     );
     this.editedStudent.profile = new StudentProfile(
-      this.editedStudent.profile.id,
       this.editedStudent.profile.userId,
       this.studentForm.formControls['pkk'].value,
     );
+    if (this.includeAddress) {
+      this.editedStudent.location = new UserLocation(
+        null,
+        this.locationForm.formControls['addressStreet'].value,
+        this.locationForm.formControls['addressNumber'].value,
+        this.locationForm.formControls['addressCode'].value,
+        this.locationForm.formControls['addressVoivodeship'].value,
+        this.locationForm.formControls['addressCity'].value,
+        'PL',
+        true,
+        this.editedStudent.user.id,
+        null
+      );
+    } else {
+      this.editedStudent.location = null;
+    }
   }
 
   showErrorMessage(fields) {
@@ -136,28 +178,53 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
     this.showErrorMessage(error.error);
   }
 
-   private createProfile(responseUser) {
-     const profile = new StudentProfile(
-       null,
-       responseUser.id,
-       this.studentForm.formControls['pkk'].value
-     );
-     this.studentsService.createStudentProfile(profile).subscribe(profileCreateResponse => {
-         this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
-         this.router.navigate(['/' + APP_ROUTES.students]);
-     },
-     (error: HttpErrorResponse) => {
-         this.onError(error);
-     });
-   }
-
-  private createUserOrganisation(responseUser) {
-    this.studentsService.createUserOrganisationForActiveOrganisation(responseUser.id).subscribe(userOrganisationCreateResponse => {
-      this.createProfile(responseUser);
-    },
-    (error: HttpErrorResponse) => {
+  private createUserLocation(responseUser: User) {
+    const location = new UserLocation(
+      null,
+      this.locationForm.formControls['addressStreet'].value,
+      this.locationForm.formControls['addressNumber'].value,
+      this.locationForm.formControls['addressCode'].value,
+      this.locationForm.formControls['addressVoivodeship'].value,
+      this.locationForm.formControls['addressCity'].value,
+      'PL',
+      true,
+      responseUser.id,
+      null
+    );
+    this.usersService.createUserLocation(location).subscribe(locationCreateResponse => {
+        this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
+        this.router.navigate(['/' + APP_ROUTES.students]);
+      },
+      (error: HttpErrorResponse) => {
         this.onError(error);
-    });
+      });
+  }
+
+  private createProfile(responseUser: User) {
+    const profile = new StudentProfile(
+      responseUser.id,
+      this.studentForm.formControls['pkk'].value
+    );
+    this.studentsService.createStudentProfile(profile).subscribe(profileCreateResponse => {
+        if (this.includeAddress) {
+          this.createUserLocation(responseUser);
+        } else {
+          this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
+          this.router.navigate(['/' + APP_ROUTES.students]);
+        }
+      },
+      (error: HttpErrorResponse) => {
+        this.onError(error);
+      });
+  }
+
+  private createUserOrganisation(responseUser: User) {
+    this.studentsService.createUserOrganisationForActiveOrganisation(responseUser.id).subscribe(userOrganisationCreateResponse => {
+        this.createProfile(responseUser);
+      },
+      (error: HttpErrorResponse) => {
+        this.onError(error);
+      });
   }
 
   private createUser() {
@@ -182,14 +249,58 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       });
   }
 
+  private updateUserLocation() {
+    this.usersService.updateUserLocation(this.editedStudent.location).subscribe(locationUpdateResponse => {
+        this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
+          autoCloseOptions);
+        this.router.navigate(['/' + APP_ROUTES.students]);
+      },
+      (error: HttpErrorResponse) => {
+        this.onError(error);
+      });
+  }
+
+  private updateStudentProfile() {
+    this.studentsService.updateStudentProfile(this.editedStudent.profile).subscribe(profileUpdateResponse => {
+        if (this.includeAddress) {
+          if (this.editedStudent.location.id) {
+            this.updateUserLocation();
+          } else {
+            this.createUserLocation(this.editedStudent.user);
+          }
+        } else {
+          this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
+            autoCloseOptions);
+          this.router.navigate(['/' + APP_ROUTES.students]);
+        }
+      },
+      (error: HttpErrorResponse) => {
+        this.onError(error);
+      });
+
+  }
+
+  private updateUser() {
+    this.studentsService.updateUser(this.editedStudent.user).subscribe(response => {
+        this.updateStudentProfile();
+      },
+      (error: HttpErrorResponse) => {
+        this.onError(error);
+      });
+  }
+
   public onSubmit() {
     this.submit = true;
     this.addForm.markAllAsTouched();
 
     this.userForm.preSubmit();
     this.studentForm.preSubmit();
+    if (this.includeAddress) {
+      this.locationForm.preSubmit();
+    }
 
-    if (this.addForm.invalid || !this.userForm.canSubmit() || !this.studentForm.canSubmit()) {
+    if (this.addForm.invalid || !this.userForm.canSubmit() || !this.studentForm.canSubmit() ||
+      (this.includeAddress && !this.locationForm.canSubmit())) {
       return;
     }
 
@@ -198,19 +309,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
 
     if (this.isEditPage()) {
       this.updateEditedInstance();
-      this.studentsService.updateUser(this.editedStudent.user).subscribe(response => {
-          this.studentsService.updateStudentProfile(this.editedStudent.profile).subscribe(profileUpdateResponse => {
-              this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
-                autoCloseOptions);
-              this.router.navigate(['/' + APP_ROUTES.students]);
-            },
-            (error: HttpErrorResponse) => {
-              this.onError(error);
-            });
-        },
-        (error: HttpErrorResponse) => {
-          this.onError(error);
-        });
+      this.updateUser();
     } else {
       this.createUser();
     }

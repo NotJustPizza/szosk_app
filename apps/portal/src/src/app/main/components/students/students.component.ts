@@ -60,7 +60,8 @@ export class StudentsComponent implements OnInit {
         const currentStudent = new Student(
           currentUser,
           currentProfile,
-          currentOrganisation
+          currentOrganisation,
+          null
         );
         this.students.push(currentStudent);
       }

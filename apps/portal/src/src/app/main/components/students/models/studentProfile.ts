@@ -1,10 +1,8 @@
 export class StudentProfile {
-  id: string;
   userId: string;
   pkk: string;
 
-  constructor(id: string, userId: string, pkk: string) {
-    this.id = id;
+  constructor(userId: string, pkk: string) {
     this.userId = userId;
     this.pkk = pkk;
   }
