@@ -45,9 +45,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   ngOnInit() {
     this.initForm();
     const studentId = this.route.snapshot.paramMap.get('id');
-    if (!studentId) {
-      this.editedStudent = null;
-    } else {
+    if (studentId) {
       this.getStudent(studentId);
     }
   }
