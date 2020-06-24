@@ -18,6 +18,11 @@ class OrganisationSerializer(BaseModelSerializer):
         many=True,
         queryset=Category.objects.filter(is_active=True)
     )
+    #work_hours = serializers.ListField(
+    #    child=serializers.DictField(
+    #        child=serializers.CharField()
+    #    )
+    #)
 
     class Meta:
         model = Organisation
@@ -31,7 +36,6 @@ class OrganisationSerializer(BaseModelSerializer):
             'is_active',
             'primary_location',
             'categories',
-
         ]
         action_fields = {
             'list': [

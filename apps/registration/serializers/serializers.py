@@ -7,6 +7,7 @@ from apps.categories.models import Category
 from apps.organisations.models import Organisation, UserOrganisation
 from apps.organisations.serializers import OrganisationSerializer
 from apps.locations.models import Location
+from apps.locations.serializers import LocationSerializer
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
@@ -17,16 +18,23 @@ class RegisterStudentSerializer(BaseProfileSerializer):
     pkk = serializers.CharField(min_length=20, max_length=20, write_only=True, validators=[PKKalidator()])
     password = serializers.CharField(write_only=True)
     organisation = serializers.UUIDField(write_only=True)
+    location = LocationSerializer(write_only=True)
 
     @transaction.atomic
     def create(self, validated_data):
         pkk = validated_data.pop('pkk')
+        loc_data = validated_data.pop('location')
         user = super().create(validated_data)
 
         profile = StudentProfile(user=user, pkk=pkk)
         profile.created_by = user
         profile.full_clean()
         profile.save()
+
+        location = Location.objects.create(**loc_data, user=profile.user, is_primary=True)
+        location.created_by = user
+        location.full_clean()
+        location.save()
 
         return user
 
@@ -41,7 +49,8 @@ class RegisterStudentSerializer(BaseProfileSerializer):
             'email',
             'phone',
             'password',
-            'organisation'
+            'organisation',
+            'location'
         ]
 
 
