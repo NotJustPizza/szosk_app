@@ -35,7 +35,7 @@ export class StudentsComponent implements OnInit {
   initStudentProfiles() {
     this.studentsService.getStudentProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
-        const currentProfile = this.studentsService.getStudentProfileFromResponse(profile);
+        const currentProfile = this.usersService.getStudentProfileFromResponse(profile);
         this.studentProfiles.push(currentProfile);
       }
       this.initStudentOrganisations();
@@ -43,9 +43,9 @@ export class StudentsComponent implements OnInit {
   }
 
   initStudentOrganisations() {
-    this.studentsService.getStudentUserOrganisations().subscribe((studentOrganisations) => {
-      for (const studentOrganisation of studentOrganisations) {
-        const currentOrganisation = this.studentsService.getUserOrganisationFromResponse(studentOrganisation);
+    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisations) => {
+      for (const userOrganisation of userOrganisations) {
+        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
         this.studentOrganisations.push(currentOrganisation);
       }
       this.initStudents();
@@ -57,7 +57,7 @@ export class StudentsComponent implements OnInit {
       for (const student of students) {
         const currentProfile = this.studentProfiles.find(profile => profile.userId === student.uuid);
         const currentOrganisation = this.studentOrganisations.find(organisation => organisation.userId === student.uuid);
-        const currentUser = this.studentsService.getUserFromResponse(student);
+        const currentUser = this.usersService.getUserFromResponse(student);
         const currentStudent = new Student(
           currentUser,
           currentProfile,
