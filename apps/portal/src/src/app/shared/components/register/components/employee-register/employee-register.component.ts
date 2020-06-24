@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import {Component, ViewChild} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {OrganisationService} from '../../../../../auth/services/organisation.service';
 import {UsersService} from '../../../../services/users/users.service';
 import {CategoriesService} from '../../../../services/categories/categories.service';
 import {CalendarService} from '../../../../services/calendar-service';
 import {ValidateIRN} from '../../../validation/validators/irn-validator';
+import {WorkingHoursComponent} from '../working-hours/working-hours.component';
 
 @Component({
   selector: 'app-employee-register',
@@ -17,9 +18,7 @@ export class EmployeeRegisterComponent {
   private organisations = [];
   public instructorCheckbox = false;
   private voivodeships;
-  private days;
   private organisationCategories;
-  public nondefaultEmployeeWorkingHours = false;
 
   constructor(
     protected formBuilder: FormBuilder,
@@ -33,14 +32,12 @@ export class EmployeeRegisterComponent {
       this.organisations = organisations;
     });
     this.voivodeships = this.usersService.getVoivodeships();
-    this.days = this.calendarService.getPossibleDays();
   }
+
+  @ViewChild(WorkingHoursComponent) private workingHoursForm: WorkingHoursComponent;
 
   initForm() {
     this.registerForm = this.formBuilder.group({
-      employeeWorkingHoursFrom: ['08:00', Validators.required],
-      employeeWorkingHoursTo: ['16:00', Validators.required],
-      employeeWorkingDays: [['1', '2', '3', '4', '5'], Validators.required],
       instructorCheckboxControl: [this.instructorCheckbox],
       organisation: ['', Validators.required],
       position: ['', [Validators.required, Validators.minLength(2)]],
@@ -48,9 +45,7 @@ export class EmployeeRegisterComponent {
       instructorCategories: [''],
     });
     this.formControls.instructorCategories.setValue(null);
-    this.onWorkingDaysChange('employee', ['1', '2', '3', '4', '5']);
   }
-
 
   get formControls() {
     return this.registerForm.controls;
@@ -71,11 +66,6 @@ export class EmployeeRegisterComponent {
     }
   }
 
-  areEmployeeHoursCorrect(): Boolean {
-    return this.calendarService.areFormWorkingHoursCorrect('employee',
-      this.nondefaultEmployeeWorkingHours, this.formControls);
-  }
-
   public isOrganisationSelected(): Boolean {
     const selectedOrganisation = this.formControls.organisation.value;
     return selectedOrganisation !== '' && selectedOrganisation !== null;
@@ -89,27 +79,18 @@ export class EmployeeRegisterComponent {
     this.formControls.instructorCategories.setValue(null);
   }
 
-  public onWorkingDaysChange(prefix: string, days) {
-    for (let i = 0; i < 7; i++) {
-      const dayControlExists = this.registerForm.get(`${prefix}WorkingHoursFrom${i}`);
-      if (dayControlExists && !days.includes(i.toString())) {
-        this.registerForm.removeControl(`${prefix}WorkingHoursFrom${i}`);
-        this.registerForm.removeControl(`${prefix}WorkingHoursTo${i}`);
-      }
-      if (!dayControlExists && days.includes(i.toString())) {
-        this.registerForm.addControl((`${prefix}WorkingHoursFrom${i}`), new FormControl('08:00', Validators.required));
-        this.registerForm.addControl((`${prefix}WorkingHoursTo${i}`), new FormControl('16:00', Validators.required));
-      }
-    }
+  public getEmployeeWorkingHours() {
+    return this.workingHoursForm.getWorkingHours();
   }
 
   public preSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
+    this.workingHoursForm.preSubmit();
   }
 
   public canSubmit() {
-    return !this.registerForm.invalid && this.areEmployeeHoursCorrect();
+    return !this.registerForm.invalid && this.workingHoursForm.canSubmit();
   }
 
   public getControls() {

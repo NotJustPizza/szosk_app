@@ -92,10 +92,6 @@ export class RegisterComponent  extends BaseRegister {
 
   onSubmitOwner(user: BaseRegisterModel) {
     const formControls = this.ownerForm.getControls();
-    const ownerWorkingHours = this.calendarService.getFormWorkingHours('employee',
-      this.ownerForm.nondefaultEmployeeWorkingHours, formControls);
-    const organisationWorkingHours = this.calendarService.getFormWorkingHours('organisation',
-      this.ownerForm.nondefaultOrganisationWorkingHours, formControls);
     const owner: OwnerRegisterModel = new OwnerRegisterModel(
       user,
       formControls.organisationName.value,
@@ -109,8 +105,8 @@ export class RegisterComponent  extends BaseRegister {
       formControls.organisationPhone.value,
       formControls.organisationNip.value,
       formControls.organisationCategories.value,
-      organisationWorkingHours,
-      ownerWorkingHours
+      this.ownerForm.getOrganisationWorkingHours(),
+      this.ownerForm.getOwnerWorkingHours()
     );
     return this.authService
       .registerOwner(owner, this.formControls.captcha.value);
@@ -118,8 +114,6 @@ export class RegisterComponent  extends BaseRegister {
 
   onSubmitEmployee(user: BaseRegisterModel) {
     const formControls = this.employeeForm.getControls();
-    const employeeWorkingHours = this.calendarService.getFormWorkingHours('employee',
-      this.employeeForm.nondefaultEmployeeWorkingHours, formControls);
     const employee: EmployeeRegisterModel = new EmployeeRegisterModel(
       user,
       formControls.organisation.value,
@@ -128,7 +122,7 @@ export class RegisterComponent  extends BaseRegister {
       this.employeeForm.instructorCheckbox,
       formControls.instructorNumber.value,
       formControls.instructorCategories.value,
-      employeeWorkingHours
+      this.employeeForm.getEmployeeWorkingHours()
     );
     return this.authService
       .registerEmployee(employee, this.formControls.captcha.value);

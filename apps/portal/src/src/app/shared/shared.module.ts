@@ -22,7 +22,8 @@ import {OwnerRegisterComponent} from './components/register/components/owner-reg
 import {StudentRegisterComponent} from './components/register/components/student-register/student-register.component';
 import {UserLocationComponent} from './components/register/components/user-location/user-location.component';
 import {UserRegisterComponent} from './components/register/components/user-register/user-register.component';
-import {NgSelectModule} from "@ng-select/ng-select";
+import {NgSelectModule} from '@ng-select/ng-select';
+import {WorkingHoursComponent} from './components/register/components/working-hours/working-hours.component';
 
 @NgModule({
   imports: [
@@ -54,7 +55,8 @@ import {NgSelectModule} from "@ng-select/ng-select";
     OwnerRegisterComponent,
     StudentRegisterComponent,
     UserLocationComponent,
-    UserRegisterComponent
+    UserRegisterComponent,
+    WorkingHoursComponent
   ],
   exports: [
     FooterComponent,
@@ -75,7 +77,8 @@ import {NgSelectModule} from "@ng-select/ng-select";
     OwnerRegisterComponent,
     StudentRegisterComponent,
     UserLocationComponent,
-    UserRegisterComponent
+    UserRegisterComponent,
+    WorkingHoursComponent
   ]
 })
 export class SharedModule { }
