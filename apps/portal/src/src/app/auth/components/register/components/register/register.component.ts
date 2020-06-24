@@ -75,10 +75,16 @@ export class RegisterComponent  extends BaseRegister {
 
   onSubmitStudent(user: BaseRegisterModel) {
     const formControls = this.studentForm.getControls();
+    const userLocationFormControls = this.userLocationForm.getControls();
     const student: StudentRegisterModel = new StudentRegisterModel(
       user,
       formControls.studentOrganisation.value,
-      formControls.pkk.value
+      formControls.pkk.value,
+      new LocationModel(userLocationFormControls.addressVoivodeship.value,
+        userLocationFormControls.addressStreet.value,
+        userLocationFormControls.addressNumber.value,
+        userLocationFormControls.addressCity.value,
+        userLocationFormControls.addressCode.value)
     );
     return this.authService
       .registerStudent(student, this.formControls.captcha.value);
@@ -133,19 +139,19 @@ export class RegisterComponent  extends BaseRegister {
       return this.userForm.canSubmit() && this.userLocationForm.canSubmit() && this.studentForm.canSubmit();
     }
     if (this.formType.name === 'owner') {
-      return this.userForm.canSubmit() && this.userLocationForm.canSubmit() && this.ownerForm.canSubmit();
+      return this.userForm.canSubmit() && this.ownerForm.canSubmit();
     }
     if (this.formType.name === 'employee') {
-      return this.userForm.canSubmit() && this.userLocationForm.canSubmit() && this.employeeForm.canSubmit();
+      return this.userForm.canSubmit() && this.employeeForm.canSubmit();
     }
     return true;
   }
 
   preSubmit() {
     this.userForm.preSubmit();
-    this.userLocationForm.preSubmit();
     if (this.formType.name === 'student') {
       this.studentForm.preSubmit();
+      this.userLocationForm.preSubmit();
     }
     if (this.formType.name === 'owner') {
       this.ownerForm.preSubmit();
@@ -167,18 +173,12 @@ export class RegisterComponent  extends BaseRegister {
     this.loading = true;
     this.invalidCredentials = false;
     const userFormControls = this.userForm.getControls();
-    const userLocationFormControls = this.userLocationForm.getControls();
     const user: BaseRegisterModel = {
       id: 0,
       password: this.formControls.password.value,
       name: userFormControls.name.value,
       surname: userFormControls.surname.value,
       pesel: userFormControls.pesel.value,
-      location: new LocationModel(userLocationFormControls.addressVoivodeship.value,
-        userLocationFormControls.addressStreet.value,
-        userLocationFormControls.addressNumber.value,
-        userLocationFormControls.addressCity.value,
-        userLocationFormControls.addressCode.value),
       email: userFormControls.email.value,
       phone: userFormControls.phone.value,
     };

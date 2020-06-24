@@ -25,7 +25,6 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     this.name = model.name;
     this.surname = model.surname;
     this.pesel = model.pesel;
-    this.location = model.location;
     this.email = model.email;
     this.phone = model.phone;
     this.workingHours = ownerWorkingHours;

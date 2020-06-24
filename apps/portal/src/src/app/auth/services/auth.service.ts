@@ -51,13 +51,6 @@ export class AuthService {
       surname: owner.surname,
       email: owner.email,
       phone: owner.phone,
-      primary_location: {
-          address1: owner.location.street,
-          address2: owner.location.number,
-          zip_code: owner.location.code,
-          voivodeship: owner.location.voivodeship,
-          city: owner.location.city,
-      },
       workingHours: owner.workingHours,
       organisation: {
         name: owner.organisation.name,
@@ -115,13 +108,6 @@ export class AuthService {
       surname: employee.surname,
       email: employee.email,
       phone: employee.phone,
-      primary_location: {
-          address1: employee.location.street,
-          address2: employee.location.number,
-          zip_code: employee.location.code,
-          voivodeship: employee.location.voivodeship,
-          city: employee.location.city,
-      },
       organisation: employee.organisationUuid,
       position: employee.position,
       irn: employee.instructorNumber,

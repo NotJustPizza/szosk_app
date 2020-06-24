@@ -60,7 +60,6 @@
           </div>
           <form role="form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
           <app-user-register></app-user-register>
-          <app-user-location></app-user-location>
           <div class="form-group">
             <label>Hasło</label>
             <input
@@ -81,6 +80,7 @@
           </div>
           <div *ngIf="formType.name === 'student'">
             <app-student-register></app-student-register>
+            <app-user-location></app-user-location>
           </div>
           <div *ngIf="formType.name === 'owner'">
             <app-owner-register></app-owner-register>

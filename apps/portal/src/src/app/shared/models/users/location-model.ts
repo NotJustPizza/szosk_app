@@ -5,7 +5,7 @@ export class LocationModel {
     city: string;
     code: string;
 
-  public constructor(voivodeship, street, number, city, code ) {
+  public constructor(voivodeship, street, number, city, code) {
     this.voivodeship = voivodeship;
     this.street = street;
     this.number = number;
