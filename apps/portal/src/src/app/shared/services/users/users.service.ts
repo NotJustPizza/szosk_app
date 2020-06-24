@@ -3,6 +3,9 @@ import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
 import {RequestsService} from "../requests/requests.service";
+import {User} from "../../models/users/user-model";
+import {StudentProfile} from "../../../main/components/students/models/studentProfile";
+import {UserOrganisation} from "../../models/users/user-organisation-model";
 
 @Injectable({
   providedIn: 'root',
@@ -45,8 +48,83 @@ export class UsersService {
     return this.requestsService.getRequestAuthenticated(url);
   }
 
+  public getUserByUserId(id: string) {
+    const url = `${this.backendUrl}/api/v1/users/${id}/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getUserProfileByProfileId(profileId: string, profileName: string) {
+    const url = `${this.backendUrl}/api/v1/profiles/${profileName}/${profileId}/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
   public getUsersFromActiveOrganisation() {
     return this.getUsersFromActiveOrganisationWithFilters('');
+  }
+
+  public updateUser(updatedUser: User) {
+    const url = `${this.backendUrl}/api/v1/users/${updatedUser.id}/`;
+    const body = {
+      pesel: updatedUser.pesel,
+      name: updatedUser.name,
+      surname: updatedUser.surname,
+      email: updatedUser.email,
+      phone: updatedUser.phone,
+      is_active: updatedUser.isActive
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public createUser(user: User) {
+    const url = `${this.backendUrl}/api/v1/users/`;
+    const body = {
+      pesel: user.pesel,
+      name: user.name,
+      surname: user.surname,
+      email: user.email,
+      phone: user.phone,
+      is_active: true
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createStudentProfile(profile: StudentProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/students/`;
+    const body = {
+      pkk: profile.pkk,
+      user: profile.userId
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createUserOrganisationForActiveOrganisation(userId: string) {
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const url = `${this.backendUrl}/api/v1/user-organisations/`;
+    const body = {
+      organisation: organisationId,
+      user: userId
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public updateStudentProfile(updatedProfile: StudentProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/students/${updatedProfile.id}/`;
+    const body = {
+      pkk: updatedProfile.pkk
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public activateUser(user: User) {
+    const updatedUser = { ...user };
+    updatedUser.isActive = true;
+    return this.updateUser(updatedUser);
+  }
+
+  public deactivateUser(user: User) {
+    const updatedUser = { ...user };
+    updatedUser.isActive = false;
+    return this.updateUser(updatedUser);
   }
 
   public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters: string) {
@@ -57,5 +135,56 @@ export class UsersService {
 
   public getUserProfilesFromActiveOrganisation(profileName: string) {
     return this.getUserProfilesFromActiveOrganisationWithFilters(profileName, '');
+  }
+
+  public getUserOrganisationsFromActiveOrganisationWithFilters(filters: string) {
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${organisationId}`.concat('&', filters);
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getUserOrganisationFromActiveOrganisationByUserId(userId: string) {
+    return this.getUserOrganisationsFromActiveOrganisationWithFilters(`user=${userId}`);
+  }
+
+  public getUserOrganisationsFromActiveOrganisation() {
+    return this.getUserOrganisationsFromActiveOrganisationWithFilters('');
+  }
+
+  public getUserFromResponse(response) {
+    return new User(
+      response.uuid,
+      response.pesel,
+      response.name,
+      response.surname,
+      response.email,
+      response.phone,
+      response.is_active,
+      response.student_profile,
+      response.employee_profile,
+      response.instructor_profile,
+    );
+  }
+
+  public getUserOrganisationFromResponse(response) {
+    return new UserOrganisation(
+      response.uuid,
+      response.organisation,
+      response.user,
+      response.is_owner,
+      response.is_instructor,
+      response.is_employee,
+      response.is_student,
+      response.is_active,
+      response.drive_hours,
+      response.drive_hours_limit,
+    );
+  }
+  public getStudentProfileFromResponse(response) {
+    return new StudentProfile(
+      response.uuid,
+      response.user,
+      response.pkk
+    );
   }
 }

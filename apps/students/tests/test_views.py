@@ -1,5 +1,6 @@
 from rest_framework import status
 from main.tests.utils.cases import ViewSetTestCase
+from ..models import StudentProfile
 
 
 class StudentViewSetTestCase(ViewSetTestCase):
@@ -9,13 +10,22 @@ class StudentViewSetTestCase(ViewSetTestCase):
         self.student = self.create_student()
         # TODO: Add billings to user in order to test hours_limit
 
+    def test_create_student(self):
+        user, _ = self.create_user()
+        resp, student = self.post_request_with_object_asserts(f'/api/v1/profiles/students/', StudentProfile, data={
+            'user': user.uuid,
+            'pkk': self.fake.pkk()
+        }, auth_user=self.superuser)
+
+        self.assertEqual(self.student.uuid, self.student.user.uuid)
+        self.assertEqual(student.created_by, self.superuser)
+
     def test_retrieve_student(self):
-        resp = self.get_request(f'/api/v1/profiles/students/{self.student.uuid}/', auth_user=self.superuser)
+        resp = self.get_request(f'/api/v1/profiles/students/{self.student.user.uuid}/', auth_user=self.superuser)
 
         # TODO: Add more fields to this test
         self.assertStatusEqual(resp, status.HTTP_200_OK)
-        self.assertEqual(resp.data['uuid'], self.student.uuid)
-        self.assertEqual(resp.data['pkk'], self.student.pkk)
+        self.assertEqual(resp.data['user'], self.student.user.uuid)
 
     def test_list_students(self):
         resp = self.get_request(f'/api/v1/profiles/students/', auth_user=self.superuser)

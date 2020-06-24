@@ -22,11 +22,16 @@ export class AuthGuard implements CanActivate {
       });
     }
 
+    if(state.url != `/${APP_ROUTES.userProfile}` && !this.authService.getCurrentOrganisation()) {
+      this.router.navigate([`/${APP_ROUTES.userProfile}`]);
+      return;
+    }
     const url = state.url.substring(1);
     const routePermissions = ROUTES_PERMISSIONS.find(x => x.route === url);
 
     if (routePermissions && !currentUser.canSee(routePermissions.roles)) {
       this.router.navigate([`/${APP_ROUTES.dashboard}`]);
+      return;
     }
 
     return true;

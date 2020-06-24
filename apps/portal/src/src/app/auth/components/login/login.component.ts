@@ -43,25 +43,26 @@ export class LoginComponent implements OnInit {
       pesel: ['', [Validators.required, ValidatePesel]],
       password: ['', Validators.required],
       captcha: [null, Validators.required],
-      organisation: ['', Validators.required]
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
 
     this.organisationService.getOrganisations().subscribe(organisations => {
       this.organisations = organisations;
     });
-    this.initOrganisation();
   }
 
-  private initOrganisation() {
+  private getOrganisation() {
+    return null;
     const organisation = this.authService.getCurrentOrganisation();
     if(organisation) {
-      this.formControls.organisation.setValue(organisation);
+      return organisation;
     }
-  }
 
-  public selectOrganisation(organisation: Organisation) {
-    this.formControls.organisation.setValue(organisation);
+    if(this.organisations.length) {
+      return this.organisations[0];
+    }
+
+    return null;
   }
 
   onSubmit() {
@@ -71,11 +72,11 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.invalid) {
       return;
     }
-
+    const organisation = this.getOrganisation();
     this.loading = true;
     this.invalidCredentials = false;
     this.authService
-      .login(this.formControls.pesel.value, this.formControls.password.value, this.formControls.captcha.value, this.formControls.organisation.value)
+      .login(this.formControls.pesel.value, this.formControls.password.value, this.formControls.captcha.value, organisation)
       .subscribe(
         (data) => {
           this.router.navigate([this.returnUrl]);
