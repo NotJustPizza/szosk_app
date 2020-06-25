@@ -12,9 +12,9 @@ export enum APP_ROUTES {
   students = 'kursanci',
   addStudent = 'kursanci/dodaj',
   editStudent = 'kursanci/edycja',
-  emlpoyees = 'pracownicy',
-  addEmlpoyee = 'pracownicy/dodaj',
-  editEmlpoyee = 'pracownicy/edycja',
+  employees = 'pracownicy',
+  addEmployee = 'pracownicy/dodaj',
+  editEmployee = 'pracownicy/edycja',
   vehicles = 'pojazdy',
   drives = 'jazdy',
   addingDrives = 'dodawanieJazd',
@@ -64,17 +64,17 @@ export const ROUTES_PERMISSIONS = [
     roles: STAFF_PERMISSIONS
   },
   {
-    route: APP_ROUTES.emlpoyees,
+    route: APP_ROUTES.employees,
     name: 'Pracownicy',
     roles: [Roles.Director, Roles.Employee]
   },
   {
-    route: APP_ROUTES.addEmlpoyee,
+    route: APP_ROUTES.addEmployee,
     name: 'Dodaj pracownika',
     roles: STAFF_PERMISSIONS
   },
   {
-    route: APP_ROUTES.editEmlpoyee,
+    route: APP_ROUTES.editEmployee,
     name: 'Edytuj pracownika',
     roles: STAFF_PERMISSIONS
   },

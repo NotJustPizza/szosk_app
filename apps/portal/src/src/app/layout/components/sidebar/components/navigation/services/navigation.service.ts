@@ -38,7 +38,7 @@ export class NavigationService {
     {
       title: 'Pracownicy',
       icon: 'ni-single-02 text-indigo',
-      path: `/${APP_ROUTES.emlpoyees}`,
+      path: `/${APP_ROUTES.employees}`,
       roles: this.sidebarRoles,
     },
     {

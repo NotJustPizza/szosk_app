@@ -116,7 +116,7 @@ export class EmployeesComponent implements OnInit {
   }
 
   employeeEdit(employeeId, event) {
-    this.router.navigate(['/' + APP_ROUTES.editEmlpoyee + `/${employeeId}`]);
+    this.router.navigate(['/' + APP_ROUTES.editEmployee + `/${employeeId}`]);
   }
 
   employeeActivate(employeeId, event) {

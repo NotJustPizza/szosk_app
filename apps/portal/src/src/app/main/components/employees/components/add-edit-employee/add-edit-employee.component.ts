@@ -254,13 +254,13 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
   private onCreateSuccess(responseUser: User) {
     this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
-    this.router.navigate(['/' + APP_ROUTES.emlpoyees]);
+    this.router.navigate(['/' + APP_ROUTES.employees]);
   }
 
   private onUpdateSuccess() {
     this.alertService.success(`Edytowano konto ${this.editedEmployee.user.name} ${this.editedEmployee.user.surname}`,
       autoCloseOptions);
-    this.router.navigate(['/' + APP_ROUTES.emlpoyees]);
+    this.router.navigate(['/' + APP_ROUTES.employees]);
   }
 
   public onSubmit() {
