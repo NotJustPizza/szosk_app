@@ -21,8 +21,6 @@ export class StudentsComponent implements OnInit {
   studentsTable: ExtendedTable;
   STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   APP_ROUTES = APP_ROUTES;
-  studentProfiles: StudentProfile[] = [];
-  studentOrganisations: UserOrganisation[] = [];
   students: Student[] = [];
 
   constructor(private dataService: TableDataService, private studentsService: StudentsService,
@@ -33,30 +31,32 @@ export class StudentsComponent implements OnInit {
   }
 
   initStudentProfiles() {
+    const studentProfiles: StudentProfile[] = [];
     this.studentsService.getStudentProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
         const currentProfile = this.usersService.getStudentProfileFromResponse(profile);
-        this.studentProfiles.push(currentProfile);
+        studentProfiles.push(currentProfile);
       }
-      this.initStudentOrganisations();
+      this.initUserOrganisations(studentProfiles);
     });
   }
 
-  initStudentOrganisations() {
-    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisations) => {
-      for (const userOrganisation of userOrganisations) {
+  initUserOrganisations(studentProfiles: StudentProfile[]) {
+    const userOrganisations: UserOrganisation[] = [];
+    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
+      for (const userOrganisation of userOrganisationsResponse) {
         const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
-        this.studentOrganisations.push(currentOrganisation);
+        userOrganisations.push(currentOrganisation);
       }
-      this.initStudents();
+      this.initStudents(studentProfiles, userOrganisations);
     });
   }
 
-  initStudents() {
+  initStudents(studentProfiles: StudentProfile[], userOrganisations: UserOrganisation[]) {
     this.studentsService.getStudents().subscribe((students) => {
       for (const student of students) {
-        const currentProfile = this.studentProfiles.find(profile => profile.userId === student.uuid);
-        const currentOrganisation = this.studentOrganisations.find(organisation => organisation.userId === student.uuid);
+        const currentProfile = studentProfiles.find(profile => profile.userId === student.uuid);
+        const currentOrganisation = userOrganisations.find(organisation => organisation.userId === student.uuid);
         const currentUser = this.usersService.getUserFromResponse(student);
         const currentStudent = new Student(
           currentUser,

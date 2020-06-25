@@ -21,8 +21,6 @@ export class EmployeesComponent implements OnInit {
   employeesTable: ExtendedTable;
   STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   APP_ROUTES = APP_ROUTES;
-  employeeProfiles: EmployeeProfile[] = [];
-  employeeOrganisations: UserOrganisation[] = [];
   employees: Employee[] = [];
 
   constructor(private dataService: TableDataService, private employeeService: EmployeesService,
@@ -33,34 +31,37 @@ export class EmployeesComponent implements OnInit {
   }
 
   initEmployeeProfiles() {
+    const employeeProfiles: EmployeeProfile[] = [];
     this.employeeService.getEmployeeProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
         const currentProfile = this.usersService.getEmployeeProfileFromResponse(profile);
-        this.employeeProfiles.push(currentProfile);
+        employeeProfiles.push(currentProfile);
       }
-      this.initEmployeeOrganisations();
+      this.initUserOrganisations(employeeProfiles);
     });
   }
 
-  initEmployeeOrganisations() {
-    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisations) => {
-      for (const userOrganisation of userOrganisations) {
+  initUserOrganisations(employeeProfiles: EmployeeProfile[]) {
+    const userOrganisations: UserOrganisation[] = [];
+    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
+      for (const userOrganisation of userOrganisationsResponse) {
         const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
-        this.employeeOrganisations.push(currentOrganisation);
+        userOrganisations.push(currentOrganisation);
       }
-      this.initEmployees();
+      this.initEmployees(employeeProfiles, userOrganisations);
     });
   }
 
-  initEmployees() {
+  initEmployees(employeeProfiles: EmployeeProfile[], userOrganisations: UserOrganisation[]) {
     this.employeeService.getEmployees().subscribe((employees) => {
       for (const employee of employees) {
-        const currentProfile = this.employeeProfiles.find(profile => profile.userId === employee.uuid);
-        const currentOrganisation = this.employeeOrganisations.find(organisation => organisation.userId === employee.uuid);
+        const currentProfile = employeeProfiles.find(profile => profile.userId === employee.uuid);
+        const currentOrganisation = userOrganisations.find(organisation => organisation.userId === employee.uuid);
         const currentUser = this.usersService.getUserFromResponse(employee);
         const currentEmployee = new Employee(
           currentUser,
           currentProfile,
+          null,
           currentOrganisation,
           null
         );

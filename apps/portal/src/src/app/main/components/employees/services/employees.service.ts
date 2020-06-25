@@ -22,7 +22,11 @@ export class EmployeesService {
     return this.usersService.getUserProfileByProfileId(profileId, 'employees');
   }
 
-  public getEmployeeUserOrganisation(studentId: string) {
-    return this.usersService.getUserOrganisationFromActiveOrganisationByUserId(studentId);
+  public getInstructorProfiles() {
+    return this.usersService.getUserProfilesFromActiveOrganisation('instructors');
+  }
+
+  public getInstructorProfile(profileId: string) {
+    return this.usersService.getUserProfileFromActiveOrganisationByProfileId(profileId, 'instructors');
   }
 }

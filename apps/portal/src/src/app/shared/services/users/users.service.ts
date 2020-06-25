@@ -61,6 +61,12 @@ export class UsersService {
     return this.requestsService.getRequestAuthenticated(url);
   }
 
+  public getUserProfileFromActiveOrganisationByProfileId(profileId: string, profileName: string) {
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const url = `${this.backendUrl}/api/v1/profiles/${profileName}/${profileId}?organisation=${organisationId}/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
   public getUsersFromActiveOrganisation() {
     return this.getUsersFromActiveOrganisationWithFilters('');
   }
