@@ -99,8 +99,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   public ngAfterContentChecked(): void {
     if (this.employeeForm) {
       this.employeeForm.formControls['organisation'].disable();
-      // Why it doesn't work?
-      this.employeeForm.formControls['instructorCheckboxControl'].disable();
+      this.employeeForm.disableInstructorCheckbox();
     }
   }
 

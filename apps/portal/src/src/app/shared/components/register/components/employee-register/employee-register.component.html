@@ -24,6 +24,7 @@
         <label>Instruktor</label>
         <div class="custom-control custom-checkbox">
           <input
+          [disabled]="instructorCheckboxDisabled"
           [checked]="instructorCheckbox"
           (change)="onInstructorCheckboxChange()"
           id="instructorCheckboxControl"

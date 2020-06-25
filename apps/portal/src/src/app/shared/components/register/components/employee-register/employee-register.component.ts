@@ -16,6 +16,7 @@ export class EmployeeRegisterComponent {
   public registerForm: FormGroup;
   public submit = false;
   private organisations = [];
+  private instructorCheckboxDisabled = false;
   public instructorCheckbox = false;
   private voivodeships;
   private workingHoursFormName = 'employee';
@@ -50,6 +51,10 @@ export class EmployeeRegisterComponent {
 
   get formControls() {
     return this.registerForm.controls;
+  }
+
+  public disableInstructorCheckbox() {
+    this.instructorCheckboxDisabled = true;
   }
 
   onInstructorCheckboxChange() {
