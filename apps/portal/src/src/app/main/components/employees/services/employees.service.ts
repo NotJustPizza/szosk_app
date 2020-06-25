@@ -19,7 +19,7 @@ export class EmployeesService {
   }
 
   public getEmployeeProfile(profileId: string) {
-    return this.usersService.getUserProfileByProfileId(profileId, 'employees');
+    return this.usersService.getUserProfileFromActiveOrganisationByProfileId(profileId, 'employees');
   }
 
   public getInstructorProfiles() {

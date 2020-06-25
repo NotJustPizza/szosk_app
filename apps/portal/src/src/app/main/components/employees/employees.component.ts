@@ -11,6 +11,7 @@ import {EmployeesService} from './services/employees.service';
 import {UserOrganisation} from '../../../shared/models/users/user-organisation-model';
 import {EmployeeProfile} from '../../../shared/models/users/employee-profile';
 import {Employee} from '../../../shared/models/users/employee';
+import {InstructorProfile} from "../../../shared/models/users/instructor-profile";
 
 @Component({
   selector: 'app-employees',
@@ -37,31 +38,44 @@ export class EmployeesComponent implements OnInit {
         const currentProfile = this.usersService.getEmployeeProfileFromResponse(profile);
         employeeProfiles.push(currentProfile);
       }
-      this.initUserOrganisations(employeeProfiles);
+      this.initInstructorProfiles(employeeProfiles);
     });
   }
 
-  initUserOrganisations(employeeProfiles: EmployeeProfile[]) {
+  initInstructorProfiles(employeeProfiles: EmployeeProfile[]) {
+    const instructorProfiles: InstructorProfile[] = [];
+    this.employeeService.getInstructorProfiles().subscribe((profiles) => {
+      for (const profile of profiles) {
+        const currentProfile = this.usersService.getInstructorProfileFromResponse(profile);
+        instructorProfiles.push(currentProfile);
+      }
+      this.initUserOrganisations(employeeProfiles, instructorProfiles);
+    });
+  }
+
+  initUserOrganisations(employeeProfiles: EmployeeProfile[], instructorProfiles: InstructorProfile[]) {
     const userOrganisations: UserOrganisation[] = [];
     this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
       for (const userOrganisation of userOrganisationsResponse) {
         const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
         userOrganisations.push(currentOrganisation);
       }
-      this.initEmployees(employeeProfiles, userOrganisations);
+      this.initEmployees(employeeProfiles, instructorProfiles, userOrganisations);
     });
   }
 
-  initEmployees(employeeProfiles: EmployeeProfile[], userOrganisations: UserOrganisation[]) {
+  initEmployees(employeeProfiles: EmployeeProfile[], instructorProfiles: InstructorProfile[],
+                userOrganisations: UserOrganisation[]) {
     this.employeeService.getEmployees().subscribe((employees) => {
       for (const employee of employees) {
         const currentProfile = employeeProfiles.find(profile => profile.userId === employee.uuid);
+        const currentInstructorProfile = instructorProfiles.find(profile => profile.userId === employee.uuid);
         const currentOrganisation = userOrganisations.find(organisation => organisation.userId === employee.uuid);
         const currentUser = this.usersService.getUserFromResponse(employee);
         const currentEmployee = new Employee(
           currentUser,
           currentProfile,
-          null,
+          currentInstructorProfile,
           currentOrganisation,
           null
         );
@@ -80,6 +94,7 @@ export class EmployeesComponent implements OnInit {
       'Pracownik',
       'Pesel',
       'Stanowisko',
+      'Instruktor',
       'Email',
       'Telefon',
       'Aktywny',
@@ -89,6 +104,7 @@ export class EmployeesComponent implements OnInit {
       'Pracownik',
       'Pesel',
       'Stanowisko',
+      'Instruktor',
       'Email',
       'Telefon',
       'Aktywny',
@@ -102,6 +118,7 @@ export class EmployeesComponent implements OnInit {
       rows[rowIndex].push(employee.user.name + ' ' + employee.user.surname);
       rows[rowIndex].push(employee.user.pesel);
       rows[rowIndex].push(employee.profile.position);
+      rows[rowIndex].push(employee.instructorProfile ? `Tak (${employee.instructorProfile.irn})` : 'Nie');
       rows[rowIndex].push(employee.user.email);
       rows[rowIndex].push(employee.user.phone);
       rows[rowIndex].push(employee.user.isActive ? 'Tak' : 'Nie');

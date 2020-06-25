@@ -19,7 +19,7 @@ export class StudentsService {
   }
 
   public getStudentProfile(profileId: string) {
-    return this.usersService.getUserProfileByProfileId(profileId, 'students');
+    return this.usersService.getUserProfileFromActiveOrganisationByProfileId(profileId, 'students');
   }
 
   public getStudentUserOrganisation(studentId: string) {
