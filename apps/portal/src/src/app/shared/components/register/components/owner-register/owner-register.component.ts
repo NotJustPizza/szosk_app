@@ -20,6 +20,8 @@ export class OwnerRegisterComponent {
   public submit = false;
   private voivodeships;
   private globalCategories;
+  private ownerWorkingHoursFormName = 'owner';
+  private organisationWorkingHoursFormName = 'organisation';
 
   constructor(
     protected formBuilder: FormBuilder,

@@ -158,7 +158,6 @@ export class RegisterComponent  extends BaseRegister {
   onSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
-
     this.preSubmit();
     if (this.registerForm.invalid || !this.canSubmit()) {
        return;

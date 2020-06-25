@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {UsersService} from '../../../../services/users/users.service';
 import {CalendarService} from '../../../../services/calendar-service';
@@ -9,29 +9,41 @@ import {WorkingHours} from '../../../../models/users/working-hours';
   templateUrl: './working-hours.component.html',
   styleUrls: ['./working-hours.component.scss']
 })
-export class WorkingHoursComponent {
+export class WorkingHoursComponent implements OnInit {
   @Input() formName;
   public workingHoursForm: FormGroup;
   public submit = false;
   private days;
-  public nondefaultWorkingHours = false;
 
   constructor(
     protected formBuilder: FormBuilder,
     protected usersService: UsersService,
     protected calendarService: CalendarService,
   ) {
-    this.initForm();
     this.days = this.calendarService.getPossibleDays();
+  }
+
+  ngOnInit() {
+    this.initForm();
+    this.onWorkingDaysChange();
+  }
+
+  public nondefaultWorkingHours() {
+    return this.formControls[`${this.formName}nondefaultWorkingHoursCheckbox`].value;
+  }
+
+  public onNondefaultWorkingHoursChange() {
+    const control = this.formControls[`${this.formName}nondefaultWorkingHoursCheckbox`];
+    const val = control.value;
+    control.setValue(!val);
   }
 
   initForm() {
     this.workingHoursForm = this.formBuilder.group({});
-    this.workingHoursForm.addControl(`${this.formName}nondefaultWorkingHoursCheckbox`, new FormControl([this.nondefaultWorkingHours]));
-    this.workingHoursForm.addControl(`${this.formName}workingHoursFrom`, new FormControl(['08:00', Validators.required]));
-    this.workingHoursForm.addControl(`${this.formName}workingHoursTo`, new FormControl(['16:00', Validators.required]));
-    this.workingHoursForm.addControl(`${this.formName}workingDays`, new FormControl([['1', '2', '3', '4', '5'], Validators.required]));
-    this.onWorkingDaysChange();
+    this.workingHoursForm.addControl(`${this.formName}nondefaultWorkingHoursCheckbox`, new FormControl(false));
+    this.workingHoursForm.addControl(`${this.formName}workingHoursFrom`, new FormControl('08:00', Validators.required));
+    this.workingHoursForm.addControl(`${this.formName}workingHoursTo`, new FormControl('16:00', Validators.required));
+    this.workingHoursForm.addControl(`${this.formName}workingDays`, new FormControl(['1', '2', '3', '4', '5'], Validators.required));
   }
 
   public onWorkingDaysChange() {
@@ -49,8 +61,8 @@ export class WorkingHoursComponent {
     }
   }
 
-  areHoursCorrect(): Boolean {
-    if (this.nondefaultWorkingHours) {
+  public areHoursCorrect(): Boolean {
+    if (this.nondefaultWorkingHours()) {
       for (const day of this.formControls[`${this.formName}workingDays`].value) {
         const time1 = this.formControls[`${this.formName}workingHoursFrom${day}`].value;
         const time2 = this.formControls[`${this.formName}workingHoursTo${day}`].value;
@@ -68,7 +80,7 @@ export class WorkingHoursComponent {
 
   public getWorkingHours() {
     const workingHours: WorkingHours[] = [];
-    if (this.nondefaultWorkingHours) {
+    if (this.nondefaultWorkingHours()) {
       for (const day of this.formControls[`${this.formName}workingDays`].value) {
         const from = this.formControls[`${this.formName}workingHoursFrom${day}`].value;
         const to = this.formControls[`${this.formName}workingHoursTo${day}`].value;

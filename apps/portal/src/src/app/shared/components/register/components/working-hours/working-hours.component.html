@@ -9,8 +9,7 @@
       <div class="form-group">
         <div class="custom-control custom-checkbox">
           <input
-          [checked]="nondefaultWorkingHours"
-          (change)="nondefaultWorkingHours = !nondefaultWorkingHours"
+          (change)="onNondefaultWorkingHoursChange()"
           id="{{formName}}nondefaultWorkingHoursCheckbox"
           class="custom-control-input"
           type="checkbox"
@@ -24,7 +23,7 @@
       </div>
     </div>
   </div>
-  <div class="form-group" *ngIf="nondefaultWorkingHours">
+  <div class="form-group" *ngIf="nondefaultWorkingHours()">
     <div class="form-group">
       <label>Dni pracy</label>
       <ng-select
@@ -55,13 +54,13 @@
       </ng-template>
       </ng-select>
       <app-validation
-      [control]="workingHoursForm.get(formName+'workingDays')"
+      [control]="formControls[formName+'workingDays'].value"
       [submit]="submit"
       [requiredMessage]="'Wybierz co najmniej jeden dzień'"
       >
       </app-validation>
     </div>
-    <span *ngFor="let day of workingHoursForm[formName+'workingDays'].value">
+    <span *ngFor="let day of formControls[formName+'workingDays'].value">
       <div class="row">
         <div class="col">
           <label>{{calendarService.getDayName(day)}}</label>
@@ -87,7 +86,7 @@
       </div>
     </span>
   </div>
-  <div class="form-group" *ngIf="!nondefaultWorkingHours">
+  <div class="form-group" *ngIf="!nondefaultWorkingHours()">
     <div class="row">
       <div class="col">
         <label>Poniedziałek - piątek</label>
@@ -100,7 +99,7 @@
             formControlName="{{formName}}workingHoursFrom"
             />
           <app-validation
-          [control]="workingHoursForm[formName+'workingHoursFrom']"
+          [control]="formControls[formName+'workingHoursFrom']"
           [submit]="submit"
           [requiredMessage]="'Godziny pracy są wymagane'"
           >
@@ -112,10 +111,10 @@
           <label>do </label>
           <input
             type="time"
-            formControlName="workingHoursTo"
+            formControlName="{{formName}}workingHoursTo"
             />
           <app-validation
-          [control]="workingHoursForm[formName+'workingHoursTo']"
+          [control]="formControls[formName+'workingHoursTo']"
           [submit]="submit"
           [requiredMessage]="'Godziny pracy są wymagane'"
           >

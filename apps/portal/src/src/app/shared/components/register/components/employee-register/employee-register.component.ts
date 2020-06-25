@@ -18,6 +18,7 @@ export class EmployeeRegisterComponent {
   private organisations = [];
   public instructorCheckbox = false;
   private voivodeships;
+  private workingHoursFormName = 'employee';
   private organisationCategories;
 
   constructor(

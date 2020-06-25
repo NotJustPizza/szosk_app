@@ -1,5 +1,5 @@
 <form role="form" [formGroup]="registerForm">
-  <app-working-hours #ownerWorkingHoursForm  [formName]='owner'></app-working-hours>
+  <app-working-hours #ownerWorkingHoursForm  [formName]='ownerWorkingHoursFormName'></app-working-hours>
   <h3 class="text-muted">Dane ośrodka</h3>
   <div class="form-group">
     <label>Województwo</label>
@@ -244,5 +244,5 @@
     >
     </app-validation>
   </div>
-  <app-working-hours #organisationWorkingHoursForm [formName]='organisation'></app-working-hours>
+  <app-working-hours [formName]='organisationWorkingHoursFormName' #organisationWorkingHoursForm></app-working-hours>
 </form>
