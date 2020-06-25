@@ -69,7 +69,6 @@ export class RegisterComponent  extends BaseRegister {
     this.registerForm = this.formBuilder.group({
       password: ['', [Validators.required, Validators.minLength(8)]],
       privacyPolicyCheckbox: [false, Validators.requiredTrue],
-      captcha: [null, Validators.required]
     });
   }
 
@@ -87,7 +86,7 @@ export class RegisterComponent  extends BaseRegister {
         userLocationFormControls.addressCode.value)
     );
     return this.authService
-      .registerStudent(student, this.formControls.captcha.value);
+      .registerStudent(student);
   }
 
   onSubmitOwner(user: BaseRegisterModel) {
@@ -109,7 +108,7 @@ export class RegisterComponent  extends BaseRegister {
       this.ownerForm.getOwnerWorkingHours()
     );
     return this.authService
-      .registerOwner(owner, this.formControls.captcha.value);
+      .registerOwner(owner);
   }
 
   onSubmitEmployee(user: BaseRegisterModel) {
@@ -125,7 +124,7 @@ export class RegisterComponent  extends BaseRegister {
       this.employeeForm.getEmployeeWorkingHours()
     );
     return this.authService
-      .registerEmployee(employee, this.formControls.captcha.value);
+      .registerEmployee(employee);
   }
 
   canSubmit() {

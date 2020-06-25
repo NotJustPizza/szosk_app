@@ -42,7 +42,7 @@ export class AuthService {
     return user;
   }
 
-  public registerOwner(owner: OwnerRegisterModel, captchaToken) {
+  public registerOwner(owner: OwnerRegisterModel) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
       pesel: owner.pesel,
@@ -67,14 +67,13 @@ export class AuthService {
         nip: owner.organisation.nip,
         categories: owner.organisation.categories,
         workingHours: owner.organisation.workingHours,
-      },
-      captcha_token: captchaToken
+      }
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/owner`, params, options);
   }
 
-  public registerStudent(student: StudentRegisterModel, captchaToken) {
+  public registerStudent(student: StudentRegisterModel) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
       pesel: student.pesel,
@@ -91,14 +90,13 @@ export class AuthService {
           city: student.location.city,
       },
       organisation: student.organisationUuid,
-      pkk: student.pkk,
-      captcha_token: captchaToken
+      pkk: student.pkk
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/student`, params, options);
   }
 
-  public registerEmployee(employee: EmployeeRegisterModel, captchaToken) {
+  public registerEmployee(employee: EmployeeRegisterModel) {
     const employeeType = employee.instructor ? 'instructor' : 'employee';
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
@@ -112,19 +110,17 @@ export class AuthService {
       position: employee.position,
       irn: employee.instructorNumber,
       categories: employee.categories,
-      workingHours: employee.workingHours,
-      captcha_token: captchaToken
+      workingHours: employee.workingHours
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
-  public login(username, password, captchaToken, organisation) {
+  public login(username, password, organisation) {
     const options = { headers: { 'Content-Type': 'application/json' } };
     const params = {
       username: username,
       password: password,
-      captcha_token: captchaToken,
     };
     localStorage.removeItem(CURRENT_USER);
     return this.http

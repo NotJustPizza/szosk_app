@@ -42,7 +42,6 @@ export class LoginComponent implements OnInit {
     this.loginForm = this.formBuilder.group({
       pesel: ['', [Validators.required, ValidatePesel]],
       password: ['', Validators.required],
-      captcha: [null, Validators.required],
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
 
@@ -76,7 +75,7 @@ export class LoginComponent implements OnInit {
     this.loading = true;
     this.invalidCredentials = false;
     this.authService
-      .login(this.formControls.pesel.value, this.formControls.password.value, this.formControls.captcha.value, organisation)
+      .login(this.formControls.pesel.value, this.formControls.password.value, organisation)
       .subscribe(
         (data) => {
           this.router.navigate([this.returnUrl]);

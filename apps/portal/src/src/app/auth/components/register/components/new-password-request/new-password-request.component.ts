@@ -40,7 +40,6 @@ export class NewPasswordRequestComponent implements OnInit {
   initForm() {
     this.newPasswordRequestForm = this.formBuilder.group({
       emailOrPesel: ['', [Validators.required, ValidateEmailOrPesel]],
-      captcha: [null, Validators.required]
     });
   }
 
