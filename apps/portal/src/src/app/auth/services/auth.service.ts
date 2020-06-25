@@ -83,7 +83,7 @@ export class AuthService {
       surname: student.surname,
       email: student.email,
       phone: student.phone,
-      primary_location: {
+      location: {
           address1: student.location.street,
           address2: student.location.number,
           zip_code: student.location.code,
