@@ -35,11 +35,13 @@ from apps.students.views import StudentProfileViewSet
 from apps.employees.views import EmployeeProfileViewSet
 from apps.instructors.views import InstructorProfileViewSet
 from apps.drives.views import DriveViewSet
+from apps.lectures.views import LectureViewSet
 
 
 router = DefaultRouter()
 router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'lecture-groups', LectureGroupViewSet, basename='group')
+router.register(r'lectures', LectureViewSet, basename='lecture')
 router.register(r'drives', DriveViewSet, basename='drive')
 router.register(r'profiles/employees', EmployeeProfileViewSet, basename='employee')
 router.register(r'profiles/instructors', InstructorProfileViewSet, basename='instructor')
