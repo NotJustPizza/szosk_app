@@ -18,6 +18,7 @@ import {EmployeeRegisterComponent} from '../../../../../shared/components/regist
 import {EmployeeProfile} from '../../../../../shared/models/users/employee-profile';
 import {tap} from 'rxjs/operators';
 import {InstructorProfile} from "../../../../../shared/models/users/instructor-profile";
+import {AuthService} from "../../../../../auth/services/auth.service";
 
 @Component({
   selector: 'app-add-edit-employee',
@@ -40,6 +41,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     private formBuilder: FormBuilder,
     private alertService: AlertService,
     private usersService: UsersService,
+    private authService: AuthService,
     private employeeService: EmployeesService,
     private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
@@ -140,9 +142,10 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       // TODO working hours
     }
     if (this.editedEmployee.instructorProfile) {
-      this.employeeForm.formControls['instructorNumber'].setValue(this.editedEmployee.instructorProfile.irn);
-      // TODO categories
       this.employeeForm.instructorCheckbox = true;
+      this.employeeForm.formControls['instructorNumber'].setValue(this.editedEmployee.instructorProfile.irn);
+      this.employeeForm.formControls['organisation'].setValue(this.usersService.getActiveOrganisation());
+      this.employeeForm.onOrganisationChange(this.usersService.getActiveOrganisation());
     }
     if (this.includeAddress && this.locationForm && this.editedEmployee.location) {
       this.locationForm.formControls['addressStreet'].setValue(this.editedEmployee.location.address1);

@@ -57,6 +57,10 @@ export class EmployeeRegisterComponent {
     this.instructorCheckboxDisabled = true;
   }
 
+  public setInstructorCheckboxControl() {
+    this.onInstructorCheckboxChange();
+  }
+
   onInstructorCheckboxChange() {
     this.instructorCheckbox = !this.instructorCheckbox;
     if (this.instructorCheckbox) {

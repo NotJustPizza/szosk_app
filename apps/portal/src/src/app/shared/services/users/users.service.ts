@@ -45,6 +45,10 @@ export class UsersService {
     ];
   }
 
+  public getActiveOrganisation() {
+    return this.authService.getCurrentOrganisation().uuid;
+  }
+
   public getUsersFromActiveOrganisationWithFilters(filters: string) {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`.concat('&', filters);
