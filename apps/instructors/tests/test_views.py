@@ -30,6 +30,21 @@ class InstructorViewSetTestCase(ViewSetTestCase):
         self.assertEqual(self.instructor.uuid, self.instructor.employee.user.uuid)
         self.assertEqual(instructor.created_by, self.superuser)
 
+    def test_update_instructor(self):
+        resp, instructor = self.patch_request_with_object_asserts(
+            f'/api/v1/profiles/instructors/{self.instructor.employee.user.uuid}/',
+            InstructorProfile,
+            data={
+                'irn': self.fake.irn(),
+                'categories': [
+                    self.category.uuid
+                ]
+            },
+            skip_asserts=['categories'],
+            auth_user=self.superuser
+        )
+        self.assertTrue(resp.data['categories'][0], self.category.uuid)
+
     def test_retrieve_instructor(self):
         resp = self.get_request(f'/api/v1/profiles/instructors/{self.instructor.employee.user.uuid}/', auth_user=self.superuser)
 

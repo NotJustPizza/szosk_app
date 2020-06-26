@@ -23,6 +23,18 @@ class InstructorProfileSerializer(BaseModelSerializer):
 
         return instructor
 
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        categories = validated_data.pop('categories')
+        super().update(instance, validated_data)
+
+        instance.categories.clear()
+
+        for category in categories:
+            instance.categories.add(category)
+
+        return instance
+
     class Meta:
         model = InstructorProfile
         fields = [

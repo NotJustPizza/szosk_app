@@ -40,6 +40,21 @@ class OrganisationSerializer(BaseModelSerializer):
 
         return organisation
 
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        categories = validated_data.pop('categories')
+        location_data = validated_data.pop('primary_location')
+        super().update(instance, validated_data)
+
+        Location.objects.filter(organisation=instance, is_primary=True).update(**location_data)
+
+        instance.categories.clear()
+
+        for category in categories:
+            instance.categories.add(category)
+
+        return instance
+
     class Meta:
         model = Organisation
         fields = [
