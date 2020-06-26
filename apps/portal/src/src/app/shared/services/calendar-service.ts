@@ -142,14 +142,14 @@ export class CalendarService {
     return true;
   }
 
-  public driveToEvent(drive: Drive) {
+  public driveToEvent(drive) {
     const eventTitle = drive.isAccepted ? 'Termin zarezerwowany' : 'Termin oczekujący';
     const eventColor = drive.isAccepted ? '#ff8484' : '#c5ff68';
     return {id: drive.id, title: eventTitle,
       start: drive.startDate, end: drive.endDate, color: eventColor};
   }
 
-  public drivesToEvents(drives: Drive[]) {
+  public drivesToEvents(drives) {
     return drives.map(x => this.driveToEvent(x));
   }
 }

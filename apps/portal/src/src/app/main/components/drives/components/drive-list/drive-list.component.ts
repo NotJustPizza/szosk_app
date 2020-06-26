@@ -2,16 +2,20 @@ import { Component, OnInit } from '@angular/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { DrivesRequestingService } from '../../services/drives-requesting.service';
-import { Instructor } from '../../models/instructor';
 import { ExtendedTable } from 'src/app/shared/models/table/extended-table';
 import { TableButton } from 'src/app/shared/models/table/table-button';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { DriveRequestPreviewComponent } from './drive-request-preview/drive-request-preview.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { Drive } from '../../models/drive';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { CalendarService } from 'src/app/shared/services/calendar-service';
+import {Employee} from '../../../../../shared/models/users/employee';
+import {UsersService} from '../../../../../shared/services/users/users.service';
+import {DrivesService} from '../../../../../shared/services/drives/drives.service';
+import {tap} from 'rxjs/operators';
+import {Category} from '../../../../../shared/models/categories/category';
+import {Drive} from '../../../../../shared/models/drives/drive';
 
 @Component({
   selector: 'app-drive-list',
@@ -20,30 +24,73 @@ import { CalendarService } from 'src/app/shared/services/calendar-service';
 })
 export class DriveListComponent implements OnInit {
   instructorsTable: ExtendedTable;
-  instructors: Instructor[];
   calendarOptions;
-  studentId: number;
-  studentCategories: string[];
-  selectedInstructor: Instructor;
+  categories: Category[] = [];
+  instructors: Employee[] = [];
+  selectedInstructor: Employee;
+  newDrive: Drive;
+  private componentsToLoad = 3;
+  private componentsLoaded = 0;
 
   constructor(
     private drivesRequestingService: DrivesRequestingService,
+    private drivesService: DrivesService,
     private authService: AuthService,
+    private usersService: UsersService,
     private alertService: AlertService,
     private calendarService: CalendarService,
     private modalService: NgbModal) {
   }
 
   ngOnInit() {
-    // to do
-    this.studentId = 1;
-    this.studentCategories = this.drivesRequestingService.getStudentCategories(this.studentId);
-    this.initTable();
-    this.initCalendarOptions();
+    this.initInstructors().subscribe(employees => {
+      for (const employee of employees) {
+        const currentUser = this.usersService.getUserFromResponse(employee);
+        const currentEmployee = new Employee(
+          currentUser,
+          null,
+          null,
+          null,
+          null
+        );
+        this.instructors.push(currentEmployee);
+      }
+      this.onLoaded();
+      this.initCategories();
+      this.initInstructorProfiles();
+    });
+  }
+
+  private onLoaded() {
+    this.componentsLoaded += 1;
+    if (this.componentsLoaded === this.componentsToLoad) {
+      this.initCalendarOptions();
+      this.initTable();
+    }
+  }
+
+  initInstructors() {
+    return this.drivesService.getInstructors().pipe(tap(data => {}));
+  }
+
+  initInstructorProfiles() {
+    this.drivesService.getInstructorProfiles().subscribe((profiles) => {
+      for (const profile of profiles) {
+        const currentProfile = this.usersService.getInstructorProfileFromResponse(profile);
+        this.instructors.find(employee => employee.user.id === currentProfile.userId).instructorProfile = currentProfile;
+      }
+      this.onLoaded();
+    });
+  }
+
+  initCategories() {
+    this.drivesService.getCategoriesFromActiveOrganisation().subscribe((categories) => {
+      this.categories = this.drivesService.getCategoriesFromResponse(categories);
+      this.onLoaded();
+    });
   }
 
   initTable() {
-    this.instructors = this.drivesRequestingService.getCategoriesInstructors(this.studentCategories);
     const headers: string[] = [
       'Instruktor',
       'Kategoria',
@@ -61,10 +108,11 @@ export class DriveListComponent implements OnInit {
     for (const instructor of this.instructors) {
       rows.push([]);
       elementButtons.push([]);
-      rows[rowIndex].push(instructor.firstName + ' ' + instructor.lastName);
-      rows[rowIndex].push(instructor.categories.join(', '));
-      rows[rowIndex].push(this.calendarService.workingHoursAsString(instructor.workingHours));
-      elementButtons[rowIndex].push(new TableButton('select', instructor.id, '', this.instructorChoosen.bind(this)));
+      rows[rowIndex].push(instructor.user.name + ' ' + instructor.user.surname);
+      rows[rowIndex].push(this.drivesService.getCategoriesNamesByIds(instructor.instructorProfile.categories, this.categories));
+      // WH
+      rows[rowIndex].push('WH');
+      elementButtons[rowIndex].push(new TableButton('select', instructor.user.id, '', this.instructorChoosen.bind(this)));
       rowIndex = rowIndex + 1;
     }
     this.instructorsTable = new ExtendedTable(headers, rows, filters, elementButtons);
@@ -97,9 +145,12 @@ export class DriveListComponent implements OnInit {
   }
 
   instructorChoosen(instructorId, event) {
-    this.selectedInstructor = this.drivesRequestingService.getInstructorById(instructorId);
-    this.getSelectedInstructorEvents();
-    this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.selectedInstructor.workingHours);
+    this.selectedInstructor = this.instructors.find(x => x.user.id === instructorId);
+    this.drivesService.getInstructorDrivesFromActiveOrganisation(instructorId).subscribe((drivesResponse) => {
+      const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
+      const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(drives);
+      this.calendarOptions.events = calendarEvents;
+    });
   }
 
   eventClick(info) {
@@ -107,16 +158,16 @@ export class DriveListComponent implements OnInit {
   }
 
   driveConfirmed(drive: Drive) {
-    this.drivesRequestingService.addDriveEvent(drive);
+    // this.drivesRequestingService.addDriveEvent(drive);
     this.getSelectedInstructorEvents();
   }
 
   openModal(drive: Drive) {
     const modalRef = this.modalService.open(DriveRequestPreviewComponent);
     modalRef.componentInstance.drive = drive;
-    modalRef.componentInstance.categories = this.drivesRequestingService.getInstructorPossibleCategories(this.selectedInstructor.id,
-      this.studentCategories);
-    modalRef.componentInstance.workingHours = this.selectedInstructor.workingHours;
+   // modalRef.componentInstance.categories = this.drivesRequestingService.getInstructorPossibleCategories(this.selectedInstructor.id,
+     // this.studentCategories);
+    // modalRef.componentInstance.workingHours = this.selectedInstructor.workingHours;
     modalRef.componentInstance.durations = this.drivesRequestingService.getDriveDurations();
     modalRef.componentInstance.result.subscribe((createdDrive: Drive) => {
       this.driveConfirmed(createdDrive);
@@ -124,8 +175,9 @@ export class DriveListComponent implements OnInit {
   }
 
   dateClick(info) {
-      const drive = this.drivesRequestingService.createDrive(this.selectedInstructor.id, this.studentId,
-        new Date(info.dateStr), this.drivesRequestingService.getDriveMinDuration(), '');
+      const drive = null;
+        // this.drivesRequestingService.createDrive(this.selectedInstructor.id, this.studentId,
+        // new Date(info.dateStr), this.drivesRequestingService.getDriveMinDuration(), '');
       if (this.drivesRequestingService.canAddDriveEvent(drive)) {
         this.openModal(drive);
       } else {
@@ -134,6 +186,6 @@ export class DriveListComponent implements OnInit {
   }
 
   getSelectedInstructorEvents() {
-    this.calendarOptions.events = this.drivesRequestingService.getInstructorEvents(this.selectedInstructor.id);
+   // this.calendarOptions.events = this.drivesRequestingService.getInstructorEvents(this.selectedInstructor.id);
   }
 }

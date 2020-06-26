@@ -8,7 +8,7 @@
   <div class="card shadow">
     <app-extended-table [title]="'Jazdy'" [data]=instructorsTable></app-extended-table>
     <div id="calendarContainer" *ngIf="selectedInstructor">
-      <h1>Terminarz instruktora {{selectedInstructor.firstName}}  {{selectedInstructor.lastName}}</h1>
+      <h1>Terminarz instruktora {{selectedInstructor.user.name}}  {{selectedInstructor.user.surname}}</h1>
       <h3>Kliknij termin, aby go zarezerwować.</h3>
       <full-calendar #calendar
         [header] = "calendarOptions.header"
