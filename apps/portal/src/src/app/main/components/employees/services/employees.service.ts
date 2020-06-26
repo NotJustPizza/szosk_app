@@ -29,4 +29,8 @@ export class EmployeesService {
   public getInstructorProfile(profileId: string) {
     return this.usersService.getUserProfileFromActiveOrganisationByProfileId(profileId, 'instructors');
   }
+
+  public getInstructorCategories(instructorId: string) {
+    return this.usersService.getInstructorCategoriesFromActiveOrganisation(instructorId);
+  }
 }

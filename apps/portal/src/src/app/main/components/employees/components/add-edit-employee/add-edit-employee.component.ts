@@ -61,8 +61,8 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       this.editedEmployee = new Employee(null, null, null, null, null);
       this.getEmployee(EmployeeId);
       this.getEmployeeLocation(EmployeeId);
-      this.getEmployeeProfifle(EmployeeId);
-      this.getInstructorProfifle(EmployeeId);
+      this.getEmployeeProfile(EmployeeId);
+      this.getInstructorProfile(EmployeeId);
     }
   }
 
@@ -85,7 +85,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     });
   }
 
-  getEmployeeProfifle(EmployeeId) {
+  getEmployeeProfile(EmployeeId) {
      this.employeeService.getEmployeeProfile(EmployeeId).subscribe((profile) => {
       const p = this.usersService.getEmployeeProfileFromResponse(profile);
       this.editedEmployee.profile = p;
@@ -93,7 +93,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     });
   }
 
-  getInstructorProfifle(EmployeeId) {
+  getInstructorProfile(EmployeeId) {
     this.employeeService.getInstructorProfile(EmployeeId).subscribe((instructorProfile) => {
         const iP = this.usersService.getInstructorProfileFromResponse(instructorProfile);
         this.editedEmployee.instructorProfile = iP;
@@ -144,6 +144,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       this.employeeForm.formControls['instructorNumber'].setValue(this.editedEmployee.instructorProfile.irn);
       this.employeeForm.formControls['organisation'].setValue(this.usersService.getActiveOrganisation());
       this.employeeForm.onOrganisationChange(this.usersService.getActiveOrganisation());
+      // TODO categories
     }
     if (this.includeAddress && this.locationForm && this.editedEmployee.location) {
       this.locationForm.formControls['addressStreet'].setValue(this.editedEmployee.location.address1);

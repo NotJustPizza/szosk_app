@@ -50,7 +50,7 @@ export class UsersService {
   }
 
   public getUsersFromActiveOrganisationWithFilters(filters: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
@@ -66,7 +66,7 @@ export class UsersService {
   }
 
   public getUserProfileFromActiveOrganisationByProfileId(profileId: string, profileName: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/${profileId}?organisation=${organisationId}`;
     return this.requestsService.getRequestAuthenticated(url);
   }
@@ -134,7 +134,7 @@ export class UsersService {
   }
 
   public createUserOrganisationForActiveOrganisation(userId: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/user-organisations/`;
     const body = {
       organisation: organisationId,
@@ -207,7 +207,7 @@ export class UsersService {
   }
 
   public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
@@ -217,7 +217,7 @@ export class UsersService {
   }
 
   public getUserOrganisationsFromActiveOrganisationWithFilters(filters: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
@@ -228,6 +228,12 @@ export class UsersService {
 
   public getUserOrganisationsFromActiveOrganisation() {
     return this.getUserOrganisationsFromActiveOrganisationWithFilters('');
+  }
+
+  public getInstructorCategoriesFromActiveOrganisation(instructorId: string) {
+    const organisationId = this.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/categories/?instructor=${instructorId}&organisation=${organisationId}`;
+    return this.requestsService.getRequestAuthenticated(url);
   }
 
   public getUserFromResponse(response) {
