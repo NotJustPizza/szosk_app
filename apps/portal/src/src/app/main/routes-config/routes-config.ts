@@ -18,6 +18,8 @@ export enum APP_ROUTES {
   addingDrives = 'dodawanieJazd',
   payments = 'platnosci',
   lectures = 'zajecia',
+  addLecture = 'zajecia/dodaj',
+  editLecture = 'zajecia/edytuj',
   userProfile = 'profilUzytkownika',
   changePassword= 'zmienHaslo',
   studentsGroups = 'grupyKursantow',

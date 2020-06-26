@@ -27,23 +27,4 @@ export class NavigationComponent implements OnInit {
     this.currentUserRoles = this.currentUser.roles;
     this.menuItems = this.navigationService.getMenuItems();
   }
-
-  public isOneLevelMenu() {
-    return this.currentUser.roles.length === 1;
-  }
-
-  public setActiveTab(role) {
-    for (let menuItem of this.menuItems) {
-      for (let role of menuItem.roles) {
-        role.active = false;
-      }
-    }
-    role.active = true;
-  }
-
-  public setTemporaryRole(role: Roles, path: string) {
-    this.currentUser.temporaryRole = role;
-    this.authService.saveUser(this.currentUser);
-    this.router.navigate([path]);
-  }
 }

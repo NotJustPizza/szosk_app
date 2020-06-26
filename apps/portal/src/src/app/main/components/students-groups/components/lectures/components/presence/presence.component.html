@@ -1,0 +1,27 @@
+<div class="card shadow">
+  <div class="table-responsive">
+    <table class="table align-items-center">
+      <thead class="thead-light">
+        <tr>
+          <th>Kursant</th>
+          <th>Obecność</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let student of students">
+          <td>
+            {{student.name}}
+          </td>
+          <td>
+            <input (change)="setStudentAsPresent(student)" [checked]="student.isPresent" type="checkbox" />
+          </td>
+        </tr>
+        <tr *ngIf="showSaveButton">
+          <td style="text-align: center;" colspan="2">
+            <button (click)="savePresence()" class="btn btn-primary">Zapisz zmiany</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

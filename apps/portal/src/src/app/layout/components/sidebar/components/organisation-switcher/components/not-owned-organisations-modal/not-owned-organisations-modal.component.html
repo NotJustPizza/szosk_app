@@ -1,0 +1,24 @@
+<div class="modal-header">
+  <h5 class="modal-title">Ośrodki</h5>
+  <button
+    type="button"
+    class="close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  >
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <app-extended-table [title]="" [data]="data"></app-extended-table>
+</div>
+<div class="modal-footer">
+  <button
+    (click)="activeModal.dismiss()"
+    type="button"
+    class="btn btn-secondary"
+    data-dismiss="modal"
+  >
+    Zamknij
+  </button>
+</div>

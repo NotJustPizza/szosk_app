@@ -12,5 +12,5 @@ export class ExtendedTableComponent implements OnInit {
 
   constructor() { }
 
-  ngOnInit() {  }
+  ngOnInit() { }
 }
