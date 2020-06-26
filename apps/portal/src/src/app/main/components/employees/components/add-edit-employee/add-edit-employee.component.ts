@@ -17,8 +17,7 @@ import {EmployeesService} from '../../services/employees.service';
 import {EmployeeRegisterComponent} from '../../../../../shared/components/register/components/employee-register/employee-register.component';
 import {EmployeeProfile} from '../../../../../shared/models/users/employee-profile';
 import {tap} from 'rxjs/operators';
-import {InstructorProfile} from "../../../../../shared/models/users/instructor-profile";
-import {AuthService} from "../../../../../auth/services/auth.service";
+import {InstructorProfile} from '../../../../../shared/models/users/instructor-profile';
 
 @Component({
   selector: 'app-add-edit-employee',
@@ -41,7 +40,6 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     private formBuilder: FormBuilder,
     private alertService: AlertService,
     private usersService: UsersService,
-    private authService: AuthService,
     private employeeService: EmployeesService,
     private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
