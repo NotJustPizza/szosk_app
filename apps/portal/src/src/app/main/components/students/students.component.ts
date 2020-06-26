@@ -4,13 +4,12 @@ import {ExtendedTable} from '../../../shared/models/table/extended-table';
 import {TableButton} from '../../../shared/models/table/table-button';
 import {StudentsService} from './services/students.services';
 import {Student} from '../../../shared/models/users/student';
-import {StudentProfile} from '../../../shared/models/users/studentProfile';
 import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
-import {UserOrganisation} from '../../../shared/models/users/user-organisation-model';
 import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
 import {AlertService} from '../../../shared/services/alert.service';
 import {Router} from '@angular/router';
 import {UsersService} from '../../../shared/services/users/users.service';
+import {tap} from 'rxjs/operators';
 
 @Component({
   selector: 'app-students',
@@ -22,56 +21,61 @@ export class StudentsComponent implements OnInit {
   STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   APP_ROUTES = APP_ROUTES;
   students: Student[] = [];
+  private componentsToLoad = 3;
+  private componentsLoaded = 0;
 
   constructor(private dataService: TableDataService, private studentsService: StudentsService,
     private usersService: UsersService, private router: Router, private alertService: AlertService) {}
 
   ngOnInit() {
-    this.initTableData();
-  }
-
-  initStudentProfiles() {
-    const studentProfiles: StudentProfile[] = [];
-    this.studentsService.getStudentProfiles().subscribe((profiles) => {
-      for (const profile of profiles) {
-        const currentProfile = this.usersService.getStudentProfileFromResponse(profile);
-        studentProfiles.push(currentProfile);
-      }
-      this.initUserOrganisations(studentProfiles);
-    });
-  }
-
-  initUserOrganisations(studentProfiles: StudentProfile[]) {
-    const userOrganisations: UserOrganisation[] = [];
-    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
-      for (const userOrganisation of userOrganisationsResponse) {
-        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
-        userOrganisations.push(currentOrganisation);
-      }
-      this.initStudents(studentProfiles, userOrganisations);
-    });
-  }
-
-  initStudents(studentProfiles: StudentProfile[], userOrganisations: UserOrganisation[]) {
-    this.studentsService.getStudents().subscribe((students) => {
+    this.initStudents().subscribe((students) => {
       for (const student of students) {
-        const currentProfile = studentProfiles.find(profile => profile.userId === student.uuid);
-        const currentOrganisation = userOrganisations.find(organisation => organisation.userId === student.uuid);
         const currentUser = this.usersService.getUserFromResponse(student);
         const currentStudent = new Student(
           currentUser,
-          currentProfile,
-          currentOrganisation,
+          null,
+          null,
           null
         );
         this.students.push(currentStudent);
       }
-      this.initTable();
+      this.onLoaded();
+      this.initStudentProfiles();
+      this.initUserOrganisations();
     });
   }
 
-  initTableData() {
-    this.initStudentProfiles();
+  private onLoaded() {
+    this.componentsLoaded += 1;
+    if (this.componentsLoaded === this.componentsToLoad) {
+      this.initTable();
+    }
+  }
+
+  initStudents() {
+    return this.studentsService.getStudents().pipe(tap(data => {}));
+  }
+
+  initStudentProfiles() {
+    this.studentsService.getStudentProfiles().subscribe((profiles) => {
+      for (const profile of profiles) {
+        const currentProfile = this.usersService.getStudentProfileFromResponse(profile);
+        this.students.find(student => student.user.id === currentProfile.userId).profile = currentProfile;
+      }
+      this.onLoaded();
+    });
+  }
+
+  initUserOrganisations() {
+    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
+      for (const userOrganisation of userOrganisationsResponse) {
+        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
+        if (this.students.some(x => x.user.id === currentOrganisation.userId)) {
+          this.students.find(student => student.user.id === currentOrganisation.userId).userOrganisation = currentOrganisation;
+        }
+      }
+      this.onLoaded();
+    });
   }
 
   initTable() {
