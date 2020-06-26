@@ -8,11 +8,8 @@ import {AlertService} from '../../../shared/services/alert.service';
 import {Router} from '@angular/router';
 import {UsersService} from '../../../shared/services/users/users.service';
 import {EmployeesService} from './services/employees.service';
-import {UserOrganisation} from '../../../shared/models/users/user-organisation-model';
-import {EmployeeProfile} from '../../../shared/models/users/employee-profile';
 import {Employee} from '../../../shared/models/users/employee';
-import {InstructorProfile} from "../../../shared/models/users/instructor-profile";
-
+import {tap} from 'rxjs/operators';
 @Component({
   selector: 'app-employees',
   templateUrl: './employees.component.html',
@@ -23,70 +20,73 @@ export class EmployeesComponent implements OnInit {
   STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   APP_ROUTES = APP_ROUTES;
   employees: Employee[] = [];
+  private componentsToLoad = 4;
+  private componentsLoaded = 0;
 
   constructor(private dataService: TableDataService, private employeeService: EmployeesService,
     private usersService: UsersService, private router: Router, private alertService: AlertService) {}
 
   ngOnInit() {
-    this.initTableData();
-  }
-
-  initEmployeeProfiles() {
-    const employeeProfiles: EmployeeProfile[] = [];
-    this.employeeService.getEmployeeProfiles().subscribe((profiles) => {
-      for (const profile of profiles) {
-        const currentProfile = this.usersService.getEmployeeProfileFromResponse(profile);
-        employeeProfiles.push(currentProfile);
-      }
-      this.initInstructorProfiles(employeeProfiles);
-    });
-  }
-
-  initInstructorProfiles(employeeProfiles: EmployeeProfile[]) {
-    const instructorProfiles: InstructorProfile[] = [];
-    this.employeeService.getInstructorProfiles().subscribe((profiles) => {
-      for (const profile of profiles) {
-        const currentProfile = this.usersService.getInstructorProfileFromResponse(profile);
-        instructorProfiles.push(currentProfile);
-      }
-      this.initUserOrganisations(employeeProfiles, instructorProfiles);
-    });
-  }
-
-  initUserOrganisations(employeeProfiles: EmployeeProfile[], instructorProfiles: InstructorProfile[]) {
-    const userOrganisations: UserOrganisation[] = [];
-    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
-      for (const userOrganisation of userOrganisationsResponse) {
-        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
-        userOrganisations.push(currentOrganisation);
-      }
-      this.initEmployees(employeeProfiles, instructorProfiles, userOrganisations);
-    });
-  }
-
-  initEmployees(employeeProfiles: EmployeeProfile[], instructorProfiles: InstructorProfile[],
-                userOrganisations: UserOrganisation[]) {
-    this.employeeService.getEmployees().subscribe((employees) => {
+    this.initEmployees().subscribe(employees => {
       for (const employee of employees) {
-        const currentProfile = employeeProfiles.find(profile => profile.userId === employee.uuid);
-        const currentInstructorProfile = instructorProfiles.find(profile => profile.userId === employee.uuid);
-        const currentOrganisation = userOrganisations.find(organisation => organisation.userId === employee.uuid);
         const currentUser = this.usersService.getUserFromResponse(employee);
         const currentEmployee = new Employee(
           currentUser,
-          currentProfile,
-          currentInstructorProfile,
-          currentOrganisation,
+          null,
+          null,
+          null,
           null
         );
         this.employees.push(currentEmployee);
       }
-      this.initTable();
+      this.onLoaded();
+      this.initEmployeeProfiles();
+      this.initInstructorProfiles();
+      this.initUserOrganisations();
     });
   }
 
-  initTableData() {
-    this.initEmployeeProfiles();
+  private onLoaded() {
+    this.componentsLoaded += 1;
+    if (this.componentsLoaded === this.componentsToLoad) {
+      this.initTable();
+    }
+  }
+
+  initEmployeeProfiles() {
+    this.employeeService.getEmployeeProfiles().subscribe((profiles) => {
+      for (const profile of profiles) {
+        const currentProfile = this.usersService.getEmployeeProfileFromResponse(profile);
+        this.employees.find(employee => employee.user.id === currentProfile.userId).profile = currentProfile;
+      }
+      this.onLoaded();
+    });
+  }
+
+  initInstructorProfiles() {
+    this.employeeService.getInstructorProfiles().subscribe((profiles) => {
+      for (const profile of profiles) {
+        const currentProfile = this.usersService.getInstructorProfileFromResponse(profile);
+        this.employees.find(employee => employee.user.id === currentProfile.userId).instructorProfile = currentProfile;
+      }
+      this.onLoaded();
+    });
+  }
+
+  initUserOrganisations() {
+    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
+      for (const userOrganisation of userOrganisationsResponse) {
+        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
+        if (this.employees.some(x => x.user.id === currentOrganisation.userId)) {
+          this.employees.find(employee => employee.user.id === currentOrganisation.userId).userOrganisation = currentOrganisation;
+        }
+      }
+      this.onLoaded();
+    });
+  }
+
+  initEmployees() {
+    return this.employeeService.getEmployees().pipe(tap(data => {}));
   }
 
   initTable() {
