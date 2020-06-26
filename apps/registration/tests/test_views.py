@@ -11,7 +11,6 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
     def _test_register_profile_helper(self, endpoint, profile_fields: dict):
         name, surname = self.fake.name_tuple()
-        self.fake.password()
 
         fields = {
             'pesel': self.fake.ssn(),

@@ -24,18 +24,15 @@ class FieldsPerActionSerializerMixin:
         action = getattr(view, 'action', None)
         action_fields = getattr(self.Meta, 'action_fields', None)
         meta_fields = getattr(self.Meta, 'fields', None)
-        new_meta_fields = []
         new_declared_fields = declared_fields.copy()
 
         if action and action_fields:
             for key, fields in action_fields.items():
                 if key == action:
-                    new_meta_fields = fields
+                    self.Meta.fields = fields
                     for declared_field in declared_fields:
                         if declared_field not in fields:
                             new_declared_fields.pop(declared_field)
-
-            self.Meta.fields = new_meta_fields
 
         result = super().get_field_names(new_declared_fields, info)
 

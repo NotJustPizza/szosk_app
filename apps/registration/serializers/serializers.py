@@ -131,28 +131,16 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
 
 
 class RegisterOwnerSerializer(UserPasswordSerializerMixin, BaseModelSerializer):
-    organisation = OrganisationSerializer()
+    organisation = OrganisationSerializer(write_only=True)
 
     @transaction.atomic
     def create(self, validated_data):
         user = super().create(validated_data)
-        # OrganisationSerializer breaks when w remove original data
-        org_data = validated_data['organisation'].copy()
-        loc_data = org_data.pop('primary_location')
-        categories = org_data.pop('categories')
+        org_data = validated_data.pop('organisation')
 
-        organisation = Organisation.objects.create(**org_data)
+        organisation = OrganisationSerializer().create(org_data)
         organisation.created_by = user
-        organisation.full_clean()
         organisation.save()
-
-        for category in categories:
-            organisation.categories.add(category)
-
-        location = Location.objects.create(**loc_data, organisation=organisation, is_primary=True)
-        location.created_by = user
-        location.full_clean()
-        location.save()
 
         user_organisation = UserOrganisation.objects.create(
             user=user,
