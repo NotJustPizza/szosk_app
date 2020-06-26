@@ -14,7 +14,6 @@ from .models import Organisation, UserOrganisation
 class OrganisationSerializer(BaseModelSerializer):
     primary_location = LocationSerializer()
     categories = serializers.PrimaryKeyRelatedField(
-        write_only=True,
         many=True,
         queryset=Category.objects.filter(is_active=True)
     )

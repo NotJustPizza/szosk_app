@@ -65,9 +65,12 @@ class ViewTestCase(BaseTestCase):
 
         try:
             obj = obj_cls.objects.get(id=resp.data['uuid'])
+        # For profiles that have different primary key
         except KeyError:
-            # For profiles that have user as primary key
-            obj = obj_cls.objects.get(user=resp.data['user'])
+            try:
+                obj = obj_cls.objects.get(user=resp.data['user'])
+            except KeyError:
+                obj = obj_cls.objects.get(employee=resp.data['employee'])
 
         for key, value in data.items():
             if only_asserts is None or key in only_asserts:
