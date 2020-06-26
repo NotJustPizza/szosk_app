@@ -1,4 +1,5 @@
 import datetime
+from django.db import transaction
 from django.db.models import Sum
 from rest_framework import serializers
 from main.serializers import BaseModelSerializer
@@ -8,11 +9,12 @@ from apps.categories.models import Category
 from apps.students.models import StudentProfile
 from apps.drives.models import Drive
 from apps.payments.models import Billing
+from apps.locations.models import Location
 from .models import Organisation, UserOrganisation
 
 
 class OrganisationSerializer(BaseModelSerializer):
-    primary_location = LocationSerializer()
+    primary_location = LocationSerializer(write_only=True)
     categories = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=Category.objects.filter(is_active=True)
@@ -22,6 +24,21 @@ class OrganisationSerializer(BaseModelSerializer):
     #        child=serializers.CharField()
     #    )
     #)
+
+    @transaction.atomic
+    def create(self, validated_data):
+        categories = validated_data.pop('categories')
+        location_data = validated_data.pop('primary_location')
+        organisation = super().create(validated_data)
+
+        location = Location.objects.create(**location_data, organisation=organisation, is_primary=True)
+        location.full_clean()
+        location.save()
+
+        for category in categories:
+            organisation.categories.add(category)
+
+        return organisation
 
     class Meta:
         model = Organisation
@@ -34,12 +51,13 @@ class OrganisationSerializer(BaseModelSerializer):
             'default_billing',
             'is_active',
             'primary_location',
-            'categories',
+            'categories'
         ]
         action_fields = {
             'list': [
                 'uuid',
-                'name'
+                'name',
+                'categories'
             ]
         }
 

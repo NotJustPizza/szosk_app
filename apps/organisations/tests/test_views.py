@@ -1,12 +1,49 @@
+from localflavor.pl.pl_voivodeships import VOIVODESHIP_CHOICES
 from rest_framework import status
 from main.tests.utils.cases import ViewSetTestCase
+from ..models import Organisation
 
 
 class OrganisationViewSetTestCase(ViewSetTestCase):
     def setUp(self):
         super().setUp()
         self.user, _ = self.create_user()
+        self.superuser, _ = self.create_superuser()
         self.organisation = self.create_organisation()
+        self.category = self.create_category()
+
+    def test_create_organisation(self):
+        default_billing = self.fake.pyint(1, 9999)
+        address = self.fake.address().split('\n')
+
+        resp, organisation = self.post_request_with_object_asserts(
+            f'/api/v1/organisations/',
+            Organisation,
+            data={
+                'name': self.fake.company(),
+                # TODO: Add proper NIP generator
+                'nip': str(self.fake.pyint(0, 10 ** 10 - 1)).zfill(10),
+                'email': self.fake.email(),
+                'phone': self.fake.e164(),
+                'default_billing': default_billing,
+                'primary_location': {
+                    'address1': address[0],
+                    'address2': address[1],
+                    'zip_code': self.fake.postcode(),
+                    'voivodeship': self.fake.random_element(VOIVODESHIP_CHOICES)[0],
+                    'city': self.fake.city(),
+                },
+                'categories': [
+                    self.category.uuid
+                ]
+            },
+            skip_asserts=['primary_location', 'categories'],
+            auth_user=self.superuser
+        )
+
+        self.assertTrue(resp.data['categories'][0], self.category.uuid)
+        self.assertEqual(self.organisation.uuid, self.organisation.uuid)
+        self.assertEqual(organisation.created_by, self.superuser)
 
     def test_list_organisations(self):
         resp = self.get_request('/api/v1/organisations/')

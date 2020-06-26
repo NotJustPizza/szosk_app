@@ -14,7 +14,8 @@ class InstructorViewSetTestCase(ViewSetTestCase):
         employee = self.create_employee()
         resp, instructor = self.post_request_with_object_asserts(
             f'/api/v1/profiles/instructors/',
-            InstructorProfile, data={
+            InstructorProfile,
+            data={
                 'employee': employee.user.uuid,
                 'irn': self.fake.irn(),
                 'categories': [
