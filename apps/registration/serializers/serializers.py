@@ -109,7 +109,7 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
         profile.save()
 
         for category in categories:
-            profile.category_set.add(category)
+            profile.categories.add(category)
 
         return user
 
@@ -147,7 +147,7 @@ class RegisterOwnerSerializer(UserPasswordSerializerMixin, BaseModelSerializer):
         organisation.save()
 
         for category in categories:
-            organisation.category_set.add(category)
+            organisation.categories.add(category)
 
         location = Location.objects.create(**loc_data, organisation=organisation, is_primary=True)
         location.created_by = user
