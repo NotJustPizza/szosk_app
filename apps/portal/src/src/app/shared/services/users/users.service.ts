@@ -119,7 +119,8 @@ export class UsersService {
     const url = `${this.backendUrl}/api/v1/profiles/instructors/`;
     const body = {
       employee: profile.userId,
-      irn: profile.irn
+      irn: profile.irn,
+      categories: profile.categories
     };
     return this.requestsService.postRequestAuthenticated(url, body);
   }
@@ -168,7 +169,8 @@ export class UsersService {
     const url = `${this.backendUrl}/api/v1/profiles/instructors/${updatedProfile.userId}/`;
     const body = {
       employee: updatedProfile.userId,
-      irn: updatedProfile.irn
+      irn: updatedProfile.irn,
+      categories: updatedProfile.categories
     };
     return this.requestsService.putRequestAuthenticated(url, body);
   }
@@ -283,7 +285,8 @@ export class UsersService {
   public getInstructorProfileFromResponse(response) {
     return new InstructorProfile(
       response.employee,
-      response.irn
+      response.irn,
+      response.categories
     );
   }
 

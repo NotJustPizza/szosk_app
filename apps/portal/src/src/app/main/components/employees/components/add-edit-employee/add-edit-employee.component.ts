@@ -1,4 +1,4 @@
-import {AfterContentChecked, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
 import {FormBuilder} from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -25,7 +25,7 @@ import {InstructorProfile} from '../../../../../shared/models/users/instructor-p
   styleUrls: ['add-edit-employee.component.scss']
 })
 
-export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, AfterContentChecked {
+export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, AfterViewInit {
   private editedEmployee: Employee;
   private componentsToCreate = 0;
   private componentsCreated = 0;
@@ -66,6 +66,14 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     }
   }
 
+  ngAfterViewInit() {
+    setTimeout(() => {
+      this.employeeForm.formControls['organisation'].disable();
+      this.employeeForm.formControls['organisation'].setValue(this.usersService.getActiveOrganisation());
+      this.employeeForm.onOrganisationChange(this.usersService.getActiveOrganisation());
+    });
+  }
+
   private getEmployee(employeeId) {
     this.usersService.getUserByUserId(employeeId).subscribe((employee) => {
       const user = this.usersService.getUserFromResponse(employee);
@@ -75,7 +83,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   getEmployeeLocation(EmployeeId) {
-     this.usersService.getUserLocationsByUserId(EmployeeId).subscribe((locations) => {
+    this.usersService.getUserLocationsByUserId(EmployeeId).subscribe((locations) => {
       const location = this.usersService.getUserPrimaryLocationFromResponse(locations);
       this.editedEmployee.location = location;
       if (location) {
@@ -86,7 +94,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   getEmployeeProfile(EmployeeId) {
-     this.employeeService.getEmployeeProfile(EmployeeId).subscribe((profile) => {
+    this.employeeService.getEmployeeProfile(EmployeeId).subscribe((profile) => {
       const p = this.usersService.getEmployeeProfileFromResponse(profile);
       this.editedEmployee.profile = p;
       this.populateControls();
@@ -95,13 +103,13 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
   getInstructorProfile(EmployeeId) {
     this.employeeService.getInstructorProfile(EmployeeId).subscribe((instructorProfile) => {
-        const iP = this.usersService.getInstructorProfileFromResponse(instructorProfile);
-        this.editedEmployee.instructorProfile = iP;
+      const iP = this.usersService.getInstructorProfileFromResponse(instructorProfile);
+      this.editedEmployee.instructorProfile = iP;
       this.populateControls();
-      }, (error: HttpErrorResponse) => {
-        this.editedEmployee.instructorProfile = null;
-        this.populateControls();
-      });
+    }, (error: HttpErrorResponse) => {
+      this.editedEmployee.instructorProfile = null;
+      this.populateControls();
+    });
   }
 
   private isEditPage() {
@@ -118,16 +126,10 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     });
   }
 
-  public ngAfterContentChecked(): void {
-    if (this.employeeForm) {
-      this.employeeForm.formControls['organisation'].disable();
-      if (this.isEditPage() && this.editedEmployee.instructorProfile) {
-        this.employeeForm.disableInstructorCheckbox();
-      }
-    }
-  }
-
   private populateControls() {
+    if (this.isEditPage() && this.editedEmployee.instructorProfile) {
+      this.employeeForm.disableInstructorCheckbox();
+    }
     if (this.editedEmployee.user) {
       this.userForm.formControls['name'].setValue(this.editedEmployee.user.name);
       this.userForm.formControls['surname'].setValue(this.editedEmployee.user.surname);
@@ -142,9 +144,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     if (this.editedEmployee.instructorProfile) {
       this.employeeForm.instructorCheckbox = true;
       this.employeeForm.formControls['instructorNumber'].setValue(this.editedEmployee.instructorProfile.irn);
-      this.employeeForm.formControls['organisation'].setValue(this.usersService.getActiveOrganisation());
-      this.employeeForm.onOrganisationChange(this.usersService.getActiveOrganisation());
-      // TODO categories
+      this.employeeForm.formControls['instructorCategories'].setValue(this.editedEmployee.instructorProfile.categories);
     }
     if (this.includeAddress && this.locationForm && this.editedEmployee.location) {
       this.locationForm.formControls['addressStreet'].setValue(this.editedEmployee.location.address1);
@@ -175,7 +175,8 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     if (this.includeInstructorProfile()) {
       this.editedEmployee.instructorProfile = new InstructorProfile(
         this.editedEmployee.instructorProfile?.userId || null,
-        this.employeeForm.formControls['instructorNumber'].value
+        this.employeeForm.formControls['instructorNumber'].value,
+        this.employeeForm.formControls['instructorCategories'].value
       );
     } else {
       this.editedEmployee.instructorProfile = null;
@@ -229,23 +230,24 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       responseUser.id,
       this.employeeForm.formControls['position'].value
     );
-    this.usersService.createEmployeeProfile(profile).subscribe(profileCreateResponse => {
-        this.onCreated(profileCreateResponse, responseUser);
-      }, (error: HttpErrorResponse) => { this.onCreated(error, responseUser); });
+    return this.usersService.createEmployeeProfile(profile).pipe(tap(data => {}));
   }
 
   private createInstructorProfile(responseUser: User) {
     const profile = new InstructorProfile(
       responseUser.id,
-      this.employeeForm.formControls['instructorNumber'].value
+      this.employeeForm.formControls['instructorNumber'].value,
+      this.employeeForm.formControls['instructorCategories'].value
     );
     return this.usersService.createInstructorProfile(profile).pipe(tap(data => {}));
   }
 
   private createUserOrganisation(responseUser: User) {
     this.usersService.createUserOrganisationForActiveOrganisation(responseUser.id).subscribe(userOrganisationCreateResponse => {
-        this.onCreated(userOrganisationCreateResponse, responseUser);
-      }, (error: HttpErrorResponse) => { this.onCreated(error, responseUser); });
+      this.onCreated(userOrganisationCreateResponse, responseUser);
+    }, (error: HttpErrorResponse) => {
+      this.onCreated(error, responseUser);
+    });
   }
 
   private createUser() {
@@ -288,13 +290,17 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
   private updateUserLocation() {
     if (!this.editedEmployee.location.id) {
-         this.createUserLocation(this.editedEmployee.user).subscribe(locationCreateResponse => {
-           this.onUpdated(locationCreateResponse);
-      }, (error: HttpErrorResponse) => { this.onUpdated(error); });
+      this.createUserLocation(this.editedEmployee.user).subscribe(locationCreateResponse => {
+        this.onUpdated(locationCreateResponse);
+      }, (error: HttpErrorResponse) => {
+        this.onUpdated(error);
+      });
     } else {
-    this.usersService.updateUserLocation(this.editedEmployee.location).subscribe(locationUpdateResponse => {
-      this.onUpdated(locationUpdateResponse);
-      }, (error: HttpErrorResponse) => { this.onUpdated(error); });
+      this.usersService.updateUserLocation(this.editedEmployee.location).subscribe(locationUpdateResponse => {
+        this.onUpdated(locationUpdateResponse);
+      }, (error: HttpErrorResponse) => {
+        this.onUpdated(error);
+      });
     }
   }
 
@@ -306,24 +312,24 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
         this.onUpdated(error);
       });
     } else {
-    this.usersService.updateInstructorProfile(this.editedEmployee.instructorProfile).subscribe(profileUpdateResponse => {
-      this.onUpdated(profileUpdateResponse);
-    }, (error: HttpErrorResponse) => {
-      this.onUpdated(error);
-    });
-  }
+      this.usersService.updateInstructorProfile(this.editedEmployee.instructorProfile).subscribe(profileUpdateResponse => {
+        this.onUpdated(profileUpdateResponse);
+      }, (error: HttpErrorResponse) => {
+        this.onUpdated(error);
+      });
+    }
   }
 
   private updateEmployeeProfile() {
-    this.usersService.updateEmployeeProfile(this.editedEmployee.profile).subscribe(profileUpdateResponse => {
-      this.onUpdated(profileUpdateResponse);
-      }, (error: HttpErrorResponse) => { this.onUpdated(error); });
+    return this.usersService.updateEmployeeProfile(this.editedEmployee.profile).pipe(tap(data => {}));
   }
 
   private updateUser() {
     this.usersService.updateUser(this.editedEmployee.user).subscribe(response => {
       this.onUpdated(response);
-      }, (error: HttpErrorResponse) => { this.onUpdated(error); });
+    }, (error: HttpErrorResponse) => {
+      this.onUpdated(error);
+    });
   }
 
   private onCreateSuccess(responseUser: User) {
@@ -335,6 +341,59 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     this.alertService.success(`Edytowano konto ${this.editedEmployee.user.name} ${this.editedEmployee.user.surname}`,
       autoCloseOptions);
     this.router.navigate(['/' + APP_ROUTES.employees]);
+  }
+
+  private createCompleteUser() {
+    this.componentsToCreate = 3;
+    this.createUser().subscribe(response => {
+      const responseUser = this.usersService.getUserFromResponse(response);
+      this.createUserOrganisation(responseUser);
+      this.createProfile(responseUser).subscribe(profileCreateResponse => {
+        if (this.includeInstructorProfile()) {
+          this.componentsToCreate += 1;
+          this.createInstructorProfile(responseUser).subscribe(instructorProfileCreateResponse => {
+            this.onCreated(instructorProfileCreateResponse, responseUser);
+          }, (error: HttpErrorResponse) => {
+            this.onCreated(error, responseUser);
+          });
+        }
+          this.onCreated(profileCreateResponse, responseUser);
+        }, (error: HttpErrorResponse) => {
+          this.onCreated(error, responseUser);
+        });
+      if (this.includeAddress) {
+        this.componentsToCreate += 1;
+        this.createUserLocation(responseUser).subscribe(locationCreateResponse => {
+          this.onCreated(locationCreateResponse, responseUser);
+        }, (error: HttpErrorResponse) => {
+          this.onCreated(error, responseUser);
+        });
+      }
+      this.onCreated(response, responseUser);
+    }, (error: HttpErrorResponse) => {
+      this.onCreated(error, null);
+    });
+  }
+
+  private updateCompleteUser() {
+    this.componentsToUpdate = 2;
+    this.updateEditedInstance();
+
+    if (this.includeAddress) {
+      this.componentsToUpdate += 1;
+      this.updateUserLocation();
+    }
+    this.updateUser();
+    this.updateEmployeeProfile().subscribe(employeeProfileUpdatedResponse => {
+      if (this.includeInstructorProfile()) {
+        this.componentsToUpdate += 1;
+        this.updateInstructorProfile();
+      }
+      this.onUpdated(employeeProfileUpdatedResponse);
+
+    }, (error: HttpErrorResponse) => {
+      this.onUpdated(error);
+    });
   }
 
   public onSubmit() {
@@ -356,36 +415,9 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     this.invalidCredentials = false;
 
     if (this.isEditPage()) {
-      this.componentsToUpdate = 2;
-      this.updateEditedInstance();
-      if (this.includeAddress) {
-        this.componentsToUpdate += 1;
-        this.updateUserLocation();
-      }
-      if (this.includeInstructorProfile()) {
-        this.componentsToUpdate += 1;
-        this.updateInstructorProfile();
-      }
-      this.updateUser();
-      this.updateEmployeeProfile();
+      this.updateCompleteUser();
     } else {
-      this.componentsToCreate = 3;
-      this.createUser().subscribe(response => {
-        const responseUser = this.usersService.getUserFromResponse(response);
-        this.onCreated(response, responseUser);
-        this.createUserOrganisation(responseUser);
-        this.createProfile(responseUser);
-        if (this.includeInstructorProfile()) {
-          this.componentsToCreate += 1;
-          this.createInstructorProfile(responseUser);
-        }
-        if (this.includeAddress) {
-          this.componentsToCreate += 1;
-          this.createUserLocation(responseUser).subscribe(locationCreateResponse => {
-           this.onCreated(locationCreateResponse, responseUser);
-          }, (error: HttpErrorResponse) => { this.onCreated(error, responseUser); });
-        }
-      }, (error: HttpErrorResponse) => { this.onCreated(error, null); });
+      this.createCompleteUser();
     }
   }
 }
