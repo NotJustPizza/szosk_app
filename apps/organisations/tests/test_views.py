@@ -35,14 +35,16 @@ class OrganisationViewSetTestCase(ViewSetTestCase):
                 },
                 'categories': [
                     self.category.uuid
-                ]
+                ],
+                'work_days': self.fake.work_days()
             },
-            skip_asserts=['primary_location', 'categories'],
+            skip_asserts=['primary_location', 'categories', 'work_days'],
             auth_user=self.superuser
         )
 
         self.assertTrue(resp.data['categories'][0], self.category.uuid)
-        self.assertEqual(self.organisation.uuid, self.organisation.uuid)
+        self.assertEqual(len(resp.data['work_days']), organisation.work_days.count())
+        self.assertEqual(resp.data['uuid'], organisation.uuid)
         self.assertEqual(organisation.created_by, self.superuser)
 
     def test_list_organisations(self):

@@ -37,7 +37,7 @@ class OrganisationWorkDay(BaseModel):
         FRIDAY = 5
         SATURDAY = 6
 
-    organisation = models.ForeignKey(Organisation, models.CASCADE)
+    organisation = models.ForeignKey(Organisation, models.CASCADE, related_name='work_days')
     day = models.PositiveSmallIntegerField(choices=Days.choices)
     start_time = models.TimeField()
     end_time = models.TimeField()

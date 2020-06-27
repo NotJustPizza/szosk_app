@@ -10,7 +10,17 @@ from apps.students.models import StudentProfile
 from apps.drives.models import Drive
 from apps.payments.models import Billing
 from apps.locations.models import Location
-from .models import Organisation, UserOrganisation
+from .models import Organisation, UserOrganisation, OrganisationWorkDay
+
+
+class OrganisationWorkDaySerializer(BaseModelSerializer):
+    class Meta:
+        model = OrganisationWorkDay
+        fields = [
+            'day',
+            'start_time',
+            'end_time'
+        ]
 
 
 class OrganisationSerializer(BaseModelSerializer):
@@ -19,14 +29,11 @@ class OrganisationSerializer(BaseModelSerializer):
         many=True,
         queryset=Category.objects.filter(is_active=True)
     )
-    #work_hours = serializers.ListField(
-    #    child=serializers.DictField(
-    #        child=serializers.CharField()
-    #    )
-    #)
+    work_days = OrganisationWorkDaySerializer(many=True)
 
     @transaction.atomic
     def create(self, validated_data):
+        work_days_data = validated_data.pop('work_days')
         categories = validated_data.pop('categories')
         location_data = validated_data.pop('primary_location')
         organisation = super().create(validated_data)
@@ -35,6 +42,12 @@ class OrganisationSerializer(BaseModelSerializer):
         location.full_clean()
         location.save()
 
+        for work_day_data in work_days_data:
+            work_day = OrganisationWorkDay.objects.create(**work_day_data, organisation=organisation)
+            work_day.full_clean()
+            work_day.save()
+            organisation.work_days.add(work_day)
+
         for category in categories:
             organisation.categories.add(category)
 
@@ -42,11 +55,20 @@ class OrganisationSerializer(BaseModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
+        work_days_data = validated_data.pop('work_days')
         categories = validated_data.pop('categories')
         location_data = validated_data.pop('primary_location')
         super().update(instance, validated_data)
 
         Location.objects.filter(organisation=instance, is_primary=True).update(**location_data)
+
+        instance.work_days.clear()
+
+        for work_day_data in work_days_data:
+            work_day = OrganisationWorkDay.objects.create(**work_day_data, organisation=instance)
+            work_day.full_clean()
+            work_day.save()
+            instance.work_days.add(work_day)
 
         instance.categories.clear()
 
@@ -66,7 +88,8 @@ class OrganisationSerializer(BaseModelSerializer):
             'default_billing',
             'is_active',
             'primary_location',
-            'categories'
+            'categories',
+            'work_days'
         ]
         action_fields = {
             'list': [
