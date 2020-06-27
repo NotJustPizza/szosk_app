@@ -21,7 +21,7 @@ import {WorkingHours} from '../../../../../shared/models/users/working-hours';
 @Component({
   selector: 'app-drive-list',
   templateUrl: './drive-list.component.html',
-  styleUrls: ['./drive-list.component.css'],
+  styleUrls: ['./drive-list.component.scss'],
 })
 export class DriveListComponent implements OnInit {
   instructorsTable: ExtendedTable;
