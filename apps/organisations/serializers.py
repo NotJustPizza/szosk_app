@@ -2,15 +2,15 @@ import datetime
 from django.db import transaction
 from django.db.models import Sum
 from rest_framework import serializers
-from main.serializers import BaseModelSerializer
 from main.models import User
+from main.serializers import BaseModelSerializer
 from apps.locations.serializers import LocationSerializer
 from apps.categories.models import Category
 from apps.students.models import StudentProfile
 from apps.drives.models import Drive
 from apps.payments.models import Billing
 from apps.locations.models import Location
-from .models import Organisation, UserOrganisation, OrganisationWorkDay
+from .models import Organisation, UserOrganisation, OrganisationWorkDay, UserOrganisationWorkDay
 
 
 class OrganisationWorkDaySerializer(BaseModelSerializer):
@@ -100,11 +100,50 @@ class OrganisationSerializer(BaseModelSerializer):
         }
 
 
+class UserOrganisationWorkDaySerializer(BaseModelSerializer):
+    class Meta:
+        model = OrganisationWorkDay
+        fields = [
+            'day',
+            'start_time',
+            'end_time'
+        ]
+
+
 class UserOrganisationSerializer(BaseModelSerializer):
-    organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.all())
-    user = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+    organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.filter(is_active=True))
+    user = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_active=True))
     drive_hours = serializers.SerializerMethodField()
     drive_hours_limit = serializers.SerializerMethodField()
+    work_days = UserOrganisationWorkDaySerializer(many=True)
+
+    @transaction.atomic
+    def create(self, validated_data):
+        work_days_data = validated_data.pop('work_days')
+        user_organisation = super().create(validated_data)
+
+        for work_day_data in work_days_data:
+            work_day = UserOrganisationWorkDay.objects.create(**work_day_data, user_organisation=user_organisation)
+            work_day.full_clean()
+            work_day.save()
+            user_organisation.work_days.add(work_day)
+
+        return user_organisation
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        work_days_data = validated_data.pop('work_days')
+        super().update(instance, validated_data)
+
+        instance.work_days.clear()
+
+        for work_day_data in work_days_data:
+            work_day = UserOrganisationWorkDay.objects.create(**work_day_data, user_organisation=instance)
+            work_day.full_clean()
+            work_day.save()
+            instance.work_days.add(work_day)
+
+        return instance
 
     def get_drive_hours(self, obj):
         try:
@@ -142,5 +181,6 @@ class UserOrganisationSerializer(BaseModelSerializer):
             'is_student',
             'is_active',
             'drive_hours',
-            'drive_hours_limit'
+            'drive_hours_limit',
+            'work_days'
         ]
