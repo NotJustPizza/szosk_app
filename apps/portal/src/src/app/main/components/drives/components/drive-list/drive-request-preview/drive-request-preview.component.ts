@@ -16,6 +16,7 @@ import {Drive} from '../../../../../../shared/models/drives/drive';
 export class DriveRequestPreviewComponent implements OnInit {
   @Input() drive: Drive;
   @Output() result: EventEmitter<any> = new EventEmitter();
+  public responseErrorMessage = '';
   public allCategories = [];
   public categories = [];
   public durations = [];
@@ -72,15 +73,26 @@ export class DriveRequestPreviewComponent implements OnInit {
     this.drive.endDate.setMinutes(this.drive.endDate.getMinutes() + this.selectedDuration * 60);
   }
 
+  showErrorMessage(message) {
+    this.responseErrorMessage = message;
+  }
+
   public confirm() {
-    // TODO
-    // this.instructor.instructorProfile.workingHours
-    if (this.drivesService.canCreateDriveEvent(this.drive, this.drives, this.workingHours)) {
-      this.drive.categoryId = this.selectedCategory;
-      this.result.emit(this.drive);
-      this.activeModal.close();
-    } else {
-      this.alertService.warn('Podano nieprawidłowy termin lub ten termin został już zarezerwowany', autoCloseOptions);
-    }
+    this.drivesService.getInstructorDrivesFromActiveOrganisation(this.instructor.user.id).subscribe(drivesResponse => {
+      const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
+      const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(drives);
+      // TODO
+      // this.instructor.instructorProfile.workingHours
+      if (this.drivesService.canCreateDriveEvent(this.drive, calendarEvents, this.workingHours)) {
+        this.drive.categoryId = this.selectedCategory;
+        this.drivesService.createDriveForActiveOrganisation(this.drive).subscribe((createdDriveResponse) => {
+          this.alertService.success('Zarezerwowano termin. Trwa oczekiwanie na akceptację.', autoCloseOptions);
+        }, error => { this.showErrorMessage('Wystąpił błąd.'); });
+        this.result.emit(this.drive);
+        this.activeModal.close();
+      } else {
+        this.showErrorMessage('Podano nieprawidłowy termin lub ten termin został już zarezerwowany');
+      }
+    });
   }
 }
