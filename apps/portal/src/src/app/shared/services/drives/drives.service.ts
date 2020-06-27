@@ -5,6 +5,9 @@ import {RequestsService} from '../requests/requests.service';
 import {PlatformLocation} from '@angular/common';
 import {Category} from '../../models/categories/category';
 import {Drive} from '../../models/drives/drive';
+import {LectureGroup} from "../../models/drives/lecture.group";
+import {Employee} from "../../models/users/employee";
+import {WorkingHours} from "../../models/users/working-hours";
 
 @Injectable({
   providedIn: 'root',
@@ -12,8 +15,8 @@ import {Drive} from '../../models/drives/drive';
 
 export class DrivesService {
   private backendUrl: string;
-  private minDriveDuration = 0.5; // hours
-  private maxDriveDuration = 3.0; // hours
+  public minDriveDuration = 0.5; // hours
+  public maxDriveDuration = 3.0; // hours
 
   constructor(
     private usersService: UsersService,
@@ -40,10 +43,14 @@ export class DrivesService {
     return categories;
   }
 
+  public getCategoryName(categoryId: string, categories: Category[]) {
+    return categories.find(x => x.id === categoryId);
+  }
+
   public getCategoriesNamesByIds(ids: string[], categories: Category[]) {
     const names: string[] = [];
     for (const id of ids) {
-      const  category = categories.find(x => x.id === id);
+      const category = this.getCategoryName(id, categories);
       names.push(category.name);
     }
     return names.join(', ');
@@ -51,6 +58,20 @@ export class DrivesService {
 
   public getInstructors() {
     return this.usersService.getUsersFromActiveOrganisationWithFilters('has_instructor_profile=true');
+  }
+
+  public getStudentCategoriesFromGroups(lectureGroups: LectureGroup[]) {
+      const studentCategories = [];
+      for (const group of lectureGroups) {
+        studentCategories.push(group.categoryId);
+      }
+      return studentCategories;
+  }
+
+  public getInstructorsWithCategories(instructors: Employee[], categories: string[]) {
+    return instructors
+      .filter(instructor => instructor.instructorProfile.categories
+      .some(category => categories.includes(category)));
   }
 
   public getInstructorProfiles() {
@@ -95,6 +116,33 @@ export class DrivesService {
     return durations;
   }
 
+  public createDriveModelMinDurationInstanceForActiveOrganisation(instructorId: string, studentId: string,
+                                                                  startDate: Date) {
+    const organisationId = this.usersService.getActiveOrganisation();
+    const endDate = new Date(startDate);
+    endDate.setMinutes(endDate.getMinutes() + this.minDriveDuration * 60);
+    return new Drive(
+        null,
+        organisationId,
+        instructorId,
+        studentId,
+        null,
+        [],
+        null,
+        startDate,
+        endDate,
+        false,
+        false
+      );
+  }
+
+  public canCreateDriveEvent(drive: Drive, driveEvents, instructorWorkingHours: WorkingHours[]) {
+    const event = this.calendarService.driveToEvent(drive);
+    return this.calendarService.canAddEvent(event, driveEvents) &&
+      this.calendarService.isDateWithinWorkingHours(drive.startDate, instructorWorkingHours) &&
+      this.calendarService.isDateWithinWorkingHours(drive.endDate, instructorWorkingHours);
+  }
+
   public createDriveForActiveOrganisation(drive: Drive) {
     const organisationId = this.usersService.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/drives/`;
@@ -102,8 +150,6 @@ export class DrivesService {
       organisation: organisationId,
       instructor: drive.instructorId,
       student: drive.studentId,
-      vehicle: drive.vehicleId,
-      trailers: drive.trailersIds,
       category: drive.categoryId,
       start_date: drive.startDate,
       end_date: drive.endDate,
@@ -111,5 +157,37 @@ export class DrivesService {
       is_finalized: drive.isFinalized
     };
     return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public getActiveUserLectureGroupsFromActiveOrganisation() {
+    const organisationId = this.usersService.getActiveOrganisation();
+    const userId = this.usersService.getActiveUser().value.id;
+    const url = `${this.backendUrl}/api/v1/lecture-groups?organisation=${organisationId}&student=${userId}`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getLectureGroupsFromResponse(response) {
+    const lectureGroups: LectureGroup[] = [];
+    for (const lectureGroup of response) {
+      lectureGroups.push(new LectureGroup(
+        lectureGroup.uuid,
+        lectureGroup.name,
+        lectureGroup.organisation,
+        lectureGroup.category,
+        lectureGroup.students,
+        lectureGroup.is_active,
+      ));
+    }
+    return lectureGroups;
+  }
+
+  public getInstructorPossibleCategories(instructor: Employee, categories: string[]) {
+    const possibleCategories = [];
+    for (const category of categories) {
+      if (instructor.instructorProfile.categories.includes(category)) {
+        possibleCategories.push(category);
+      }
+    }
+    return possibleCategories;
   }
 }

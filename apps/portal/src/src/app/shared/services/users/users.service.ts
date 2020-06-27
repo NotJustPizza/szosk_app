@@ -9,6 +9,7 @@ import {UserOrganisation} from '../../models/users/user-organisation-model';
 import {UserLocation} from '../../models/users/user-locations';
 import {InstructorProfile} from '../../models/users/instructor-profile';
 import {EmployeeProfile} from '../../models/users/employee-profile';
+import {tap} from "rxjs/operators";
 
 @Injectable({
   providedIn: 'root',
@@ -47,6 +48,10 @@ export class UsersService {
 
   public getActiveOrganisation() {
     return this.authService.getCurrentOrganisation().uuid;
+  }
+
+  public getActiveUser() {
+    return this.authService.currentUser;
   }
 
   public getUsersFromActiveOrganisationWithFilters(filters: string) {
