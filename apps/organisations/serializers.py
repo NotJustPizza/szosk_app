@@ -30,6 +30,7 @@ class OrganisationSerializer(BaseModelSerializer):
         queryset=Category.objects.filter(is_active=True)
     )
     work_days = OrganisationWorkDaySerializer(many=True)
+    users_count = serializers.SerializerMethodField()
 
     @transaction.atomic
     def create(self, validated_data):
@@ -77,6 +78,12 @@ class OrganisationSerializer(BaseModelSerializer):
 
         return instance
 
+    def get_users_count(self, obj):
+        try:
+            return User.objects.filter(organisation=obj).count()
+        except StudentProfile.DoesNotExist:
+            return 0
+
     class Meta:
         model = Organisation
         fields = [
@@ -89,7 +96,8 @@ class OrganisationSerializer(BaseModelSerializer):
             'is_active',
             'primary_location',
             'categories',
-            'work_days'
+            'work_days',
+            'users_count'
         ]
         action_fields = {
             'list': [
