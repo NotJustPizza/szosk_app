@@ -5,9 +5,10 @@ import {RequestsService} from '../requests/requests.service';
 import {PlatformLocation} from '@angular/common';
 import {Category} from '../../models/categories/category';
 import {Drive} from '../../models/drives/drive';
-import {LectureGroup} from "../../models/drives/lecture.group";
-import {Employee} from "../../models/users/employee";
-import {WorkingHours} from "../../models/users/working-hours";
+import {LectureGroup} from '../../models/drives/lecture.group';
+import {Employee} from '../../models/users/employee';
+import {WorkingHours} from '../../models/users/working-hours';
+import {UserOrganisation} from '../../models/users/user-organisation-model';
 
 @Injectable({
   providedIn: 'root',
@@ -116,8 +117,25 @@ export class DrivesService {
     return durations;
   }
 
-  public createDriveModelMinDurationInstanceForActiveOrganisation(instructorId: string, studentId: string,
-                                                                  startDate: Date) {
+  public getSingleDrivePossibleDurationForUserOrganisation(userOrganisation: UserOrganisation) {
+    const durations = [];
+    const remainingUserHours = userOrganisation.driveHoursLimit - userOrganisation.driveHours;
+    for (const duration of this.getSingleDrivePossibleDurations()) {
+      if (duration <= remainingUserHours) {
+        durations.push(duration);
+      } else {
+        break;
+      }
+    }
+    return durations;
+  }
+
+  public createDriveModelMinDurationInstanceForActiveOrganisation(instructorId: string,
+         studentUserOrganisation: UserOrganisation, startDate: Date) {
+    const durations = this.getSingleDrivePossibleDurationForUserOrganisation(studentUserOrganisation);
+    if (durations.length === 0) {
+      return null;
+    }
     const organisationId = this.usersService.getActiveOrganisation();
     const endDate = new Date(startDate);
     endDate.setMinutes(endDate.getMinutes() + this.minDriveDuration * 60);
@@ -125,7 +143,7 @@ export class DrivesService {
         null,
         organisationId,
         instructorId,
-        studentId,
+        studentUserOrganisation.userId,
         null,
         [],
         null,

@@ -37,10 +37,10 @@ export class DriveRequestPreviewComponent implements OnInit {
 
   ngOnInit() {
     this.selectedDuration = this.durations[0];
+    this.selectedCategory = this.categories[0];
     this.startTime = this.drive.startDate.toLocaleTimeString();
     this.minTime = this.calendarService.getDateDayStartTime(this.drive.startDate, this.workingHours);
     this.maxTime = this.calendarService.getDateDayEndTime(this.drive.endDate, this.workingHours);
-    this.selectedCategory = this.categories[0];
     // TODO
     // this.minTime = this.calendarService.getDateDayStartTime(this.drive.startDate, this.drive.instructor.workingHours);
     // this.maxTime = this.calendarService.getDateDayEndTime(this.drive.endDate, this.drive.instructor.workingHours);

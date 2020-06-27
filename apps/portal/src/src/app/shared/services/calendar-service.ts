@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { WorkingHours } from '../models/users/working-hours';
+import {Drive} from "../models/drives/drive";
 
 @Injectable({ providedIn: 'root' })
 export class CalendarService {
@@ -141,9 +142,16 @@ export class CalendarService {
     return true;
   }
 
-  public driveToEvent(drive) {
-    const eventTitle = drive.isAccepted ? 'Termin zarezerwowany' : 'Termin oczekujący';
-    const eventColor = drive.isAccepted ? '#ff8484' : '#c5ff68';
+  public driveToEvent(drive: Drive) {
+    let eventTitle = 'Termin';
+    let eventColor = '#ff8484';
+    if (drive.isFinalized) {
+      eventTitle = '[Zrealizowane] Termin zarezerwowany';
+      eventColor = '#c5ff68';
+    } else {
+      eventTitle = drive.isApproved ? 'Termin zarezerwowany' : 'Termin oczekujący';
+      eventColor = drive.isApproved ? '#ff8484' : '#fff700';
+    }
     return {id: drive.id, title: eventTitle,
       start: drive.startDate, end: drive.endDate, color: eventColor};
   }

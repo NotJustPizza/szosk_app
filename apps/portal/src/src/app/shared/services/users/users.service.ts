@@ -258,6 +258,7 @@ export class UsersService {
     );
   }
 
+
   public getUserOrganisationFromResponse(response) {
     return new UserOrganisation(
       response.uuid,
@@ -271,6 +272,15 @@ export class UsersService {
       response.drive_hours,
       response.drive_hours_limit,
     );
+  }
+
+  public getUserOrganisationFromUserOrganisationsResponse(response) {
+    for (const userOrganisation of response) {
+        if (!userOrganisation.uuid) {
+          continue;
+        }
+        return this.getUserOrganisationFromResponse(userOrganisation);
+    }
   }
 
   public getStudentProfileFromResponse(response) {

@@ -10,6 +10,7 @@
     <div id="calendarContainer" *ngIf="selectedInstructor">
       <h1>Terminarz instruktora {{selectedInstructor.user.name}}  {{selectedInstructor.user.surname}}</h1>
       <h3>Kliknij termin, aby go zarezerwować.</h3>
+      <h4>Zarezerwowane jazdy: {{studentUserOrganisation.driveHours}}/{{studentUserOrganisation.driveHoursLimit}} godzin.</h4>
       <full-calendar #calendar
         [header] = "calendarOptions.header"
         [plugins]="calendarOptions.plugins"

@@ -1,14 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import { ExtendedTable } from 'src/app/shared/models/table/extended-table';
-import { TableButton } from 'src/app/shared/models/table/table-button';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
-import { DriveRequestPreviewComponent } from './drive-request-preview/drive-request-preview.component';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { AuthService } from 'src/app/auth/services/auth.service';
-import { CalendarService } from 'src/app/shared/services/calendar-service';
+import {ExtendedTable} from 'src/app/shared/models/table/extended-table';
+import {TableButton} from 'src/app/shared/models/table/table-button';
+import {AlertService} from 'src/app/shared/services/alert.service';
+import {autoCloseOptions} from 'src/app/shared/models/alert/alert-options';
+import {DriveRequestPreviewComponent} from './drive-request-preview/drive-request-preview.component';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {AuthService} from 'src/app/auth/services/auth.service';
+import {CalendarService} from 'src/app/shared/services/calendar-service';
 import {Employee} from '../../../../../shared/models/users/employee';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {DrivesService} from '../../../../../shared/services/drives/drives.service';
@@ -17,6 +17,7 @@ import {Category} from '../../../../../shared/models/categories/category';
 import {Drive} from '../../../../../shared/models/drives/drive';
 import {LectureGroup} from '../../../../../shared/models/drives/lecture.group';
 import {WorkingHours} from '../../../../../shared/models/users/working-hours';
+import {UserOrganisation} from '../../../../../shared/models/users/user-organisation-model';
 
 @Component({
   selector: 'app-drive-list',
@@ -26,6 +27,7 @@ import {WorkingHours} from '../../../../../shared/models/users/working-hours';
 export class DriveListComponent implements OnInit {
   instructorsTable: ExtendedTable;
   calendarOptions;
+  studentUserOrganisation: UserOrganisation;
   studentLectureGroups: LectureGroup[];
   categories: Category[] = [];
   instructors: Employee[] = [];
@@ -38,7 +40,7 @@ export class DriveListComponent implements OnInit {
     new WorkingHours(4, '6:00', '18:00'),
     new WorkingHours(5, '6:00', '18:00'),
   ];
-  private componentsToLoad = 4;
+  private componentsToLoad = 5;
   private componentsLoaded = 0;
 
   constructor(
@@ -65,6 +67,7 @@ export class DriveListComponent implements OnInit {
       this.onLoaded();
       this.initCategories();
       this.initInstructorProfiles();
+      this.initStudentUserOrganisation();
       this.initStudentLectureGroups().subscribe(groups => {
         const lectureGroups = this.drivesService.getLectureGroupsFromResponse(groups);
         this.studentLectureGroups = lectureGroups;
@@ -81,6 +84,14 @@ export class DriveListComponent implements OnInit {
       this.initCalendarOptions();
       this.initTable();
     }
+  }
+
+  initStudentUserOrganisation() {
+    return this.usersService.getUserOrganisationFromActiveOrganisationByUserId(
+      this.usersService.getActiveUser().value.id).subscribe((userOrganisation) => {
+      this.studentUserOrganisation = this.usersService.getUserOrganisationFromUserOrganisationsResponse(userOrganisation);
+      this.onLoaded();
+    });
   }
 
   initStudentLectureGroups() {
@@ -165,15 +176,39 @@ export class DriveListComponent implements OnInit {
     };
   }
 
+  initCalendar() {
+    this.drivesService.getInstructorDrivesFromActiveOrganisation(this.selectedInstructor.user.id).subscribe((drivesResponse) => {
+    const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
+    const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(drives);
+    for (const drive of drives.filter(d => d.studentId === this.usersService.getActiveUser().value.id)) {
+      const editedEvent = calendarEvents.find(event => event.id === drive.id);
+      if (drive.isFinalized) {
+        editedEvent.title = '[Zrealizowane][Twój] Termin zarezerwowany';
+        editedEvent.color = '#8bc34a';
+      } else {
+        editedEvent.title = drive.isApproved ? '[Twój] Termin zarezerwowany' : '[Twój] Termin oczekujący';
+        editedEvent.color = drive.isApproved ? '#c4f1ff' : '#00adff';
+      }
+      calendarEvents.find(event => event.id === drive.id)[0] = editedEvent;
+    }
+    this.calendarOptions.events = calendarEvents;
+    // TODO
+    // this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.selectedInstructor.workingHours);
+    this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.instructorFakeWorkingHours);
+    });
+  }
+
+  isStudentHoursLimitExceeded() {
+    const userOrganisation = this.studentUserOrganisation;
+    if (userOrganisation) {
+      return userOrganisation.driveHoursLimit <= userOrganisation.driveHours;
+    }
+    return false;
+  }
+
   instructorChoosen(instructorId, event) {
     this.selectedInstructor = this.instructors.find(x => x.user.id === instructorId);
-    this.drivesService.getInstructorDrivesFromActiveOrganisation(instructorId).subscribe((drivesResponse) => {
-      const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
-      this.calendarOptions.events = this.drivesService.getDrivesAsCalendarEvents(drives);
-      this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.instructorFakeWorkingHours);
-      // TODO
-      // this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.selectedInstructor.workingHours);
-    });
+    this.initCalendar();
   }
 
   eventClick(info) {
@@ -181,15 +216,8 @@ export class DriveListComponent implements OnInit {
   }
 
   driveCreated(drive: Drive) {
-    this.drivesService.getInstructorDrivesFromActiveOrganisation(this.selectedInstructor.user.id).
-    subscribe((drivesResponse) => {
-      const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
-      const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(drives);
-      this.calendarOptions.events = calendarEvents;
-      this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.instructorFakeWorkingHours);
-      // TODO
-      // this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.selectedInstructor.workingHours);
-    });
+    this.initCalendar();
+    this.initStudentUserOrganisation();
   }
 
   openModal(drive: Drive) {
@@ -202,22 +230,28 @@ export class DriveListComponent implements OnInit {
     modalRef.componentInstance.workingHours = this.instructorFakeWorkingHours;
     // TODO
     // modalRef.componentInstance.workingHours = this.selectedInstructor.workingHours;
-    modalRef.componentInstance.durations = this.drivesService.getSingleDrivePossibleDurations();
+    modalRef.componentInstance.durations = this.drivesService
+      .getSingleDrivePossibleDurationForUserOrganisation(this.studentUserOrganisation);
     modalRef.componentInstance.result.subscribe((createdDrive: Drive) => {
       this.driveCreated(createdDrive);
     });
   }
 
   dateClick(info) {
-    const drive = this.drivesService.createDriveModelMinDurationInstanceForActiveOrganisation(
-      this.selectedInstructor.user.id,
-      this.usersService.getActiveUser().value.id,
-      new Date(info.dateStr)
-    );
-    if (this.drivesService.canCreateDriveEvent(drive, this.calendarOptions.events, this.instructorFakeWorkingHours)) {
-      this.openModal(drive);
+    if (!this.isStudentHoursLimitExceeded()) {
+      const drive = this.drivesService.createDriveModelMinDurationInstanceForActiveOrganisation(
+        this.selectedInstructor.user.id,
+        this.studentUserOrganisation,
+        new Date(info.dateStr)
+      );
+      if (drive && this.drivesService.canCreateDriveEvent(drive, this.calendarOptions.events,
+        this.instructorFakeWorkingHours)) {
+        this.openModal(drive);
+      } else {
+        this.alertService.warn('Nie możesz zarezerwować tego terminu', autoCloseOptions);
+      }
     } else {
-      this.alertService.warn('Nie możesz zarezerwować tego terminu', autoCloseOptions);
+        this.alertService.warn('Osiągnięto dopuszczalny limit godzin jazd', autoCloseOptions);
     }
   }
 }
