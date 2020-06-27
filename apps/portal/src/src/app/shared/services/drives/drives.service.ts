@@ -16,7 +16,10 @@ import {UserOrganisation} from '../../models/users/user-organisation-model';
 
 export class DrivesService {
   private backendUrl: string;
-  public minDriveDuration = 0.5; // hours
+  // TODO
+  // public minDriveDuration = 0.5; // hours
+  // public maxDriveDuration = 3.0; // hours
+  public minDriveDuration = 1.0; // hours
   public maxDriveDuration = 3.0; // hours
 
   constructor(
