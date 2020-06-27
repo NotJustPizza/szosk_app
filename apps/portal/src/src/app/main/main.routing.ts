@@ -14,10 +14,12 @@ import {ChangePasswordComponent} from './components/user-profile/components/chan
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
 import { LecturesComponent } from './components/students-groups/components/lectures/lectures.component';
 import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
+import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
 
 export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.dashboard}`,    component: DashboardComponent },
   { path: APP_ROUTES.userProfile,  component: UserProfileComponent },
+  { path: APP_ROUTES.editProfile,  component: EditProfileComponent },
   { path: APP_ROUTES.changePassword,  component: ChangePasswordComponent },
   { path: APP_ROUTES.students,     component: StudentsComponent },
   { path: `${APP_ROUTES.addStudent}`,   component: AddEditStudentComponent },

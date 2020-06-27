@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import { FormsModule } from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { FooterComponent } from '../layout/components/footer/footer.component';
 import { NavbarComponent } from '../layout/components/navbar/navbar.component';
 import { SidebarComponent } from '../layout/components/sidebar/sidebar.component';
@@ -20,6 +20,12 @@ import { NavigationComponent } from '../layout/components/sidebar/components/nav
 import { OrganisationSwitcherComponent } from '../layout/components/sidebar/components/organisation-switcher/organisation-switcher.component';
 import { NotOwnedOrganisationsModalComponent } from '../layout/components/sidebar/components/organisation-switcher/components/not-owned-organisations-modal/not-owned-organisations-modal.component';
 import { RoleSwitcherComponent } from '../layout/components/sidebar/components/role-switcher/role-switcher.component';
+import {EmployeeRegisterComponent} from './components/register/components/employee-register/employee-register.component';
+import {OwnerRegisterComponent} from './components/register/components/owner-register/owner-register.component';
+import {StudentRegisterComponent} from './components/register/components/student-register/student-register.component';
+import {UserLocationComponent} from './components/register/components/user-location/user-location.component';
+import {UserRegisterComponent} from './components/register/components/user-register/user-register.component';
+import {NgSelectModule} from "@ng-select/ng-select";
 
 @NgModule({
   imports: [
@@ -27,7 +33,9 @@ import { RoleSwitcherComponent } from '../layout/components/sidebar/components/r
     RouterModule,
     NgbModule,
     FormsModule,
+    ReactiveFormsModule,
     RecaptchaFormsModule,
+    NgSelectModule,
     RecaptchaModule.forRoot()
   ],
   declarations: [
@@ -47,7 +55,12 @@ import { RoleSwitcherComponent } from '../layout/components/sidebar/components/r
     AddPageComponent,
     OrganisationSwitcherComponent,
     NotOwnedOrganisationsModalComponent,
-    RoleSwitcherComponent
+    RoleSwitcherComponent,
+    EmployeeRegisterComponent,
+    OwnerRegisterComponent,
+    StudentRegisterComponent,
+    UserLocationComponent,
+    UserRegisterComponent
   ],
   exports: [
     FooterComponent,
@@ -64,7 +77,12 @@ import { RoleSwitcherComponent } from '../layout/components/sidebar/components/r
     RecaptchaModule,
     PageHeaderComponent,
     AddPageComponent,
-    NotOwnedOrganisationsModalComponent
+    NotOwnedOrganisationsModalComponent,
+    EmployeeRegisterComponent,
+    OwnerRegisterComponent,
+    StudentRegisterComponent,
+    UserLocationComponent,
+    UserRegisterComponent
   ]
 })
 export class SharedModule { }

@@ -1,114 +1,218 @@
-import { Component, OnInit } from '@angular/core';
+import {AfterContentChecked, Component, OnInit, ViewChild} from '@angular/core';
 import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
 import { Student } from '../../models/student';
-import {StudentRegisterModel} from "../../../../../auth/models/student-register-model";
-import {UsersService} from "../../../../../shared/services/users/users.service";
-import {ValidatePesel} from "../../../../../shared/components/validation/validators/pesel-validator";
-import {ValidateAddressCode} from "../../../../../shared/components/validation/validators/addresscode-validator";
-import {ValidateEmail} from "../../../../../shared/components/validation/validators/email-validator";
-import {ValidatePhone} from "../../../../../shared/components/validation/validators/phone-validator";
-import {BaseRegisterModel} from "../../../../../auth/models/base-register-model";
-import {LocationModel} from "../../../../../shared/models/users/location-model";
+import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
+import {StudentRegisterComponent} from '../../../../../shared/components/register/components/student-register/student-register.component';
+import {StudentsService} from '../../services/students.services';
+import {User} from '../../../../../shared/models/users/user-model';
+import {StudentProfile} from '../../models/studentProfile';
+import {autoCloseOptions} from '../../../../../shared/models/alert/alert-options';
+import {HttpErrorResponse} from '@angular/common/http';
+import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
+import {UsersService} from '../../../../../shared/services/users/users.service';
 
 @Component({
   selector: 'app-add-edit-student',
   templateUrl: 'add-edit-student.component.html',
   styleUrls: ['add-edit-student.component.scss']
 })
-export class AddEditStudentComponent extends BaseAddPage implements OnInit {
-  private editedStudent: StudentRegisterModel;
+
+export class AddEditStudentComponent extends BaseAddPage implements OnInit, AfterContentChecked {
+  private editedStudent: Student;
   public loading = false;
   public submit = false;
   public invalidCredentials = false;
   public APP_ROUTES = APP_ROUTES;
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
-  voivodeships = this.usersService.getVoivodeships();
   public responseErrorMessage = '';
   constructor(
     private formBuilder: FormBuilder,
     private alertService: AlertService,
     private usersService: UsersService,
+    private studentsService: StudentsService,
+    private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
     private route: ActivatedRoute
   ) { super(); }
 
+  @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
+  @ViewChild(StudentRegisterComponent) private studentForm: StudentRegisterComponent;
+
   ngOnInit() {
-
     this.initForm();
-    const studentId = +this.route.snapshot.paramMap.get('id');
+    const studentId = this.route.snapshot.paramMap.get('id');
     if (studentId) {
-      this.editedStudent = null;
+      this.getStudent(studentId);
     }
-    this.initForm();
+  }
 
+  private getStudentProfile(profileId) {
+    this.studentsService.getStudentProfile(profileId).subscribe((profile) => {
+        const p = new StudentProfile(
+          profile.uuid,
+          profile.user,
+          profile.pkk
+        );
+        this.editedStudent.profile = p;
+        this.populateControls();
+   });
+  }
+
+  private getStudent(studentId) {
+    this.studentsService.getStudent(studentId).subscribe((student) => {
+      const user = this.studentsService.getUserFromResponse(student);
+        const s = new Student(
+          user,
+          null,
+          null
+        );
+        this.editedStudent = s;
+        this.getStudentProfile(s.user.studentProfile);
+    });
   }
 
   private isEditPage() {
     return this.editedStudent;
   }
 
-
   protected initForm() {
-    const name = this.editedStudent?.name || '';
-    const surname = this.editedStudent?.surname || '';
-    const pesel = this.editedStudent?.pesel || '';
-    const addressVoivodeship = this.editedStudent?.location.voivodeship || '';
-    const addressStreet = this.editedStudent?.location.street || '';
-    const addressNumber = this.editedStudent?.location.number || '';
-    const addressCity = this.editedStudent?.location.city || '';
-    const addressCode = this.editedStudent?.location.code || '';
-    const email = this.editedStudent?.email || '';
-    const phone = this.editedStudent?.phone || '';
-    const pkk = this.editedStudent?.pkk || '';
+    this.addForm = this.formBuilder.group({});
+  }
 
-    this.addForm = this.formBuilder.group({
-      name: [name, [Validators.required, Validators.minLength(2)], ],
-      surname: [surname, [Validators.required, Validators.minLength(2)]],
-      pesel: [pesel, [Validators.required, ValidatePesel]],
-      addressVoivodeship: [addressVoivodeship, Validators.required],
-      addressStreet: [addressStreet, [Validators.required, Validators.minLength(2)]],
-      addressNumber: [addressNumber, Validators.required],
-      addressCity: [addressCity, [Validators.required, Validators.minLength(2)]],
-      addressCode: [addressCode, [Validators.required, ValidateAddressCode]],
-      email: [email, [Validators.required, ValidateEmail]],
-      phone: [phone, [Validators.required, ValidatePhone]],
-      pkk: [pkk, [Validators.required, ValidatePhone]],
+  public ngAfterContentChecked(): void {
+    if (this.studentForm) {
+      this.studentForm.formControls['studentOrganisation'].disable();
+    }
+  }
+
+  private populateControls() {
+    this.userForm.formControls['name'].setValue(this.editedStudent.user.name);
+    this.userForm.formControls['surname'].setValue(this.editedStudent.user.surname);
+    this.userForm.formControls['pesel'].setValue(this.editedStudent.user.pesel);
+    this.userForm.formControls['email'].setValue(this.editedStudent.user.email);
+    this.userForm.formControls['phone'].setValue(this.editedStudent.user.phone);
+    this.studentForm.formControls['pkk'].setValue(this.editedStudent.profile.pkk);
+  }
+
+  private updateEditedInstance() {
+    this.editedStudent.user = new User(
+      this.editedStudent.user.id,
+      this.userForm.formControls['pesel'].value,
+      this.userForm.formControls['name'].value,
+      this.userForm.formControls['surname'].value,
+      this.userForm.formControls['email'].value,
+      this.userForm.formControls['phone'].value,
+      this.editedStudent.user.isActive,
+      this.editedStudent.user.studentProfile,
+      this.editedStudent.user.employeeProfile,
+      this.editedStudent.user.instructorProfile,
+    );
+    this.editedStudent.profile = new StudentProfile(
+      this.editedStudent.profile.id,
+      this.editedStudent.profile.userId,
+      this.studentForm.formControls['pkk'].value,
+    );
+  }
+
+  showErrorMessage(fields) {
+    const fieldNamesMap = {
+      'name': 'Imię',
+      'surname': 'Nazwisko',
+      'pesel': 'Pesel',
+      'email': 'Email',
+      'phone': 'Numer telefonu',
+      'pkk': 'PKK'
+    };
+    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
+  }
+
+  private onError(error: HttpErrorResponse) {
+    this.loading = false;
+    this.invalidCredentials = true;
+    this.showErrorMessage(error.error);
+  }
+
+   private createProfile(responseUser) {
+     const profile = new StudentProfile(
+       null,
+       responseUser.id,
+       this.studentForm.formControls['pkk'].value
+     );
+     this.studentsService.createStudentProfile(profile).subscribe(profileCreateResponse => {
+         this.alertService.success(`Stworzono konto ${responseUser.name} ${responseUser.surname}`, autoCloseOptions);
+         this.router.navigate(['/' + APP_ROUTES.students]);
+     },
+     (error: HttpErrorResponse) => {
+         this.onError(error);
+     });
+   }
+
+  private createUserOrganisation(responseUser) {
+    this.studentsService.createUserOrganisationForActiveOrganisation(responseUser.id).subscribe(userOrganisationCreateResponse => {
+      this.createProfile(responseUser);
+    },
+    (error: HttpErrorResponse) => {
+        this.onError(error);
     });
   }
 
-
+  private createUser() {
+    const user = new User(
+      null,
+      this.userForm.formControls['pesel'].value,
+      this.userForm.formControls['name'].value,
+      this.userForm.formControls['surname'].value,
+      this.userForm.formControls['email'].value,
+      this.userForm.formControls['phone'].value,
+      true,
+      null,
+      null,
+      null,
+    );
+    this.studentsService.createUser(user).subscribe(response => {
+        const responseUser = this.studentsService.getUserFromResponse(response);
+        this.createUserOrganisation(responseUser);
+      },
+      (error: HttpErrorResponse) => {
+        this.onError(error);
+      });
+  }
 
   public onSubmit() {
     this.submit = true;
     this.addForm.markAllAsTouched();
 
-    if (this.addForm.invalid) {
+    this.userForm.preSubmit();
+    this.studentForm.preSubmit();
+
+    if (this.addForm.invalid || !this.userForm.canSubmit() || !this.studentForm.canSubmit()) {
       return;
     }
 
     this.loading = true;
     this.invalidCredentials = false;
 
-    // To do - model without password
-    const user: BaseRegisterModel = {
-      id: 0,
-      password: this.formControls.password.value,
-      name: this.formControls.name.value,
-      surname: this.formControls.surname.value,
-      pesel: this.formControls.pesel.value,
-      location: new LocationModel(this.formControls.addressVoivodeship.value,
-        this.formControls.addressStreet.value,
-        this.formControls.addressNumber.value,
-        this.formControls.addressCity.value,
-        this.formControls.addressCode.value),
-      email: this.formControls.email.value,
-      phone: this.formControls.phone.value,
-    };
-
-    // To do
+    if (this.isEditPage()) {
+      this.updateEditedInstance();
+      this.studentsService.updateUser(this.editedStudent.user).subscribe(response => {
+          this.studentsService.updateStudentProfile(this.editedStudent.profile).subscribe(profileUpdateResponse => {
+              this.alertService.success(`Edytowano konto ${this.editedStudent.user.name} ${this.editedStudent.user.surname}`,
+                autoCloseOptions);
+              this.router.navigate(['/' + APP_ROUTES.students]);
+            },
+            (error: HttpErrorResponse) => {
+              this.onError(error);
+            });
+        },
+        (error: HttpErrorResponse) => {
+          this.onError(error);
+        });
+    } else {
+      this.createUser();
+    }
   }
 }

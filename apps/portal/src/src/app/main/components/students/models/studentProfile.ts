@@ -1,13 +1,11 @@
 export class StudentProfile {
-  user_id: string;
+  id: string;
+  userId: string;
   pkk: string;
-  driveHours: number;
-  driveHoursLimit: number;
 
-  constructor(user_id: string, pkk: string, driveHours: number, driveHoursLimit: number) {
-    this.user_id = user_id;
+  constructor(id: string, userId: string, pkk: string) {
+    this.id = id;
+    this.userId = userId;
     this.pkk = pkk;
-    this.driveHours = driveHours;
-    this.driveHoursLimit = driveHoursLimit;
   }
 }

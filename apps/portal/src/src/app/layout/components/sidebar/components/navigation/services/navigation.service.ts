@@ -66,12 +66,6 @@ export class NavigationService {
       roles: this.sidebarRoles,
     },
     {
-      title: 'Zajęcia',
-      icon: 'fa fa-book text-orange',
-      path: `/${APP_ROUTES.lectures}`,
-      roles: this.sidebarRoles,
-    },
-    {
       title: 'Grupy kursantów',
       icon: 'fa fa-book text-orange',
       path: `/${APP_ROUTES.studentsGroups}`,

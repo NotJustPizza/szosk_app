@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {OrganisationService} from '../../../../../../services/organisation.service';
-import {ValidateAddressCode} from "../../../../../../../shared/components/validation/validators/addresscode-validator";
-import {ValidateEmail} from "../../../../../../../shared/components/validation/validators/email-validator";
-import {ValidatePhone} from "../../../../../../../shared/components/validation/validators/phone-validator";
-import {ValidateNip} from "../../../../../../../shared/components/validation/validators/nip-validator";
-import {UsersService} from "../../../../../../../shared/services/users/users.service";
-import {CategoriesService} from "../../../../../../../shared/services/categories/categories.service";
-import {CalendarService} from "../../../../../../../shared/services/calendar-service";
+import {ValidateAddressCode} from '../../../validation/validators/addresscode-validator';
+import {ValidatePhone} from '../../../validation/validators/phone-validator';
+import {ValidateEmail} from '../../../validation/validators/email-validator';
+import {ValidateNip} from '../../../validation/validators/nip-validator';
+import {OrganisationService} from '../../../../../auth/services/organisation.service';
+import {UsersService} from '../../../../services/users/users.service';
+import {CategoriesService} from '../../../../services/categories/categories.service';
+import {CalendarService} from '../../../../services/calendar-service';
 
 @Component({
   selector: 'app-owner-register',
@@ -33,12 +33,9 @@ export class OwnerRegisterComponent {
     this.initForm();
     this.voivodeships = this.usersService.getVoivodeships();
     this.days = this.calendarService.getPossibleDays();
-    /* TO DO when categories endpoint won't require token
     this.categoriesService.getGlobalCategories().subscribe( globalCategories => {
       this.globalCategories = globalCategories;
     });
-    Then replace the line below with this */
-    this.globalCategories = categoriesService.getPossibleCategories();
   }
 
   initForm() {

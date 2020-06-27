@@ -2,6 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { Roles } from 'src/app/auth/models/user';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { APP_ROUTES } from '../../routes-config/routes-config';
+import {UsersService} from "../../../shared/services/users/users.service";
+import {autoCloseOptions} from "../../../shared/models/alert/alert-options";
+import {HttpErrorResponse} from "@angular/common/http";
 
 @Component({
   selector: 'app-user-profile',
@@ -12,7 +15,8 @@ export class UserProfileComponent implements OnInit {
   roles: any;
   currentRoles: string[];
   public APP_ROUTES = APP_ROUTES;
-  constructor(private authService: AuthService) {}
+  private name = '';
+  constructor(private authService: AuthService, private usersService: UsersService) {}
 
   ngOnInit() {
     this.roles = [
@@ -27,6 +31,13 @@ export class UserProfileComponent implements OnInit {
         this.roles.find((x) => x.role === role).checked = true;
       }
     });
+    this.usersService.getUserByUserId(this.authService.currentUser.value.id).subscribe(
+        (user) => {
+         this.name = user.name + ' ' + user.surname;
+      },
+      (error) => {
+          this.name = 'w SZOSK';
+      });
   }
 
   public changeRole(e, role) {

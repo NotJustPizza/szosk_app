@@ -1,24 +1,15 @@
 import {StudentProfile} from './studentProfile';
+import {UserOrganisation} from '../../../../shared/models/users/user-organisation-model';
+import {User} from '../../../../shared/models/users/user-model';
 
 export class Student {
-  id: string;
-  pesel: string;
-  name: string;
-  surname: string;
-  email: string;
-  phone: string;
-  isActive: boolean;
+  user: User;
   profile: StudentProfile;
+  userOrganisation: UserOrganisation;
 
-  constructor(id: string, pesel: string, name: string, surname: string, email: string,
-              phone: string, isActive: boolean, profile: StudentProfile) {
-    this.id = id;
-    this.pesel = pesel;
-    this.name = name;
-    this.surname = surname;
-    this.email = email;
-    this.phone = phone;
-    this.isActive = isActive;
+  constructor(user: User, profile: StudentProfile, userOrganisation: UserOrganisation) {
+    this.user = user;
     this.profile = profile;
+    this.userOrganisation = userOrganisation;
   }
 }

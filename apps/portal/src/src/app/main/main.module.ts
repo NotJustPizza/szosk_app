@@ -26,6 +26,7 @@ import {AddEditStudentComponent} from './components/students/components/add-edit
 import { LecturesComponent } from './components/students-groups/components/lectures/lectures.component';
 import { PresenceComponent } from './components/students-groups/components/lectures/components/presence/presence.component';
 import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
+import {EditProfileComponent} from "./components/user-profile/components/edit-profile/edit-profile.component";
 
 @NgModule({
     imports: [
@@ -43,6 +44,7 @@ import { AddEditLectureComponent } from './components/students-groups/components
   declarations: [
     DashboardComponent,
     UserProfileComponent,
+    EditProfileComponent,
     ChangePasswordComponent,
     StudentsComponent,
     AddEditStudentComponent,

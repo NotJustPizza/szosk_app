@@ -9,13 +9,13 @@ def create_allowed_organisations_subquery(employee, perm_codename):
     permission = Permission.objects.get(codename=perm_codename)
 
     if hasattr(employee, 'user'):
-        user = employee.user
+        user_id = employee.user_id
     else:
-        user = None
+        user_id = None
 
     # Get organisations that user is member of
     active_organisations_subquery = Subquery(
-        UserOrganisation.objects.filter(user=user, is_active=True).values('organisation_id')
+        UserOrganisation.objects.filter(user_id=user_id, is_active=True).values('organisation_id')
     )
 
     # Get organisations that user has access to

@@ -13,6 +13,7 @@ import { TokenInterceptor } from './auth/helpers/token.interceptor';
 import { CookieService } from 'ngx-cookie-service';
 import { RecaptchaV3Module, RECAPTCHA_SETTINGS, RecaptchaSettings, RECAPTCHA_LANGUAGE } from 'ng-recaptcha';
 import { BrowserModule } from '@angular/platform-browser';
+import { AuthModule } from './auth/auth.module';
 
 @NgModule({
   imports: [
@@ -27,6 +28,7 @@ import { BrowserModule } from '@angular/platform-browser';
     ReactiveFormsModule,
     RouterModule,
     RecaptchaV3Module,
+    AuthModule
   ],
   declarations: [
     AppComponent

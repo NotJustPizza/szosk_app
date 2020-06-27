@@ -1,0 +1,29 @@
+<app-page-header
+[addBtnRedirectPath]="['/' + APP_ROUTES.userProfile]"
+[addBtnText]="'Powrót'"
+></app-page-header>
+<app-add-page>
+  <form role="form" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+  <app-user-register></app-user-register>
+  <div
+    *ngIf="invalidCredentials && responseErrorMessage"
+    class="alert alert-danger validation-error"
+    >
+    {{ responseErrorMessage }}
+  </div>
+  <div class="text-center">
+    <button
+    [disabled]="loading"
+    (click)="onSubmit()"
+    class="btn btn-primary my-4"
+    type="submit"
+    >
+    <span
+      *ngIf="loading"
+      class="spinner-border spinner-border-sm mr-1"
+      ></span>
+    Zapisz
+    </button>
+  </div>
+  </form>
+</app-add-page>

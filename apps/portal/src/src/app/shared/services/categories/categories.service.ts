@@ -42,18 +42,17 @@ export class CategoriesService {
 
   public getGlobalCategories() {
     const url = `${this.backendUrl}/api/v1/categories/`;
-    const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
-    return this.http.get<any>(url, options);
+    return this.requestsService.getRequest(url);
   }
 
   public getCategoriesFromOrganisation(organisationId: string) {
-    const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`;
-    return this.requestsService.getRequestAuthenticated(url);
+    const url = `${this.backendUrl}/api/v1/categories/?organisation=${organisationId}`;
+    return this.requestsService.getRequest(url);
   }
 
   public getCategoriesFromActiveOrganisation() {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
-    const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`;
+    const url = `${this.backendUrl}/api/v1/categories/?organisation=${organisationId}`;
     return this.requestsService.getRequestAuthenticated(url);
   }
 }
