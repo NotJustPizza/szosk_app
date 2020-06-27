@@ -10,6 +10,8 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {Drive} from '../../../../../shared/models/drives/drive';
+import {DrivesService} from "../../../../../shared/services/drives/drives.service";
+import {tap} from "rxjs/operators";
 
 @Component({
   selector: 'app-add-edit-drive',
@@ -35,6 +37,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     private formBuilder: FormBuilder,
     private alertService: AlertService,
     private usersService: UsersService,
+    private drivesService: DrivesService,
     private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
     private route: ActivatedRoute
@@ -43,28 +46,66 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   }
 
   ngOnInit() {
-    this.initForm();
     const driveId = this.route.snapshot.paramMap.get('id');
     if (!driveId) {
       this.editedDrive = null;
     } else {
       this.editedDrive = new Drive(null, null, null, null, null,
         [], null, null, null, false, false);
+      this.initDrive(driveId).subscribe(driveResponse => {
+        this.editedDrive = this.drivesService.getDriveFromResponse(driveResponse);
+        this.initStudentById(this.editedDrive.studentId);
+        this.initInstructorById(this.editedDrive.instructorId);
+      });
     }
+    this.initForm();
+  }
+
+  get formControls() {
+    return this.addForm.controls;
   }
 
   private isEditPage() {
     return this.editedDrive;
   }
 
+  private initDrive(driveId) {
+    return this.drivesService.getDriveById(driveId).pipe(tap(data => {}));
+  }
+
+  initStudentById(studentId) {
+    return this.usersService.getUserByUserId(studentId).pipe(tap(data => {})).subscribe(userResponse => {
+            const user = this.usersService.getUserFromResponse(userResponse);
+            this.driveStudentUser = user;
+            this.populateControls();
+          });
+  }
+
+  initInstructorById(instructorId) {
+    return this.usersService.getUserByUserId(instructorId).pipe(tap(data => {})).subscribe(userResponse => {
+            const user = this.usersService.getUserFromResponse(userResponse);
+            this.driveInstructorUser = user;
+            this.populateControls();
+          });
+  }
 
   protected initForm() {
     this.addForm = this.formBuilder.group({
+      instructor: [''],
+      isApproved: [false],
+      isFinalized: [false],
     });
   }
 
   private populateControls() {
-
+    if (this.driveInstructorUser) {
+      this.formControls['instructor'].setValue(this.driveInstructorUser.name + ' ' + this.driveInstructorUser.surname);
+      this.formControls['instructor'].disable();
+    }
+    if (this.editedDrive) {
+      this.formControls['isApproved'].setValue(this.editedDrive.isApproved);
+      this.formControls['isFinalized'].setValue(this.editedDrive.isFinalized);
+    }
   }
 
   private updateEditedInstance() {
