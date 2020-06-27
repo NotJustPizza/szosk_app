@@ -26,6 +26,7 @@ import {ChangePasswordComponent} from './components/user-profile/components/chan
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
 import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
 import {AddEditEmployeeComponent} from './components/employees/components/add-edit-employee/add-edit-employee.component';
+import {AddEditDriveComponent} from "./components/drives/components/add-edit-drive/add-edit-drive.component";
 
 @NgModule({
     imports: [
@@ -50,6 +51,7 @@ import {AddEditEmployeeComponent} from './components/employees/components/add-ed
     EmployeesComponent,
     AddEditEmployeeComponent,
     DrivesComponent,
+    AddEditDriveComponent,
     LecturesComponent,
     PaymentsComponent,
     VehiclesComponent,

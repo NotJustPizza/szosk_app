@@ -9,6 +9,7 @@ import {LectureGroup} from '../../models/drives/lecture.group';
 import {Employee} from '../../models/users/employee';
 import {WorkingHours} from '../../models/users/working-hours';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
+import {EmployeeProfile} from "../../models/users/employee-profile";
 
 @Injectable({
   providedIn: 'root',
@@ -82,30 +83,62 @@ export class DrivesService {
     return this.usersService.getUserProfilesFromActiveOrganisation('instructors');
   }
 
+  public getDriveById(driveId: string) {
+    const url = `${this.backendUrl}/api/v1/drives/${driveId}/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getDrivesFromActiveOrganisation() {
+    const organisationId = this.usersService.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/drives?organisation=${organisationId}`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
   public getInstructorDrivesFromActiveOrganisation(instructorId: string) {
     const organisationId = this.usersService.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/drives?organisation=${organisationId}&instructor=${instructorId}`;
     return this.requestsService.getRequestAuthenticated(url);
   }
 
+  public updateDrive(updatedDrive: Drive) {
+    const url = `${this.backendUrl}/api/v1/drives/${updatedDrive.id}/`;
+    const body = {
+      organisation: updatedDrive.organisationId,
+      instructor: updatedDrive.instructorId,
+      student: updatedDrive.studentId,
+      vehicle: updatedDrive.vehicleId,
+      trailers: updatedDrive.trailersIds,
+      category: updatedDrive.categoryId,
+      start_date: updatedDrive.startDate,
+      end_date: updatedDrive.endDate,
+      is_approved: updatedDrive.isApproved,
+      is_finalized: updatedDrive.isFinalized
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
   public getDrivesFromResponse(response) {
     const drives: Drive[] = [];
     for (const drive of response) {
-      drives.push(new Drive(
-        drive.uuid,
-        drive.organisation,
-        drive.instructor,
-        drive.student,
-        drive.vehicle,
-        drive.trailers,
-        drive.category,
-        new Date(drive.start_date),
-        new Date(drive.end_date),
-        drive.is_approved,
-        drive.is_finalized
-      ));
+      drives.push(this.getDriveFromResponse(drive));
     }
     return drives;
+  }
+
+  public getDriveFromResponse(response) {
+    return new Drive(
+        response.uuid,
+        response.organisation,
+        response.instructor,
+        response.student,
+        response.vehicle,
+        response.trailers,
+        response.category,
+        new Date(response.start_date),
+        new Date(response.end_date),
+        response.is_approved,
+        response.is_finalized
+    );
   }
 
   public getDrivesAsCalendarEvents(drives: Drive[]) {

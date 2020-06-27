@@ -17,6 +17,8 @@ export enum APP_ROUTES {
   editEmployee = 'pracownicy/edycja',
   vehicles = 'pojazdy',
   drives = 'jazdy',
+  addDrive = 'jazdy/dodaj',
+  editDrive = 'jazdy/edycja',
   addingDrives = 'dodawanieJazd',
   payments = 'platnosci',
   lectures = 'zajecia',
@@ -92,6 +94,11 @@ export const ROUTES_PERMISSIONS = [
     route: APP_ROUTES.addingDrives,
     name: 'Zapis na jazdy',
     roles: [Roles.Student]
+  },
+  {
+    route: APP_ROUTES.editDrive,
+    name: 'Edytuj jazdę',
+    roles: STAFF_PERMISSIONS
   },
   {
     route: APP_ROUTES.payments,
