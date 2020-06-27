@@ -13,10 +13,10 @@
             {{student.name}}
           </td>
           <td>
-            <input (change)="setStudentAsPresent(student)" [checked]="student.isPresent" type="checkbox" />
+            <input (change)="setStudentAsPresent(student)" [checked]="student.isPresent" type="checkbox" [disabled]="!currentUser.canSee(STAFF_PERMISSIONS)" />
           </td>
         </tr>
-        <tr *ngIf="showSaveButton">
+        <tr *ngIf="showSaveButton && currentUser.canSee(STAFF_PERMISSIONS)">
           <td style="text-align: center;" colspan="2">
             <button (click)="savePresence()" class="btn btn-primary">Zapisz zmiany</button>
           </td>

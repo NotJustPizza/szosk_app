@@ -7,6 +7,9 @@ import { ExtendedTable } from 'src/app/shared/models/table/extended-table';
 import { NgSelectStudent } from '../../models/ng-select-student';
 import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
 import { Router } from '@angular/router';
+import { STAFF_PERMISSIONS } from '../../../../routes-config/routes-config';
+import { User } from '../../../../../auth/models/user';
+import { AuthService } from '../../../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-lectures',
@@ -18,13 +21,13 @@ export class LecturesComponent implements OnInit {
   public showPresenceTab = false;
   public APP_ROUTES = APP_ROUTES;
   public lectureIdForPresence: number;
+  public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
+  private currentUser: User;
 
-  constructor(private dataService: TableDataService, private lectureService: LectureService, private router: Router) { }
+  constructor(private lectureService: LectureService, private router: Router, private authService: AuthService) { }
 
   ngOnInit() {
-    // this.dataService.getJSON('static/assets/example-data/lectures.json').subscribe(response => {
-    //   this.lecturesTable = new Table(response.headers, response.rows, response.filters);
-    // });
+    this.currentUser = this.authService.currentUser.value;
     this.initTable();
   }
 
@@ -54,8 +57,8 @@ export class LecturesComponent implements OnInit {
       rows[rowIndex].push(lecture.endDate.toLocaleDateString());
       rows[rowIndex].push(lecture.note);
 
-      elementButtons[rowIndex].push(new TableButton('edit', lecture.id, '', this.editLecture.bind(this)));
-      elementButtons[rowIndex].push(new TableButton('delete', lecture.id, '', this.deleteLecture.bind(this)));
+      elementButtons[rowIndex].push(new TableButton('edit', lecture.id, '', this.editLecture.bind(this), STAFF_PERMISSIONS));
+      elementButtons[rowIndex].push(new TableButton('delete', lecture.id, '', this.deleteLecture.bind(this), STAFF_PERMISSIONS));
       elementButtons[rowIndex].push(new TableButton('button', lecture.id, 'Obecność', this.showPresence.bind(this)));
 
       rowIndex = rowIndex + 1;

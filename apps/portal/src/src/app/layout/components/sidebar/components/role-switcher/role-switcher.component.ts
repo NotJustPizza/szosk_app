@@ -46,5 +46,6 @@ export class RoleSwitcherComponent implements OnInit {
     this.currentRole = role;
     this.currentUser.temporaryRole = role.role;
     this.authService.saveUser(this.currentUser);
+    window.location.reload();
   }
 }

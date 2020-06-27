@@ -2,7 +2,8 @@ import { Component, OnInit, Input } from '@angular/core';
 import { StudentsService } from '../../../../services/students.service';
 import { StudentPresence } from '../models/student-presence';
 import { LectureService } from '../../services/lecture.service';
-
+import { AuthService } from '../../../../../../../auth/services/auth.service';
+import { STAFF_PERMISSIONS } from '../../../.././../../routes-config/routes-config';
 @Component({
   selector: 'app-presence',
   templateUrl: './presence.component.html',
@@ -13,10 +14,13 @@ export class PresenceComponent implements OnInit {
 
   public students: StudentPresence[];
   public showSaveButton = false;
+  public currentUser;
+  public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
 
-  constructor(private studentsService: StudentsService, private lectureService: LectureService) { }
+  constructor(private studentsService: StudentsService, private lectureService: LectureService, private authService: AuthService) { }
 
   ngOnInit(): void {
+    this.currentUser = this.authService.currentUser.value;
     this.students = this.studentsService.getLectureStudents();
     const presences = this.lectureService.getLecturePresence(this.lectureId);
 

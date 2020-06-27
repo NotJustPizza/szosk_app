@@ -27,13 +27,13 @@
             {{button.text}}
             </button>
           </span>
-          <span *ngIf="button.id=='edit'">
+          <span *ngIf="button.id=='edit' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
             <i class="fa fa-edit text-success padding-right-10" (click)="button.onClickButton($event)"></i>
           </span>
-          <span *ngIf="button.id=='add'">
+          <span *ngIf="button.id=='add' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
             <i class="fa fa-plus text-success padding-right-10" (click)="button.onClickButton($event)"></i>
           </span>
-          <span *ngIf="button.id=='delete'">
+          <span *ngIf="button.id=='delete' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
             <i class="fa fa-times text-warning padding-right-10" (click)="button.onClickButton($event)"></i>
           </span>
         </span>

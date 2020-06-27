@@ -94,6 +94,16 @@ export const ROUTES_PERMISSIONS = [
     roles: ANY_ROLE_PERMISSIONS
   },
   {
+    route: APP_ROUTES.addLecture,
+    name: 'Dodaj zajęcia',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editLecture,
+    name: 'Edytuj zajęcia',
+    roles: STAFF_PERMISSIONS
+  },
+  {
     route: APP_ROUTES.studentsGroups,
     name: 'Grupy kursantów',
     roles: ANY_ROLE_PERMISSIONS
