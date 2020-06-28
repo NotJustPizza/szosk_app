@@ -1,7 +1,7 @@
 from localflavor.pl.pl_voivodeships import VOIVODESHIP_CHOICES
 from rest_framework import status
 from main.tests.utils.cases import ViewSetTestCase
-from ..models import Organisation
+from ..models import Organisation, UserOrganisation
 
 
 class OrganisationViewSetTestCase(ViewSetTestCase):
@@ -35,14 +35,16 @@ class OrganisationViewSetTestCase(ViewSetTestCase):
                 },
                 'categories': [
                     self.category.uuid
-                ]
+                ],
+                'work_days': self.fake.work_days()
             },
-            skip_asserts=['primary_location', 'categories'],
+            skip_asserts=['primary_location', 'categories', 'work_days'],
             auth_user=self.superuser
         )
 
         self.assertTrue(resp.data['categories'][0], self.category.uuid)
-        self.assertEqual(self.organisation.uuid, self.organisation.uuid)
+        self.assertEqual(len(resp.data['work_days']), organisation.work_days.count())
+        self.assertEqual(resp.data['uuid'], organisation.uuid)
         self.assertEqual(organisation.created_by, self.superuser)
 
     def test_list_organisations(self):
@@ -75,6 +77,20 @@ class UserOrganisationViewSetTestCase(ViewSetTestCase):
         self.user, _ = self.create_user()
         self.superuser, _ = self.create_superuser()
         self.organisation = self.create_organisation()
+
+    def test_create_userorganisation(self, filters=None):
+        resp, user_organisation = self.post_request_with_object_asserts(
+            f'/api/v1/user-organisations/',
+            UserOrganisation,
+            data={
+                'user': self.user.uuid,
+                'organisation': self.organisation.uuid,
+                'work_days': self.fake.work_days()
+            },
+            skip_asserts=['work_days'],
+            auth_user=self.superuser
+        )
+        self.assertEqual(len(resp.data['work_days']), user_organisation.work_days.count())
 
     def test_list_userorganisations(self, filters=None):
         self.create_user_organisation(self.user, self.organisation)

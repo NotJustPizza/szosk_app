@@ -4,6 +4,16 @@ from main.models import BaseModel, User
 from . import rules
 
 
+class Days(models.IntegerChoices):
+    SUNDAY = 0
+    MONDAY = 1
+    TUESDAY = 2
+    WEDNESDAY = 3
+    THURSDAY = 4
+    FRIDAY = 5
+    SATURDAY = 6
+
+
 class Organisation(BaseModel):
     # TODO: Add NIP validator
     nip = models.CharField(max_length=10, unique=True)
@@ -28,16 +38,7 @@ class Organisation(BaseModel):
 
 
 class OrganisationWorkDay(BaseModel):
-    class Days(models.IntegerChoices):
-        SUNDAY = 0
-        MONDAY = 1
-        TUESDAY = 2
-        WEDNESDAY = 3
-        THURSDAY = 4
-        FRIDAY = 5
-        SATURDAY = 6
-
-    organisation = models.ForeignKey(Organisation, models.CASCADE)
+    organisation = models.ForeignKey(Organisation, models.CASCADE, related_name='work_days')
     day = models.PositiveSmallIntegerField(choices=Days.choices)
     start_time = models.TimeField()
     end_time = models.TimeField()
@@ -58,3 +59,14 @@ class UserOrganisation(BaseModel):
 
     class Meta:
         db_table = "organisations_user_organisation"
+
+
+class UserOrganisationWorkDay(BaseModel):
+    user_organisation = models.ForeignKey(UserOrganisation, models.CASCADE, related_name='work_days')
+    day = models.PositiveSmallIntegerField(choices=Days.choices)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+
+    class Meta:
+        unique_together = [('user_organisation', 'day')]
+        db_table = "organisations_user_organisation_work_days"

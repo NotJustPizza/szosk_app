@@ -91,10 +91,10 @@ class ViewTestCase(BaseTestCase):
 
         return resp, obj
 
-    def post_request_with_object_asserts(self, *args: list, **kwargs: dict):
+    def post_request_with_object_asserts(self, *args, **kwargs):
         return self._request_with_object_asserts('post_request', status.HTTP_201_CREATED, *args, **kwargs)
 
-    def patch_request_with_object_asserts(self, *args: list, **kwargs: dict):
+    def patch_request_with_object_asserts(self, *args, **kwargs):
         return self._request_with_object_asserts('patch_request', status.HTTP_200_OK, *args, **kwargs)
 
     @staticmethod

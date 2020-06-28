@@ -3,6 +3,7 @@ import string
 from datetime import date, timedelta
 from faker.providers import BaseProvider
 from faker.providers.person.pl_PL import Provider as PersonProvider
+from faker.providers.date_time import Provider as DateTimeProvider
 
 
 class PasswordProvider(BaseProvider):
@@ -75,3 +76,17 @@ class StudentProvider(BaseProvider):
 class NameProvider(PersonProvider):
     def name_tuple(self):
         return self.name().split(maxsplit=1)
+
+
+class WorkDayProvider(DateTimeProvider):
+    def work_days(self):
+        i = random.randint(0, 6)
+        work_days = []
+
+        while i >= 0:
+            work_days.append({
+                'day': i, 'start_time': self.time(), 'end_time': self.time()
+            })
+            i -= 1
+
+        return work_days

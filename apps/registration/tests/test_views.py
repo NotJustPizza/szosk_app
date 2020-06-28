@@ -64,7 +64,8 @@ class RegisterActionsViewsTestCase(ViewTestCase):
                     },
                     'categories': [
                         category.uuid
-                    ]
+                    ],
+                    'work_days': self.fake.work_days()
                 }
             }
         )
