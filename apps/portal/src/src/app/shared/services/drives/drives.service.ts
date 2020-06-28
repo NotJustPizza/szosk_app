@@ -9,7 +9,6 @@ import {LectureGroup} from '../../models/drives/lecture.group';
 import {Employee} from '../../models/users/employee';
 import {WorkingHours} from '../../models/users/working-hours';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
-import {EmployeeProfile} from "../../models/users/employee-profile";
 
 @Injectable({
   providedIn: 'root',
@@ -106,7 +105,8 @@ export class DrivesService {
       organisation: updatedDrive.organisationId,
       instructor: updatedDrive.instructorId,
       student: updatedDrive.studentId,
-      vehicle: updatedDrive.vehicleId,
+      // TODO
+      // vehicle: updatedDrive.vehicleId,
       trailers: updatedDrive.trailersIds,
       category: updatedDrive.categoryId,
       start_date: updatedDrive.startDate,

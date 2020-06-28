@@ -12,6 +12,8 @@ import {UsersService} from '../../../../../shared/services/users/users.service';
 import {Drive} from '../../../../../shared/models/drives/drive';
 import {DrivesService} from "../../../../../shared/services/drives/drives.service";
 import {tap} from "rxjs/operators";
+import {Category} from "../../../../../shared/models/categories/category";
+import {CalendarService} from "../../../../../shared/services/calendar-service";
 
 @Component({
   selector: 'app-add-edit-drive',
@@ -23,6 +25,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   private editedDrive: Drive;
   private driveStudentUser: User;
   private driveInstructorUser: User;
+  categories: Category[] = [];
   private componentsToCreate = 0;
   private componentsCreated = 0;
   private componentsToUpdate = 0;
@@ -38,6 +41,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     private alertService: AlertService,
     private usersService: UsersService,
     private drivesService: DrivesService,
+    private calendarService: CalendarService,
     private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
     private route: ActivatedRoute
@@ -49,6 +53,9 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     const driveId = this.route.snapshot.paramMap.get('id');
     if (!driveId) {
       this.editedDrive = null;
+      this.driveStudentUser = null;
+      this.driveInstructorUser = null;
+      this.categories = null;
     } else {
       this.editedDrive = new Drive(null, null, null, null, null,
         [], null, null, null, false, false);
@@ -58,6 +65,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
         this.initInstructorById(this.editedDrive.instructorId);
       });
     }
+    this.initCategories();
     this.initForm();
   }
 
@@ -89,9 +97,20 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
           });
   }
 
+  initCategories() {
+    this.drivesService.getCategoriesFromActiveOrganisation().subscribe((categories) => {
+      this.categories = this.drivesService.getCategoriesFromResponse(categories);
+      this.populateControls();
+    });
+  }
+
   protected initForm() {
     this.addForm = this.formBuilder.group({
       instructor: [''],
+      student: [''],
+      startDate: [''],
+      endDate: [''],
+      category: [''],
       isApproved: [false],
       isFinalized: [false],
     });
@@ -102,14 +121,37 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
       this.formControls['instructor'].setValue(this.driveInstructorUser.name + ' ' + this.driveInstructorUser.surname);
       this.formControls['instructor'].disable();
     }
+    if (this.driveStudentUser) {
+      this.formControls['student'].setValue(this.driveStudentUser.name + ' ' + this.driveStudentUser.surname);
+      this.formControls['student'].disable();
+    }
     if (this.editedDrive) {
+      this.formControls['startDate'].setValue(this.calendarService.localDateToISOString(this.editedDrive.startDate));
+      this.formControls['endDate'].setValue(this.calendarService.localDateToISOString(this.editedDrive.endDate));
       this.formControls['isApproved'].setValue(this.editedDrive.isApproved);
       this.formControls['isFinalized'].setValue(this.editedDrive.isFinalized);
+      if (this.categories) {
+        this.formControls['category'].setValue(this.drivesService.getCategoryName(this.editedDrive.categoryId,
+        this.categories).name);
+      this.formControls['category'].disable();
+      }
     }
   }
 
   private updateEditedInstance() {
-
+    this.editedDrive = new Drive(
+      this.editedDrive.id,
+      this.editedDrive.organisationId,
+      this.editedDrive.instructorId,
+      this.editedDrive.studentId,
+      this.editedDrive.vehicleId,
+      this.editedDrive.trailersIds,
+      this.editedDrive.categoryId,
+      this.calendarService.ISOtoLocalDate(this.formControls['startDate'].value),
+      this.calendarService.ISOtoLocalDate(this.formControls['endDate'].value),
+      this.formControls['isApproved'].value,
+      this.formControls['isFinalized'].value,
+    );
   }
 
   showErrorMessage(fields) {
@@ -117,6 +159,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   }
 
   private onError(error: HttpErrorResponse) {
+    console.log(error);
     this.loading = false;
     this.invalidCredentials = true;
     this.showErrorMessage(error.error);
@@ -158,16 +201,38 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     // this.componentsToCreate = x;
   }
 
+  private updateDrive() {
+    this.drivesService.updateDrive(this.editedDrive).subscribe(response => {
+      this.onUpdated(response);
+    }, (error: HttpErrorResponse) => {
+      this.onUpdated(error);
+    });
+  }
+
   private updateCompleteDrive() {
-    this.componentsToUpdate = 2;
+    this.componentsToUpdate = 1;
+    this.updateEditedInstance();
+    this.updateDrive();
+  }
+
+  public areDatesCorrect() {
+    const startDate = new Date(this.formControls['startDate'].value);
+    const endDate = new Date(this.formControls['endDate'].value);
+    if (startDate < endDate) {
+      const differenceInHours = (endDate.getTime() - startDate.getTime()) / (1000 * 3600);
+      if (differenceInHours >= this.drivesService.minDriveDuration &&
+        differenceInHours <= this.drivesService.maxDriveDuration) {
+      return true;
+      }
+    }
+    return false;
   }
 
   public onSubmit() {
     this.submit = true;
     this.addForm.markAllAsTouched();
 
-
-    if (this.addForm.invalid) {
+    if (this.addForm.invalid || !this.areDatesCorrect()) {
       return;
     }
 

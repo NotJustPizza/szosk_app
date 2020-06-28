@@ -30,6 +30,16 @@ export class CalendarService {
     return seconds;
   }
 
+  public localDateToISOString(date: Date) {
+    const timezone = date.getTimezoneOffset() * 60 * 1000;
+    const tLocal = new Date(date.getTime() - (timezone > 0 ? -timezone : timezone));
+    return tLocal.toISOString().slice(0, 19);
+  }
+
+  public ISOtoLocalDate(date: string) {
+    return new Date(date);
+  }
+
   public areTimesFollowing(time1, time2) {
     const time1Splitted = time1.split(':');
     const time2Splitted = time2.split(':');

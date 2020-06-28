@@ -4,7 +4,6 @@
 ></app-page-header>
 <app-add-page>
   <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
-
   <div class="form-group">
     <label>Instruktor</label>
     <input
@@ -20,10 +19,60 @@
     >
     </app-validation>
   </div>
+    <div class="form-group">
+    <label>Kursant</label>
+    <input
+      formControlName="student"
+      class="form-control"
+      placeholder="Kursant"
+      type="text"
+      />
+    <app-validation
+    [control]="formControls.student"
+    [submit]="submit"
+    [requiredMessage]="'Kursant jest wymagany'"
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+    <label>Kategoria</label>
+    <input
+      formControlName="category"
+      class="form-control"
+      placeholder="Kategoria"
+      type="text"
+      />
+    <app-validation
+    [control]="formControls.category"
+    [submit]="submit"
+    [requiredMessage]="'Kategoria jest wymagana'"
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+      <label>Data rozpoczęcia</label><br>
+    <input type="datetime-local" formControlName="startDate">
+    <app-validation
+    [control]="formControls.startDate"
+    [submit]="submit"
+    [requiredMessage]="'Data rozpoczęcia jest wymagana'"
+    >
+    </app-validation>
+  </div>
+ <div class="form-group">
+      <label>Data zakończenia</label><br>
+    <input type="datetime-local" formControlName="endDate">
+    <app-validation
+    [control]="formControls.endDate"
+    [submit]="submit"
+    [requiredMessage]="'Data zakończenia jest wymagana'"
+    >
+    </app-validation>
+  </div>
   <div class="form-group">
     <div class="custom-control custom-checkbox">
       <input
-      id="isApproved"
+      id="isApproved" formControlName="isApproved"
       class="custom-control-input"
       type="checkbox"
       />
@@ -37,7 +86,7 @@
     <div class="form-group">
     <div class="custom-control custom-checkbox">
       <input
-      id="isFinalized"
+      id="isFinalized" formControlName="isFinalized"
       class="custom-control-input"
       type="checkbox"
       />
@@ -48,6 +97,9 @@
         >
     </div>
   </div>
+    <div *ngIf="this.submit && !areDatesCorrect()" class="alert alert-danger validation-error">Data zakończenia musi
+      być późniejsza niż data rozpoczęcia. Czas trwania jazdy musi mieścić się w przedziale od
+      {{drivesService.minDriveDuration}} do {{drivesService.maxDriveDuration}} godzin.</div>
   <div
     *ngIf="invalidCredentials && responseErrorMessage"
     class="alert alert-danger validation-error"

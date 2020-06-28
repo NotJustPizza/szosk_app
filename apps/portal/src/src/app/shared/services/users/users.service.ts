@@ -258,6 +258,13 @@ export class UsersService {
     );
   }
 
+  public getUsersFromResponse(response) {
+    const users: User[] = [];
+    for (const user of response) {
+        users.push(this.getUserFromResponse(user));
+    }
+    return users;
+  }
 
   public getUserOrganisationFromResponse(response) {
     return new UserOrganisation(
