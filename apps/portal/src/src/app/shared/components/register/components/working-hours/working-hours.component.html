@@ -9,7 +9,8 @@
       <div class="form-group">
         <div class="custom-control custom-checkbox">
           <input
-          (change)="onNondefaultWorkingHoursChange()"
+            [checked]="formControls[formName+'nondefaultWorkingHoursCheckbox'].value"
+          (change)="nondefaultWorkingHoursChange($event.target.checked)"
           id="{{formName}}nondefaultWorkingHoursCheckbox"
           class="custom-control-input"
           type="checkbox"

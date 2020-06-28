@@ -10,6 +10,8 @@ import {UserLocation} from '../../models/users/user-locations';
 import {InstructorProfile} from '../../models/users/instructor-profile';
 import {EmployeeProfile} from '../../models/users/employee-profile';
 import {tap} from "rxjs/operators";
+import {CalendarService} from "../calendar-service";
+import {WorkingHours} from "../../models/users/working-hours";
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +22,7 @@ export class UsersService {
   constructor(
     private http: HttpClient,
     private requestsService: RequestsService,
+    private calendarService: CalendarService,
     private authService: AuthService,
     private location: PlatformLocation) {
      this.backendUrl = (this.location as any).location.origin;
@@ -139,12 +142,13 @@ export class UsersService {
     return this.requestsService.postRequestAuthenticated(url, body);
   }
 
-  public createUserOrganisationForActiveOrganisation(userId: string) {
+  public createUserOrganisationForActiveOrganisation(userId: string, workingHours: WorkingHours[]) {
     const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/user-organisations/`;
     const body = {
       organisation: organisationId,
-      user: userId
+      user: userId,
+      work_days: this.calendarService.workingHoursToAPIFormat(workingHours)
     };
     return this.requestsService.postRequestAuthenticated(url, body);
   }
@@ -197,6 +201,16 @@ export class UsersService {
       zip_code: userLocation.zipCode,
       voivodeship: userLocation.voivodeship,
       city: userLocation.city
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateUserOrganisation(updatedUserOrganisation: UserOrganisation) {
+    const url = `${this.backendUrl}/api/v1/user-organisations/${updatedUserOrganisation.id}/`;
+    const body = {
+      organisation: updatedUserOrganisation.organisationId,
+      user: updatedUserOrganisation.userId,
+      work_days: this.calendarService.workingHoursToAPIFormat(updatedUserOrganisation.workingHours)
     };
     return this.requestsService.putRequestAuthenticated(url, body);
   }
@@ -254,7 +268,7 @@ export class UsersService {
       response.is_active,
       response.student_profile,
       response.employee_profile,
-      response.instructor_profile,
+      response.instructor_profile
     );
   }
 
@@ -278,7 +292,16 @@ export class UsersService {
       response.is_active,
       response.drive_hours,
       response.drive_hours_limit,
+      this.calendarService.workingHoursFromAPIFormat(response.work_days)
     );
+  }
+
+  public getUserOrganisationsFromUserOrganisationsResponse(response) {
+    const userOrganisations: UserOrganisation[] = [];
+    for (const userOrganisation of response) {
+        userOrganisations.push(this.getUserOrganisationFromResponse(userOrganisation));
+    }
+    return userOrganisations;
   }
 
   public getUserOrganisationFromUserOrganisationsResponse(response) {

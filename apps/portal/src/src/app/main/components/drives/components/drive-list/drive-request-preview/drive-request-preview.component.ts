@@ -22,7 +22,6 @@ export class DriveRequestPreviewComponent implements OnInit {
   public durations = [];
   public selectedCategory: string;
   public selectedDuration: number;
-  public workingHours: WorkingHours[];
   public instructor: Employee;
   public startTime;
   public minTime;
@@ -39,11 +38,8 @@ export class DriveRequestPreviewComponent implements OnInit {
     this.selectedDuration = this.durations[0];
     this.selectedCategory = this.categories[0];
     this.startTime = this.drive.startDate.toLocaleTimeString();
-    this.minTime = this.calendarService.getDateDayStartTime(this.drive.startDate, this.workingHours);
-    this.maxTime = this.calendarService.getDateDayEndTime(this.drive.endDate, this.workingHours);
-    // TODO
-    // this.minTime = this.calendarService.getDateDayStartTime(this.drive.startDate, this.drive.instructor.workingHours);
-    // this.maxTime = this.calendarService.getDateDayEndTime(this.drive.endDate, this.drive.instructor.workingHours);
+    this.minTime = this.calendarService.getDateDayStartTime(this.drive.startDate, this.instructor.userOrganisation.workingHours);
+    this.maxTime = this.calendarService.getDateDayEndTime(this.drive.endDate, this.instructor.userOrganisation.workingHours);
   }
 
   startDateTimeString() {
@@ -81,9 +77,7 @@ export class DriveRequestPreviewComponent implements OnInit {
     this.drivesService.getInstructorDrivesFromActiveOrganisation(this.instructor.user.id).subscribe(drivesResponse => {
       const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
       const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(drives);
-      // TODO
-      // this.instructor.instructorProfile.workingHours
-      if (this.drivesService.canCreateDriveEvent(this.drive, calendarEvents, this.workingHours)) {
+      if (this.drivesService.canCreateDriveEvent(this.drive, calendarEvents, this.instructor.userOrganisation.workingHours)) {
         this.drive.categoryId = this.selectedCategory;
         this.drivesService.createDriveForActiveOrganisation(this.drive).subscribe((createdDriveResponse) => {
           this.alertService.success('Zarezerwowano termin. Trwa oczekiwanie na akceptację.', autoCloseOptions);

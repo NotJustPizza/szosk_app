@@ -133,7 +133,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       this.editedStudent.user.isActive,
       this.editedStudent.user.studentProfile,
       this.editedStudent.user.employeeProfile,
-      this.editedStudent.user.instructorProfile,
+      this.editedStudent.user.instructorProfile
     );
     this.editedStudent.profile = new StudentProfile(
       this.editedStudent.profile.userId,
@@ -200,7 +200,8 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   }
 
   private createUserOrganisation(responseUser: User) {
-    this.usersService.createUserOrganisationForActiveOrganisation(responseUser.id).subscribe(userOrganisationCreateResponse => {
+    this.usersService.createUserOrganisationForActiveOrganisation(responseUser.id, [])
+      .subscribe(userOrganisationCreateResponse => {
         this.createProfile(responseUser);
       }, (error: HttpErrorResponse) => { this.onError(error); });
   }
@@ -216,7 +217,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       true,
       null,
       null,
-      null,
+      null
     );
     this.usersService.createUser(user).subscribe(response => {
         const responseUser = this.usersService.getUserFromResponse(response);

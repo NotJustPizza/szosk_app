@@ -1,3 +1,5 @@
+import {WorkingHours} from "./working-hours";
+
 export class UserOrganisation {
     id: string;
     organisationId: string;
@@ -9,9 +11,11 @@ export class UserOrganisation {
     isActive: boolean;
     driveHours: number;
     driveHoursLimit: number;
+    workingHours: WorkingHours[];
 
-  public constructor(id: string, organisationId: string, userId: string, isOwner: boolean, isInstructor: boolean, isEmployee: boolean,
-                     isStudent: boolean, isActive: boolean, driveHours: number, driveHoursLimit: number) {
+  public constructor(id: string, organisationId: string, userId: string, isOwner: boolean, isInstructor: boolean,
+                     isEmployee: boolean, isStudent: boolean, isActive: boolean, driveHours: number,
+                     driveHoursLimit: number, workingHours: WorkingHours[]) {
     this.id = id;
     this.organisationId = organisationId;
     this.userId = userId;
@@ -22,5 +26,6 @@ export class UserOrganisation {
     this.isActive = isActive;
     this.driveHours = driveHours;
     this.driveHoursLimit = driveHoursLimit;
+    this.workingHours = workingHours;
   }
 }

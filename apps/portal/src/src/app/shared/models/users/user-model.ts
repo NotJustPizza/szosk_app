@@ -10,8 +10,8 @@ export class User {
   employeeProfile: string;
   instructorProfile: string;
 
-  constructor(id: string, pesel: string, name: string, surname: string, email: string,
-              phone: string, isActive: boolean, studentProfile: string, employeeProfile: string, instructorProfile: string) {
+  constructor(id: string, pesel: string, name: string, surname: string, email: string, phone: string, isActive: boolean,
+              studentProfile: string, employeeProfile: string, instructorProfile: string) {
     this.id = id;
     this.pesel = pesel;
     this.name = name;

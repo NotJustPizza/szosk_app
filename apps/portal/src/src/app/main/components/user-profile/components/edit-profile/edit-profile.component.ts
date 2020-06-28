@@ -103,7 +103,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
       this.user.isActive,
       this.user.studentProfile,
       this.user.employeeProfile,
-      this.user.instructorProfile,
+      this.user.instructorProfile
     );
     if (this.includeAddress) {
       this.userLocation = new UserLocation(

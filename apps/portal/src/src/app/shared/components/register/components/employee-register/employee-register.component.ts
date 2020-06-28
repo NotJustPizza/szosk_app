@@ -6,6 +6,7 @@ import {CategoriesService} from '../../../../services/categories/categories.serv
 import {CalendarService} from '../../../../services/calendar-service';
 import {ValidateIRN} from '../../../validation/validators/irn-validator';
 import {WorkingHoursComponent} from '../working-hours/working-hours.component';
+import {WorkingHours} from '../../../../models/users/working-hours';
 
 @Component({
   selector: 'app-employee-register',
@@ -91,6 +92,10 @@ export class EmployeeRegisterComponent {
 
   public getEmployeeWorkingHours() {
     return this.workingHoursForm.getWorkingHours();
+  }
+
+  public initEmployeeWorkingHours(workingHours: WorkingHours[]) {
+    this.workingHoursForm.initWorkingHours(workingHours);
   }
 
   public preSubmit() {

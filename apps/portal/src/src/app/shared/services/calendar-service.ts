@@ -75,7 +75,7 @@ export class CalendarService {
     const dayNames: string[] = ['Niedz.', 'Pon.' , 'Wt.', 'Śr.', 'Czw.', 'Pt.', 'Sob.'];
     let workingDays = '';
     for (const day of workingHours) {
-      workingDays = workingDays.concat(dayNames[day.day], ' ', day.startTime, ' - ', day.endTime, ' ');
+      workingDays = workingDays.concat(dayNames[day.day], ' ', day.startTime.slice(0, 5), ' - ', day.endTime.slice(0, 5), ' ');
     }
     return workingDays;
   }
@@ -150,6 +150,24 @@ export class CalendarService {
       return false;
     }
     return true;
+  }
+
+  public workingHoursToAPIFormat(workingHours: WorkingHours[]) {
+    const workingHoursAPIFormat = [];
+    for (const workingDay of workingHours) {
+      workingHoursAPIFormat.push({day: workingDay.day, start_time: workingDay.startTime, end_time: workingDay.endTime});
+    }
+    return workingHoursAPIFormat;
+  }
+
+  public workingHoursFromAPIFormat(workingHoursAPIFormat) {
+    const workingHours: WorkingHours[] = [];
+    if (workingHoursAPIFormat) {
+      for (const workingDay of workingHoursAPIFormat) {
+        workingHours.push(new WorkingHours(workingDay.day, workingDay.start_time, workingDay.end_time));
+      }
+    }
+    return workingHours;
   }
 
   public driveToEvent(drive: Drive) {

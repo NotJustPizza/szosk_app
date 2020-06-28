@@ -15,6 +15,7 @@ export class ApiResponseHandlingService {
       'irn': 'Numer uprawnień instruktora',
       'categories': 'Kategorie',
       'position': 'Stanowisko',
+      'work_days': 'Dni pracy',
       'organisation_name': 'Nazwa ośrodka',
       'organisation_default_billing': 'Domyślna cena kursu (w zł)',
       'organisation_nip': 'NIP',
@@ -26,6 +27,7 @@ export class ApiResponseHandlingService {
       'organisation_primary_location_zip_code': 'Kod pocztowy w adresie ośrodka',
       'organisation_primary_location_voivodeship': 'Województwo w adresie ośrodka',
       'organisation_primary_location_city': 'Miasto w adresie ośrodka',
+      'organisation_work_days': 'Dni pracy ośrodka',
       'detail': '',
     };
 

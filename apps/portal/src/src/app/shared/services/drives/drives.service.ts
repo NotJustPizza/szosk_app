@@ -64,6 +64,10 @@ export class DrivesService {
     return this.usersService.getUsersFromActiveOrganisationWithFilters('has_instructor_profile=true');
   }
 
+  public getInstructorsUserOrganisations() {
+    return this.usersService.getUserOrganisationsFromActiveOrganisation();
+  }
+
   public getStudentCategoriesFromGroups(lectureGroups: LectureGroup[]) {
       const studentCategories = [];
       for (const group of lectureGroups) {

@@ -32,10 +32,9 @@ export class WorkingHoursComponent implements OnInit {
     return this.formControls[`${this.formName}nondefaultWorkingHoursCheckbox`].value;
   }
 
-  public onNondefaultWorkingHoursChange() {
+  public nondefaultWorkingHoursChange(val) {
     const control = this.formControls[`${this.formName}nondefaultWorkingHoursCheckbox`];
-    const val = control.value;
-    control.setValue(!val);
+    control.setValue(val);
   }
 
   initForm() {
@@ -94,6 +93,22 @@ export class WorkingHoursComponent implements OnInit {
       }
     }
     return workingHours;
+  }
+
+  public initWorkingHours(workingHours: WorkingHours[]) {
+    if (workingHours.length > 0) {
+      this.formControls[`${this.formName}nondefaultWorkingHoursCheckbox`].setValue(true);
+      this.formControls[`${this.formName}workingDays`].setValue([]);
+      for (const day of workingHours) {
+        const days = this.formControls[`${this.formName}workingDays`].value;
+        days.push(day.day.toString());
+        this.formControls[`${this.formName}workingDays`].setValue(days);
+        this.formControls[`${this.formName}workingHoursFrom${day.day}`].setValue(day.startTime);
+        this.formControls[`${this.formName}workingHoursTo${day.day}`].setValue(day.endTime);
+      }
+    } else {
+      this.formControls[`${this.formName}workingDays`].setValue(['1', '2', '3', '4', '5']);
+    }
   }
 
   get formControls() {

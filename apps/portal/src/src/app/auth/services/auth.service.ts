@@ -12,6 +12,7 @@ import { EmployeeRegisterModel } from '../models/employee-register-model';
 import { OwnerRegisterModel } from '../models/owner-register-model';
 import { StudentRegisterModel } from '../models/student-register-model';
 import { Organisation } from '../models/organisation';
+import {CalendarService} from "../../shared/services/calendar-service";
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -23,6 +24,7 @@ export class AuthService {
     private http: HttpClient,
     private cookieService: CookieService,
     private router: Router,
+    private calendarService: CalendarService,
     private location: PlatformLocation
   ) {
      this.backendUrl = (this.location as any).location.origin;
@@ -51,7 +53,7 @@ export class AuthService {
       surname: owner.surname,
       email: owner.email,
       phone: owner.phone,
-      workingHours: owner.workingHours,
+      work_days: this.calendarService.workingHoursToAPIFormat(owner.workingHours),
       organisation: {
         name: owner.organisation.name,
         default_billing: owner.organisation.defaultBilling,
@@ -66,7 +68,7 @@ export class AuthService {
         phone: owner.organisation.phone,
         nip: owner.organisation.nip,
         categories: owner.organisation.categories,
-        workingHours: owner.organisation.workingHours,
+        work_days: this.calendarService.workingHoursToAPIFormat(owner.organisation.workingHours),
       }
     };
     return this.http
@@ -110,7 +112,7 @@ export class AuthService {
       position: employee.position,
       irn: employee.instructorNumber,
       categories: employee.categories,
-      workingHours: employee.workingHours
+      work_days: this.calendarService.workingHoursToAPIFormat(employee.workingHours)
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);

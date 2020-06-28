@@ -16,7 +16,6 @@ import {tap} from 'rxjs/operators';
 import {Category} from '../../../../../shared/models/categories/category';
 import {Drive} from '../../../../../shared/models/drives/drive';
 import {LectureGroup} from '../../../../../shared/models/drives/lecture.group';
-import {WorkingHours} from '../../../../../shared/models/users/working-hours';
 import {UserOrganisation} from '../../../../../shared/models/users/user-organisation-model';
 
 @Component({
@@ -33,14 +32,7 @@ export class DriveListComponent implements OnInit {
   instructors: Employee[] = [];
   selectedInstructor: Employee;
   newDrive: Drive;
-  instructorFakeWorkingHours: WorkingHours[] = [
-    new WorkingHours(1, '6:00', '18:00'),
-    new WorkingHours(2, '6:00', '18:00'),
-    new WorkingHours(3, '6:00', '18:00'),
-    new WorkingHours(4, '6:00', '18:00'),
-    new WorkingHours(5, '6:00', '18:00'),
-  ];
-  private componentsToLoad = 5;
+  private componentsToLoad = 6;
   private componentsLoaded = 0;
 
   constructor(
@@ -67,6 +59,7 @@ export class DriveListComponent implements OnInit {
       this.onLoaded();
       this.initCategories();
       this.initInstructorProfiles();
+      this.initInstructorsUserOrganisations();
       this.initStudentUserOrganisation();
       this.initStudentLectureGroups().subscribe(groups => {
         const lectureGroups = this.drivesService.getLectureGroupsFromResponse(groups);
@@ -84,6 +77,17 @@ export class DriveListComponent implements OnInit {
       this.initCalendarOptions();
       this.initTable();
     }
+  }
+
+  initInstructorsUserOrganisations() {
+    return this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisations) => {
+      for (const userOrganisation of this.usersService.getUserOrganisationsFromUserOrganisationsResponse(userOrganisations)) {
+        if (this.instructors.some(x => x.user.id === userOrganisation.userId)) {
+          this.instructors.find(x => x.user.id === userOrganisation.userId).userOrganisation = userOrganisation;
+        }
+      }
+      this.onLoaded();
+    });
   }
 
   initStudentUserOrganisation() {
@@ -139,7 +143,7 @@ export class DriveListComponent implements OnInit {
       elementButtons.push([]);
       rows[rowIndex].push(instructor.user.name + ' ' + instructor.user.surname);
       rows[rowIndex].push(this.drivesService.getCategoriesNamesByIds(instructor.instructorProfile.categories, this.categories));
-      rows[rowIndex].push(this.calendarService.workingHoursAsString(this.instructorFakeWorkingHours));
+      rows[rowIndex].push(this.calendarService.workingHoursAsString(instructor.userOrganisation.workingHours));
       elementButtons[rowIndex].push(new TableButton('select', instructor.user.id, '', this.instructorChoosen.bind(this)));
       rowIndex = rowIndex + 1;
     }
@@ -193,8 +197,8 @@ export class DriveListComponent implements OnInit {
     }
     this.calendarOptions.events = calendarEvents;
     // TODO
-    // this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.selectedInstructor.workingHours);
-    this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.instructorFakeWorkingHours);
+    this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions,
+      this.selectedInstructor.userOrganisation.workingHours);
     });
   }
 
@@ -227,9 +231,6 @@ export class DriveListComponent implements OnInit {
     modalRef.componentInstance.allCategories = this.categories;
     modalRef.componentInstance.categories = this.drivesService.getInstructorPossibleCategories(this.selectedInstructor,
       this.drivesService.getStudentCategoriesFromGroups(this.studentLectureGroups));
-    modalRef.componentInstance.workingHours = this.instructorFakeWorkingHours;
-    // TODO
-    // modalRef.componentInstance.workingHours = this.selectedInstructor.workingHours;
     modalRef.componentInstance.durations = this.drivesService
       .getSingleDrivePossibleDurationForUserOrganisation(this.studentUserOrganisation);
     modalRef.componentInstance.result.subscribe((createdDrive: Drive) => {
@@ -245,7 +246,7 @@ export class DriveListComponent implements OnInit {
         new Date(info.dateStr)
       );
       if (drive && this.drivesService.canCreateDriveEvent(drive, this.calendarOptions.events,
-        this.instructorFakeWorkingHours)) {
+        this.selectedInstructor.userOrganisation.workingHours)) {
         this.openModal(drive);
       } else {
         this.alertService.warn('Nie możesz zarezerwować tego terminu', autoCloseOptions);
