@@ -8,7 +8,7 @@ class EmployeeProfile(BaseModel):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
-        unique=True,
+        primary_key=True,
         related_name='employee'
     )
     position = models.CharField(max_length=255)
@@ -20,6 +20,14 @@ class EmployeeProfile(BaseModel):
         through_fields=('employee', 'permission'),
         related_name='employee'
     )
+
+    @property
+    def id(self):
+        return self.user_id
+
+    @property
+    def uuid(self):
+        return self.user_id
 
     class Meta:
         db_table = 'employees_employee_profile'

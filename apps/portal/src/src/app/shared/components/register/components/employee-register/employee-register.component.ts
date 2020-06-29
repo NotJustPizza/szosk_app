@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {OrganisationService} from '../../../../../../services/organisation.service';
-import {UsersService} from '../../../../../../../shared/services/users/users.service';
-import {CategoriesService} from '../../../../../../../shared/services/categories/categories.service';
-import {CalendarService} from '../../../../../../../shared/services/calendar-service';
-import {ValidateIRN} from '../../../../../../../shared/components/validation/validators/irn-validator';
+import {OrganisationService} from '../../../../../auth/services/organisation.service';
+import {UsersService} from '../../../../services/users/users.service';
+import {CategoriesService} from '../../../../services/categories/categories.service';
+import {CalendarService} from '../../../../services/calendar-service';
+import {ValidateIRN} from '../../../validation/validators/irn-validator';
 
 @Component({
   selector: 'app-employee-register',
@@ -80,14 +80,11 @@ export class EmployeeRegisterComponent {
     return selectedOrganisation !== '' && selectedOrganisation !== null;
   }
 
-  public onOrganisationChange() {
+  public onOrganisationChange(organisation) {
     const selectedOrganisation = this.formControls.organisation.value;
-    /* TO DO when categories endpoint won't require token
     this.categoriesService.getCategoriesFromOrganisation(selectedOrganisation).subscribe( organisationCategories => {
       this.organisationCategories = organisationCategories;
     });
-    Then replace the line below with this */
-    this.organisationCategories = this.categoriesService.getPossibleCategories();
     this.formControls.instructorCategories.setValue(null);
   }
 

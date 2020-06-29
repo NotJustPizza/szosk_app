@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {ValidatePKK} from '../../../../../../../shared/components/validation/validators/pkk-validator';
-import {OrganisationService} from '../../../../../../services/organisation.service';
+import {OrganisationService} from '../../../../../auth/services/organisation.service';
+import {ValidatePKK} from '../../../validation/validators/pkk-validator';
 
 @Component({
   selector: 'app-student-register',

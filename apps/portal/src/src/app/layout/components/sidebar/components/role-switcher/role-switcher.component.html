@@ -1,0 +1,10 @@
+<div class="btn-group" style="width: 100%;">
+  <button type="button" class="btn btn-primary dropdown-toggle col-12" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    <span>{{currentRole.name}}</span>
+  </button>
+  <div class="dropdown-menu">
+    <a *ngFor="let role of allUserRoles" class="dropdown-item" (click)="changeTemporaryRole(role)">
+      {{role.name}}
+    </a>
+  </div>
+</div>

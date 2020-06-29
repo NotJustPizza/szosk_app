@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {UsersService} from '../../../../../../../shared/services/users/users.service';
-import {ValidatePesel} from '../../../../../../../shared/components/validation/validators/pesel-validator';
-import {ValidateAddressCode} from '../../../../../../../shared/components/validation/validators/addresscode-validator';
-import {ValidateEmail} from '../../../../../../../shared/components/validation/validators/email-validator';
-import {ValidatePhone} from '../../../../../../../shared/components/validation/validators/phone-validator';
+import {UsersService} from '../../../../services/users/users.service';
+import {ValidatePesel} from '../../../validation/validators/pesel-validator';
+import {ValidateEmail} from '../../../validation/validators/email-validator';
+import {ValidatePhone} from '../../../validation/validators/phone-validator';
 
 @Component({
   selector: 'app-user-register',
@@ -14,14 +13,12 @@ import {ValidatePhone} from '../../../../../../../shared/components/validation/v
 export class UserRegisterComponent {
   public registerForm: FormGroup;
   public submit = false;
-  private voivodeships;
 
   constructor(
     protected formBuilder: FormBuilder,
     protected usersService: UsersService,
   ) {
     this.initForm();
-    this.voivodeships = this.usersService.getVoivodeships();
   }
 
   initForm() {
@@ -29,11 +26,6 @@ export class UserRegisterComponent {
       name: ['', [Validators.required, Validators.minLength(2)], ],
       surname: ['', [Validators.required, Validators.minLength(2)]],
       pesel: ['', [Validators.required, ValidatePesel]],
-      addressVoivodeship: ['', Validators.required],
-      addressStreet: ['', [Validators.required, Validators.minLength(2)]],
-      addressNumber: ['', Validators.required],
-      addressCity: ['', [Validators.required, Validators.minLength(2)]],
-      addressCode: ['', [Validators.required, ValidateAddressCode]],
       email: ['', [Validators.required, ValidateEmail]],
       phone: ['', [Validators.required, ValidatePhone]],
     });

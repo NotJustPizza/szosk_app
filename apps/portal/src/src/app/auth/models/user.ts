@@ -1,5 +1,6 @@
 
 export class User {
+  id: string;
   expiry: Date;
   token: string;
   username: string;
@@ -8,7 +9,8 @@ export class User {
   temporaryRole: Roles;
 
 
-  constructor(expiry, token, username, roles) {
+  constructor(id, expiry, token, username, roles) {
+    this.id = id;
     this.expiry = expiry;
     this.token = token;
     this.username = username;

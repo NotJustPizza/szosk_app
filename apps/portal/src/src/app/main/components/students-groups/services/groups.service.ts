@@ -3,8 +3,6 @@ import { Group } from "../models/group";
 import { StudentsService } from "./students.service";
 import { cloneDeep } from "lodash";
 import { AddGroup } from "../models/add-group";
-import { Student } from "../models/student";
-import { NgSelectStudent } from "../models/ng-select-student";
 
 @Injectable({
   providedIn: "root",

@@ -7,6 +7,7 @@ import {
 } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { APP_ROUTES, ROUTES_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
+import { isNumber } from 'util';
 
 @Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate {
@@ -22,11 +23,25 @@ export class AuthGuard implements CanActivate {
       });
     }
 
-    const url = state.url.substring(1);
+    if(state.url != `/${APP_ROUTES.userProfile}` && !this.authService.getCurrentOrganisation()) {
+      this.router.navigate([`/${APP_ROUTES.userProfile}`]);
+      return;
+    }
+    let url = state.url.substring(1);
+
+    while(!isNaN(parseInt(url[url.length - 1]))) {
+      url = url.slice(0, -1);
+    }
+
+    if(url.endsWith('/')) {
+      url = url.slice(0, -1);
+    }
+
     const routePermissions = ROUTES_PERMISSIONS.find(x => x.route === url);
 
     if (routePermissions && !currentUser.canSee(routePermissions.roles)) {
       this.router.navigate([`/${APP_ROUTES.dashboard}`]);
+      return;
     }
 
     return true;
