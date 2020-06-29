@@ -103,13 +103,12 @@ export class EmployeesComponent implements OnInit {
     const filters: string[] = [
       'Pracownik',
       'Pesel',
-      'Stanowisko',
       'Instruktor',
       'Email',
       'Telefon',
       'Aktywny',
     ];
-    const rows: string[][] = [];
+    const rows: any[][] = [];
     const elementButtons: TableButton[][] = [];
     let rowIndex = 0;
     for (const employee of this.employees) {
@@ -118,16 +117,17 @@ export class EmployeesComponent implements OnInit {
       rows[rowIndex].push(employee.user.name + ' ' + employee.user.surname);
       rows[rowIndex].push(employee.user.pesel);
       rows[rowIndex].push(employee.profile.position);
-      rows[rowIndex].push(employee.instructorProfile ? `Tak (${employee.instructorProfile.irn})` : 'Nie');
+      rows[rowIndex].push(new TableButton(employee.instructorProfile ? 'greenBadge' : 'redBadge', employee.user.id,
+        employee.instructorProfile ? `Tak (${employee.instructorProfile.irn})` : 'Nie', null));
+      rows[rowIndex].push();
       rows[rowIndex].push(employee.user.email);
       rows[rowIndex].push(employee.user.phone);
-      rows[rowIndex].push(employee.user.isActive ? 'Tak' : 'Nie');
-      elementButtons[rowIndex].push(new TableButton('edit', employee.user.id, '', this.employeeEdit.bind(this)));
       if (!employee.user.isActive) {
-        elementButtons[rowIndex].push(new TableButton('button', employee.user.id, 'Aktywuj', this.employeeActivate.bind(this)));
+        rows[rowIndex].push(new TableButton('unchecked', employee.user.id, 'Nie', this.employeeActivate.bind(this)));
       } else {
-        elementButtons[rowIndex].push(new TableButton('button', employee.user.id, 'Dezaktywuj', this.employeeDeactivate.bind(this)));
+        rows[rowIndex].push(new TableButton('checked', employee.user.id, 'Tak', this.employeeDeactivate.bind(this)));
       }
+      elementButtons[rowIndex].push(new TableButton('edit', employee.user.id, '', this.employeeEdit.bind(this)));
       rowIndex = rowIndex + 1;
     }
     this.employeesTable = new ExtendedTable(headers, rows, filters, elementButtons);

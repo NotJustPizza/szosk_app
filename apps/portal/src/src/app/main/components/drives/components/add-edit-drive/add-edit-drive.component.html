@@ -70,32 +70,28 @@
     </app-validation>
   </div>
   <div class="form-group">
-    <div class="custom-control custom-checkbox">
+      <label>Zatwierdzona</label>
+    <div class="custom-checkbox">
+      <label class="custom-toggle">
       <input
       id="isApproved" formControlName="isApproved"
-      class="custom-control-input"
       type="checkbox"
       />
-      <label
-        class="custom-control-label"
-        for="isApproved"
-        >Zatwierdzona</label
-        >
+        <span class="custom-toggle-slider rounded-circle"></span>
+      </label>
     </div>
   </div>
     <div class="form-group">
-    <div class="custom-control custom-checkbox">
+      <label>Zakończona</label>
+    <div class="custom-checkbox">
+      <label class="custom-toggle">
       <input
       id="isFinalized" formControlName="isFinalized"
-      class="custom-control-input"
       type="checkbox"
       />
-      <label
-        class="custom-control-label"
-        for="isFinalized"
-        >Zakończona</label
-        >
-    </div>
+        <span class="custom-toggle-slider rounded-circle"></span>
+      </label>
+  </div>
   </div>
     <div *ngIf="this.submit && !areDatesCorrect()" class="alert alert-danger validation-error">Data zakończenia musi
       być późniejsza niż data rozpoczęcia. Czas trwania jazdy musi mieścić się w przedziale od

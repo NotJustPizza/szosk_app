@@ -4,7 +4,7 @@ export class Table {
   headers: string[];
   rows: string[][];
   filters: Filter[];
-  cachedRows: string[][];
+  cachedRows: any[][];
 
   constructor(headers: string[], rows: string[][], filtersNames: string[]) {
     this.headers = headers;

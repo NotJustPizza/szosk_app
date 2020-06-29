@@ -97,7 +97,7 @@ export class StudentsComponent implements OnInit {
       'Telefon',
       'Aktywny',
     ];
-    const rows: string[][] = [];
+    const rows: any[][] = [];
     const elementButtons: TableButton[][] = [];
     let rowIndex = 0;
     for (const student of this.students) {
@@ -109,13 +109,12 @@ export class StudentsComponent implements OnInit {
       rows[rowIndex].push(student.userOrganisation.driveHours + '/' + student.userOrganisation.driveHoursLimit + ' godzin');
       rows[rowIndex].push(student.user.email);
       rows[rowIndex].push(student.user.phone);
-      rows[rowIndex].push(student.user.isActive ? 'Tak' : 'Nie');
-      elementButtons[rowIndex].push(new TableButton('edit', student.user.id, '', this.studentEdit.bind(this)));
       if (!student.user.isActive) {
-        elementButtons[rowIndex].push(new TableButton('button', student.user.id, 'Aktywuj', this.studentActivate.bind(this)));
+        rows[rowIndex].push(new TableButton('unchecked', student.user.id, 'Nie', this.studentActivate.bind(this)));
       } else {
-        elementButtons[rowIndex].push(new TableButton('button', student.user.id, 'Dezaktywuj', this.studentDeactivate.bind(this)));
+        rows[rowIndex].push(new TableButton('checked', student.user.id, 'Tak', this.studentDeactivate.bind(this)));
       }
+      elementButtons[rowIndex].push(new TableButton('edit', student.user.id, '', this.studentEdit.bind(this)));
       rowIndex = rowIndex + 1;
     }
     this.studentsTable = new ExtendedTable(headers, rows, filters, elementButtons);

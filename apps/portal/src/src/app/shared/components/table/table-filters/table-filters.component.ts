@@ -1,5 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Table } from 'src/app/shared/models/table/table';
+import {TableButton} from "../../../models/table/table-button";
 
 @Component({
   selector: 'app-table-filters',
@@ -26,7 +27,9 @@ export class TableFiltersComponent implements OnInit {
     for (const row of this.data.cachedRows) {
       passesAllFilters = true;
       for (const filteredColumn of filteredColumns) {
-        if (!row[filteredColumn.columnIndex].toLowerCase().includes(filteredColumn.value.toLowerCase())) {
+        const value = row[filteredColumn.columnIndex] instanceof TableButton ? row[filteredColumn.columnIndex].text :
+          row[filteredColumn.columnIndex];
+        if (!value.toLowerCase().includes(filteredColumn.value.toLowerCase())) {
           passesAllFilters = false;
           break;
         }

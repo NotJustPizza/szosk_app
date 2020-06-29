@@ -13,8 +13,10 @@ import {AuthService} from '../../../auth/services/auth.service';
 import {Roles} from '../../../auth/models/user';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import {WorkingHours} from "../../../shared/models/users/working-hours";
-import {CalendarService} from "../../../shared/services/calendar-service";
+import {CalendarService} from '../../../shared/services/calendar-service';
+import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
+import {AlertService} from '../../../shared/services/alert.service';
+import {Employee} from '../../../shared/models/users/employee';
 
 @Component({
   selector: 'app-drives',
@@ -27,19 +29,12 @@ export class DrivesComponent implements OnInit {
   categories: Category[] = [];
   studentUsers: User[] = [];
   instructorUsers: User[] = [];
-  instructorFakeWorkingHours: WorkingHours[] = [
-    new WorkingHours(1, '6:00', '18:00'),
-    new WorkingHours(2, '6:00', '18:00'),
-    new WorkingHours(3, '6:00', '18:00'),
-    new WorkingHours(4, '6:00', '18:00'),
-    new WorkingHours(5, '6:00', '18:00'),
-  ];
-  isUserInstructor = true;
+  instructor: Employee = null;
   calendarOptions;
   private componentsToLoad = 4;
   private componentsLoaded = 0;
 
-  constructor(private drivesService: DrivesService, private authService: AuthService,
+  constructor(private drivesService: DrivesService, private authService: AuthService, private alertService: AlertService,
     private usersService: UsersService, private calendarService: CalendarService, private router: Router) {}
 
   ngOnInit() {
@@ -47,13 +42,18 @@ export class DrivesComponent implements OnInit {
     this.usersService.getUserProfileByProfileId(this.usersService.getActiveUser().value.id, 'instructors')
     .subscribe(profileResponse => {
       const profile = this.usersService.getInstructorProfileFromResponse(profileResponse);
-      if (!profile || !this.authService.currentUser.value.roles.includes(Roles.Instructor)) {
-        this.isUserInstructor = false;
+      if (profile && this.authService.currentUser.value.roles.includes(Roles.Instructor)) {
+        this.usersService.getUserOrganisationFromActiveOrganisationByUserId(profile.userId).subscribe((userOrganisationResponse) => {
+          const userOrganisation = this.usersService.getUserOrganisationFromUserOrganisationsResponse(userOrganisationResponse);
+          this.instructor = new Employee(null, null, profile, userOrganisation, null);
+        });
       }
+    })
+      .add(() => {
       this.initDrives().subscribe((drivesResponse) => {
         const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
-        this.drives = drives.sort((a, b) => a.isFinalized < b.isFinalized ? -1 :
-          a.isFinalized > b.isFinalized ? 1 : 0).sort((a, b) => a.startDate < b.startDate ? -1 :
+        this.drives = drives.sort((a, b) => a.isApproved < b.isApproved ? -1 :
+          a.isApproved > b.isApproved ? 1 : 0).sort((a, b) => a.startDate < b.startDate ? -1 :
           a.startDate > b.startDate ? 1 : 0);
         this.initStudents().subscribe((usersResponse) => {
           this.studentUsers = this.usersService.getUsersFromResponse(usersResponse);
@@ -78,7 +78,7 @@ export class DrivesComponent implements OnInit {
   }
 
   initDrives() {
-    if (this.isUserInstructor) {
+    if (this.instructor) {
       return this.drivesService.getInstructorDrivesFromActiveOrganisation(this.usersService.getActiveUser().value.id).pipe(tap(data => {}));
     }
     return this.drivesService.getDrivesFromActiveOrganisation().pipe(tap(data => {}));
@@ -99,15 +99,17 @@ export class DrivesComponent implements OnInit {
       'Data rozpoczęcia',
       'Data zakończenia',
       'Zatwierdzona',
+      'Zakończona',
       'Akcje'
     ];
     const filters: string[] = [
       'Instruktor',
       'Kursant',
       'Kategoria',
-      'Zatwierdzona'
+      'Zatwierdzona',
+      'Zakończona'
     ];
-    const rows: string[][] = [];
+    const rows: any[][] = [];
     const elementButtons: TableButton[][] = [];
     let rowIndex = 0;
     for (const drive of this.drives) {
@@ -120,11 +122,68 @@ export class DrivesComponent implements OnInit {
       rows[rowIndex].push(this.drivesService.getCategoryName(drive.categoryId, this.categories).name);
       rows[rowIndex].push(drive.startDate.toLocaleString());
       rows[rowIndex].push(drive.endDate.toLocaleString());
-      rows[rowIndex].push(drive.isApproved ? 'Tak' : 'Nie');
+      if (!drive.isApproved) {
+        rows[rowIndex].push(new TableButton('unchecked', drive.id, 'Nie', this.driveApprove.bind(this)));
+      } else {
+        rows[rowIndex].push(new TableButton('checked', drive.id, 'Tak', this.driveUnapprove.bind(this)));
+      }
+      if (!drive.isFinalized) {
+        rows[rowIndex].push(new TableButton('unchecked', drive.id, 'Nie', this.driveFinalize.bind(this)));
+      } else {
+        rows[rowIndex].push(new TableButton('checked', drive.id, 'Tak', this.driveUnfinalize.bind(this)));
+      }
       elementButtons[rowIndex].push(new TableButton('edit', drive.id, '', this.driveEdit.bind(this)));
       rowIndex = rowIndex + 1;
     }
     this.drivesTable = new ExtendedTable(headers, rows, filters, elementButtons);
+  }
+
+  driveApprove(driveId, event) {
+    const drive = this.drives.find(x => x.id === driveId);
+    this.drivesService.approveDrive(drive).subscribe(response => {
+        drive.isApproved = true;
+        this.initTable();
+        this.alertService.success(`Zatwierdzono jazdę`, autoCloseOptions);
+      },
+      error => {
+        this.alertService.error(`Błąd podczas zatwierdzania jazdy`, autoCloseOptions);
+      });
+  }
+
+  driveUnapprove(driveId, event) {
+    const drive = this.drives.find(x => x.id === driveId);
+    this.drivesService.unapproveDrive(drive).subscribe(response => {
+        drive.isApproved = false;
+        this.initTable();
+        this.alertService.success(`Zmieniono jazdę na niezatwierdzoną`, autoCloseOptions);
+      },
+      error => {
+        this.alertService.error(`Błąd podczas zmiany jazdy na niezatwierdzoną`, autoCloseOptions);
+      });
+  }
+
+  driveFinalize(driveId, event) {
+    const drive = this.drives.find(x => x.id === driveId);
+    this.drivesService.finalizeDrive(drive).subscribe(response => {
+        drive.isFinalized = true;
+        this.initTable();
+        this.alertService.success(`Zakończono jazdę`, autoCloseOptions);
+      },
+      error => {
+        this.alertService.error(`Błąd podczas zmiany jazdy na zakończoną`, autoCloseOptions);
+      });
+  }
+
+  driveUnfinalize(driveId, event) {
+    const drive = this.drives.find(x => x.id === driveId);
+    this.drivesService.unfinalizeDrive(drive).subscribe(response => {
+        drive.isFinalized = false;
+        this.initTable();
+        this.alertService.success(`Zmieniono jazdę na niezakończoną`, autoCloseOptions);
+      },
+      error => {
+        this.alertService.error(`Błąd podczas zmiany jazdy na niezakończoną`, autoCloseOptions);
+      });
   }
 
   initCalendarOptions() {
@@ -166,9 +225,7 @@ export class DrivesComponent implements OnInit {
   initCalendar() {
     const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(this.drives);
     this.calendarOptions.events = calendarEvents;
-    // TODO
-    // this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.selectedInstructor.workingHours);
-    this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.instructorFakeWorkingHours);
+    this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions, this.instructor.userOrganisation.workingHours);
   }
 
   private driveEdit(driveId) {
@@ -179,7 +236,7 @@ export class DrivesComponent implements OnInit {
     this.componentsLoaded += 1;
     if (this.componentsLoaded === this.componentsToLoad) {
       this.initTable();
-      if (this.isUserInstructor) {
+      if (this.instructor) {
           this.initCalendar();
       }
     }

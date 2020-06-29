@@ -9,6 +9,7 @@ import {LectureGroup} from '../../models/drives/lecture.group';
 import {Employee} from '../../models/users/employee';
 import {WorkingHours} from '../../models/users/working-hours';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
+import {User} from "../../models/users/user-model";
 
 @Injectable({
   providedIn: 'root',
@@ -119,6 +120,30 @@ export class DrivesService {
       is_finalized: updatedDrive.isFinalized
     };
     return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public approveDrive(drive: Drive) {
+    const updatedDrive = { ...drive };
+    updatedDrive.isApproved = true;
+    return this.updateDrive(updatedDrive);
+  }
+
+  public unapproveDrive(drive: Drive) {
+    const updatedDrive = { ...drive };
+    updatedDrive.isApproved = false;
+    return this.updateDrive(updatedDrive);
+  }
+
+  public finalizeDrive(drive: Drive) {
+    const updatedDrive = { ...drive };
+    updatedDrive.isFinalized = true;
+    return this.updateDrive(updatedDrive);
+  }
+
+  public unfinalizeDrive(drive: Drive) {
+    const updatedDrive = { ...drive };
+    updatedDrive.isFinalized = false;
+    return this.updateDrive(updatedDrive);
   }
 
   public getDrivesFromResponse(response) {

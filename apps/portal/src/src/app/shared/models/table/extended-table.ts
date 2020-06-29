@@ -3,12 +3,12 @@ import { TableButton } from './table-button';
 
 export class ExtendedTable {
   headers: string[];
-  rows: string[][];
+  rows: any[][];
   filters: Filter[];
   cachedRows: string[][];
   additionalButtons: TableButton[][];
 
-  constructor(headers: string[], rows: string[][], filtersNames: string[], additionalButtons: TableButton[][]) {
+  constructor(headers: string[], rows: any[][], filtersNames: string[], additionalButtons: TableButton[][]) {
     this.headers = headers;
     this.rows = rows;
     this.cachedRows = rows;
