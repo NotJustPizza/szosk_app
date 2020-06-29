@@ -6,13 +6,14 @@ import { EmployeesComponent } from './components/employees/employees.component';
 import { VehiclesComponent } from './components/vehicles/vehicles.component';
 import { DrivesComponent } from './components/drives/drives.component';
 import { PaymentsComponent } from './components/payments/payments.component';
-import { LecturesComponent } from './components/lectures/lectures.component';
 import { DriveListComponent } from './components/drives/components/drive-list/drive-list.component';
 import { APP_ROUTES } from './routes-config/routes-config';
 import { StudentsGroupsComponent } from './components/students-groups/students-groups.component';
 import { AddEditGroupComponent } from './components/students-groups/components/add-group/add-edit-group.component';
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
+import { LecturesComponent } from './components/students-groups/components/lectures/lectures.component';
+import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
 import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
 
 export const MainRoutes: Routes = [
@@ -29,6 +30,8 @@ export const MainRoutes: Routes = [
   { path: APP_ROUTES.addingDrives, component: DriveListComponent },
   { path: APP_ROUTES.payments,     component: PaymentsComponent },
   { path: APP_ROUTES.lectures,     component: LecturesComponent },
+  { path: `${APP_ROUTES.addLecture}`,   component: AddEditLectureComponent },
+  { path: `${APP_ROUTES.editLecture}/:id`,   component: AddEditLectureComponent },
   { path: `${APP_ROUTES.studentsGroups}`,   component: StudentsGroupsComponent },
   { path: `${APP_ROUTES.addStudentsGroup}`,   component: AddEditGroupComponent },
   { path: `${APP_ROUTES.editStudentsGroup}/:id`,   component: AddEditGroupComponent },

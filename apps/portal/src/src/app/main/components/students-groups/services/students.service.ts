@@ -1,10 +1,43 @@
 import { Injectable } from '@angular/core';
 import { Student } from '../models/student';
+import { BehaviorSubject } from 'rxjs';
+import { NgSelectStudent } from '../models/ng-select-student';
+import { StudentPresence } from '../components/lectures/components/models/student-presence';
 
+const LECTURE_STUDENTS = 'lectureStudents';
 @Injectable({
   providedIn: 'root',
 })
 export class StudentsService {
+  private dataSource = new BehaviorSubject<NgSelectStudent[]>(null);
+
+  saveLectureStudents(students: NgSelectStudent[]) {
+    this.dataSource.next(students);
+    localStorage.setItem(LECTURE_STUDENTS, JSON.stringify(students))
+  }
+
+  public getLectureStudents() {
+    let studentsJson = localStorage.getItem(LECTURE_STUDENTS);
+    if(studentsJson) {
+      const result: StudentPresence[] = [];
+      const students = JSON.parse(studentsJson);
+
+      for(let student of students) {
+        result.push(
+          {
+            id: student.id,
+            name: student.name,
+            isPresent: false
+          }
+        );
+      }
+
+      return result;
+    }
+
+    return null;
+  }
+
   private students: Student[] = [
     { id: 1, firstName: 'Oskar', lastName: 'Lis' } as Student,
     { id: 2, firstName: 'Mikołaj', lastName: 'Górecki' } as Student,

@@ -16,6 +16,7 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { Group } from './models/group';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PreviewComponent } from './components/preview/preview.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-students-groups',
@@ -39,7 +40,8 @@ export class StudentsGroupsComponent implements OnInit {
     private studentsService: StudentsService,
     private alertService: AlertService,
     private authService: AuthService,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -149,5 +151,10 @@ export class StudentsGroupsComponent implements OnInit {
     this.alertService.success('Usunięto kurs', autoCloseOptions);
     this.groups = this.groups.filter(x => x.id !== id);
     this.groupsCopy = this.groupsCopy.filter(x => x.id !== id);
+  }
+
+  public manageStudentGroups(students: NgSelectStudent[]) {
+    this.studentsService.saveLectureStudents(students);
+    this.router.navigate(['/' + APP_ROUTES.lectures]);
   }
 }

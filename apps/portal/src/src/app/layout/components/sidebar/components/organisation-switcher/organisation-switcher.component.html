@@ -1,0 +1,12 @@
+<div class="btn-group" style="width: 100%;">
+  <button type="button" class="btn btn-primary dropdown-toggle col-12" data-toggle="dropdown">
+    <span *ngIf="currentOrganisation">{{truncateLongOrganisationNames(currentOrganisation.name)}}</span>
+    <span *ngIf="!currentOrganisation">Wybierz organizację</span>
+  </button>
+  <div class="dropdown-menu">
+    <a *ngFor="let organisation of ownedOrganisations" class="dropdown-item" (click)="changeOrganisation(organisation)">
+      {{truncateLongOrganisationNames(organisation.name)}}
+    </a>
+    <button class="btn btn-sm" style="width: 90%; margin-left: 10px; margin-right: 10px;" (click)="showNotOwnedOrganisationsModal()">Wyszukaj</button>
+  </div>
+</div>
