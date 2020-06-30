@@ -143,7 +143,7 @@ class UserOrganisationSerializer(BaseModelSerializer):
         work_days_data = validated_data.pop('work_days')
         super().update(instance, validated_data)
 
-        instance.work_days.clear()
+        instance.work_days.all().delete()
 
         for work_day_data in work_days_data:
             work_day = UserOrganisationWorkDay.objects.create(**work_day_data, user_organisation=instance)
