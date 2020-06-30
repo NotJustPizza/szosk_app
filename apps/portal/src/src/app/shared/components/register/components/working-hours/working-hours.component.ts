@@ -46,6 +46,10 @@ export class WorkingHoursComponent implements OnInit {
   }
 
   public onWorkingDaysChange() {
+    this.addAndRemoveControls();
+  }
+
+  private addAndRemoveControls() {
     const days = this.formControls[`${this.formName}workingDays`].value;
     for (let i = 0; i < 7; i++) {
       const dayControlExists = this.workingHoursForm.get(`${this.formName}workingHoursFrom${i}`);
@@ -103,6 +107,7 @@ export class WorkingHoursComponent implements OnInit {
         const days = this.formControls[`${this.formName}workingDays`].value;
         days.push(day.day.toString());
         this.formControls[`${this.formName}workingDays`].setValue(days);
+        this.addAndRemoveControls();
         this.formControls[`${this.formName}workingHoursFrom${day.day}`].setValue(day.startTime);
         this.formControls[`${this.formName}workingHoursTo${day.day}`].setValue(day.endTime);
       }

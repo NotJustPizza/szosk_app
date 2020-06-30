@@ -203,6 +203,7 @@ export class DriveListComponent implements OnInit {
   }
 
   isStudentHoursLimitExceeded() {
+    this.studentUserOrganisation.driveHoursLimit = 10;
     const userOrganisation = this.studentUserOrganisation;
     if (userOrganisation) {
       return userOrganisation.driveHoursLimit <= userOrganisation.driveHours;

@@ -68,6 +68,9 @@ export class CalendarService {
         minTime = day.endTime;
       }
     }
+    if (workingHoursCalendar.length === 0) {
+      return { workingHours: workingHoursCalendar, minTime: minTime, maxTime: maxTime };
+    }
     return { workingHours: workingHoursCalendar, minTime: maxTime, maxTime: minTime };
   }
 
@@ -76,6 +79,9 @@ export class CalendarService {
     let workingDays = '';
     for (const day of workingHours) {
       workingDays = workingDays.concat(dayNames[day.day], ' ', day.startTime.slice(0, 5), ' - ', day.endTime.slice(0, 5), ' ');
+    }
+    if (workingDays.length === 0) {
+      return 'Dowolne';
     }
     return workingDays;
   }
@@ -103,11 +109,17 @@ export class CalendarService {
   }
 
   public isDateDayWorkingDay(date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return true;
+    }
     const dayNumber = date.getDay();
     return workingHours.some(x => x.day === dayNumber);
   }
 
   public getDateDayStartTime(date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return '00:00';
+    }
     if (this.isDateDayWorkingDay(date, workingHours)) {
       const dayNumber = date.getDay();
       const days = workingHours.filter(x => x.day === dayNumber);
@@ -123,6 +135,9 @@ export class CalendarService {
   }
 
   public getDateDayEndTime(date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return '24:00';
+    }
     if (this.isDateDayWorkingDay(date, workingHours)) {
       const dayNumber = date.getDay();
       const days = workingHours.filter(x => x.day === dayNumber);
@@ -138,6 +153,9 @@ export class CalendarService {
   }
 
   public isDateWithinWorkingHours(date: Date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return true;
+    }
     if (!this.isDateDayWorkingDay(date, workingHours)) {
       return false;
     }

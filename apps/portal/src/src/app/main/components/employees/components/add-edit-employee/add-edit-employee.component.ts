@@ -18,8 +18,8 @@ import {EmployeeRegisterComponent} from '../../../../../shared/components/regist
 import {EmployeeProfile} from '../../../../../shared/models/users/employee-profile';
 import {tap} from 'rxjs/operators';
 import {InstructorProfile} from '../../../../../shared/models/users/instructor-profile';
-import {WorkingHoursComponent} from "../../../../../shared/components/register/components/working-hours/working-hours.component";
-import {WorkingHours} from "../../../../../shared/models/users/working-hours";
+import {WorkingHoursComponent} from '../../../../../shared/components/register/components/working-hours/working-hours.component';
+import {WorkingHours} from '../../../../../shared/models/users/working-hours';
 
 @Component({
   selector: 'app-add-edit-employee',
@@ -34,6 +34,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   private componentsToUpdate = 0;
   private componentsUpdated = 0;
   private includeAddress = false;
+  private includeWorkingHours = false;
   public invalidCredentials = false;
   private workingHoursFormName = 'employee';
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
@@ -91,6 +92,9 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     this.usersService.getUserOrganisationFromActiveOrganisationByUserId(employeeId).subscribe((userOrganisationResponse) => {
       const userOrganisation = this.usersService.getUserOrganisationFromUserOrganisationsResponse(userOrganisationResponse);
       this.editedEmployee.userOrganisation = userOrganisation;
+      if (userOrganisation.workingHours.length > 0) {
+        this.includeWorkingHours = true;
+      }
       this.populateControls();
     });
   }
@@ -126,7 +130,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   public getEmployeeWorkingHours() {
-    return this.workingHoursForm.getWorkingHours();
+    return this.includeWorkingHours ? this.workingHoursForm.getWorkingHours() : [];
   }
 
   public initEmployeeWorkingHours(workingHours: WorkingHours[]) {
@@ -144,6 +148,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   protected initForm() {
     this.addForm = this.formBuilder.group({
       includeAddressCheckbox: [this.includeAddress],
+      includeWorkingHoursCheckbox: [this.includeWorkingHours],
     });
   }
 
@@ -161,9 +166,6 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     if (this.editedEmployee.profile) {
       this.employeeForm.formControls['position'].setValue(this.editedEmployee.profile.position);
     }
-    if (this.editedEmployee.userOrganisation) {
-      this.initEmployeeWorkingHours(this.editedEmployee.userOrganisation.workingHours);
-    }
     if (this.editedEmployee.instructorProfile) {
       this.employeeForm.instructorCheckbox = true;
       this.employeeForm.formControls['instructorNumber'].setValue(this.editedEmployee.instructorProfile.irn);
@@ -175,6 +177,9 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       this.locationForm.formControls['addressCity'].setValue(this.editedEmployee.location.city);
       this.locationForm.formControls['addressCode'].setValue(this.editedEmployee.location.zipCode);
       this.locationForm.formControls['addressVoivodeship'].setValue(this.editedEmployee.location.voivodeship);
+    }
+    if (this.includeWorkingHours && this.workingHoursForm && this.editedEmployee.userOrganisation) {
+      this.initEmployeeWorkingHours(this.editedEmployee.userOrganisation.workingHours);
     }
   }
 
@@ -437,13 +442,16 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
     this.userForm.preSubmit();
     this.employeeForm.preSubmit();
-    this.workingHoursForm.preSubmit();
     if (this.includeAddress) {
       this.locationForm.preSubmit();
     }
+    if (this.includeWorkingHours) {
+      this.workingHoursForm.preSubmit();
+    }
 
     if (this.addForm.invalid || !this.userForm.canSubmit() || !this.employeeForm.canSubmit() ||
-      !this.workingHoursForm.canSubmit() || (this.includeAddress && !this.locationForm.canSubmit())) {
+       (this.includeWorkingHours && !this.workingHoursForm.canSubmit()) ||
+       (this.includeAddress && !this.locationForm.canSubmit())) {
       return;
     }
 
