@@ -27,6 +27,7 @@ import { LecturesComponent } from './components/students-groups/components/lectu
 import { PresenceComponent } from './components/students-groups/components/lectures/components/presence/presence.component';
 import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
 import {EditProfileComponent} from "./components/user-profile/components/edit-profile/edit-profile.component";
+import { AddEditVehicleComponent } from './components/vehicles/components/add-edit-vehicle/add-edit-vehicle.component';
 
 @NgModule({
     imports: [
@@ -53,6 +54,7 @@ import {EditProfileComponent} from "./components/user-profile/components/edit-pr
     LecturesComponent,
     PaymentsComponent,
     VehiclesComponent,
+    AddEditVehicleComponent,
     DriveListComponent,
     DriveRequestPreviewComponent,
     PreviewComponent,
