@@ -102,7 +102,7 @@ export const ROUTES_PERMISSIONS = [
   {
     route: APP_ROUTES.drives,
     name: 'Jazdy',
-    roles: ANY_ROLE_PERMISSIONS
+    roles: STAFF_PERMISSIONS
   },
   {
     route: APP_ROUTES.addingDrives,
@@ -117,7 +117,7 @@ export const ROUTES_PERMISSIONS = [
   {
     route: APP_ROUTES.payments,
     name: 'Płatności',
-    roles: ANY_ROLE_PERMISSIONS
+    roles: STAFF_PERMISSIONS
   },
   {
     route: APP_ROUTES.lectures,
