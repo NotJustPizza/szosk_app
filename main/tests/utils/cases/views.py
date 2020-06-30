@@ -50,8 +50,14 @@ class ViewTestCase(BaseTestCase):
     def post_request(cls, endpoint, data=None, **kwargs):
         return cls.create_client(**kwargs).post(endpoint, data=data, format='json')
 
-    def post_request_with_object_asserts(
+    @classmethod
+    def patch_request(cls, endpoint, data=None, **kwargs):
+        return cls.create_client(**kwargs).patch(endpoint, data=data, format='json')
+
+    def _request_with_object_asserts(
             self,
+            function_name: str,
+            expected_status,
             endpoint: str,
             obj_cls,
             data: dict,
@@ -59,15 +65,18 @@ class ViewTestCase(BaseTestCase):
             only_asserts: list = None,
             **kwargs: dict
     ):
-        resp = self.post_request(endpoint, data=data, **kwargs)
+        resp = getattr(self, function_name)(endpoint, data=data, **kwargs)
 
-        self.assertStatusEqual(resp, status.HTTP_201_CREATED)
+        self.assertStatusEqual(resp, expected_status)
 
         try:
             obj = obj_cls.objects.get(id=resp.data['uuid'])
+        # For profiles that have different primary key
         except KeyError:
-            # For profiles that have user as primary key
-            obj = obj_cls.objects.get(user=resp.data['user'])
+            try:
+                obj = obj_cls.objects.get(user=resp.data['user'])
+            except KeyError:
+                obj = obj_cls.objects.get(employee=resp.data['employee'])
 
         for key, value in data.items():
             if only_asserts is None or key in only_asserts:
@@ -81,6 +90,12 @@ class ViewTestCase(BaseTestCase):
                     self.assertEqual(field, value)
 
         return resp, obj
+
+    def post_request_with_object_asserts(self, *args, **kwargs):
+        return self._request_with_object_asserts('post_request', status.HTTP_201_CREATED, *args, **kwargs)
+
+    def patch_request_with_object_asserts(self, *args, **kwargs):
+        return self._request_with_object_asserts('patch_request', status.HTTP_200_OK, *args, **kwargs)
 
     @staticmethod
     def create_filters_query(filters):

@@ -7,6 +7,7 @@ from apps.categories.models import Category
 from apps.organisations.models import Organisation, UserOrganisation
 from apps.organisations.serializers import OrganisationSerializer
 from apps.locations.models import Location
+from apps.locations.serializers import LocationSerializer
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
@@ -17,16 +18,23 @@ class RegisterStudentSerializer(BaseProfileSerializer):
     pkk = serializers.CharField(min_length=20, max_length=20, write_only=True, validators=[PKKalidator()])
     password = serializers.CharField(write_only=True)
     organisation = serializers.UUIDField(write_only=True)
+    location = LocationSerializer(write_only=True)
 
     @transaction.atomic
     def create(self, validated_data):
         pkk = validated_data.pop('pkk')
+        loc_data = validated_data.pop('location')
         user = super().create(validated_data)
 
         profile = StudentProfile(user=user, pkk=pkk)
         profile.created_by = user
         profile.full_clean()
         profile.save()
+
+        location = Location.objects.create(**loc_data, user=profile.user, is_primary=True)
+        location.created_by = user
+        location.full_clean()
+        location.save()
 
         return user
 
@@ -41,7 +49,8 @@ class RegisterStudentSerializer(BaseProfileSerializer):
             'email',
             'phone',
             'password',
-            'organisation'
+            'organisation',
+            'location'
         ]
 
 
@@ -100,7 +109,7 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
         profile.save()
 
         for category in categories:
-            profile.category_set.add(category)
+            profile.categories.add(category)
 
         return user
 
@@ -122,28 +131,16 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
 
 
 class RegisterOwnerSerializer(UserPasswordSerializerMixin, BaseModelSerializer):
-    organisation = OrganisationSerializer()
+    organisation = OrganisationSerializer(write_only=True)
 
     @transaction.atomic
     def create(self, validated_data):
         user = super().create(validated_data)
-        # OrganisationSerializer breaks when w remove original data
-        org_data = validated_data['organisation'].copy()
-        loc_data = org_data.pop('primary_location')
-        categories = org_data.pop('categories')
+        org_data = validated_data.pop('organisation')
 
-        organisation = Organisation.objects.create(**org_data)
+        organisation = OrganisationSerializer().create(org_data)
         organisation.created_by = user
-        organisation.full_clean()
         organisation.save()
-
-        for category in categories:
-            organisation.category_set.add(category)
-
-        location = Location.objects.create(**loc_data, organisation=organisation, is_primary=True)
-        location.created_by = user
-        location.full_clean()
-        location.save()
 
         user_organisation = UserOrganisation.objects.create(
             user=user,

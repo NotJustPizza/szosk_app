@@ -12,6 +12,7 @@ import { EmployeeRegisterModel } from '../models/employee-register-model';
 import { OwnerRegisterModel } from '../models/owner-register-model';
 import { StudentRegisterModel } from '../models/student-register-model';
 import { Organisation } from '../models/organisation';
+import {CalendarService} from '../../shared/services/calendar-service';
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -23,6 +24,7 @@ export class AuthService {
     private http: HttpClient,
     private cookieService: CookieService,
     private router: Router,
+    private calendarService: CalendarService,
     private location: PlatformLocation
   ) {
      this.backendUrl = (this.location as any).location.origin;
@@ -42,7 +44,7 @@ export class AuthService {
     return user;
   }
 
-  public registerOwner(owner: OwnerRegisterModel, captchaToken) {
+  public registerOwner(owner: OwnerRegisterModel) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
       pesel: owner.pesel,
@@ -51,14 +53,6 @@ export class AuthService {
       surname: owner.surname,
       email: owner.email,
       phone: owner.phone,
-      primary_location: {
-          address1: owner.location.street,
-          address2: owner.location.number,
-          zip_code: owner.location.code,
-          voivodeship: owner.location.voivodeship,
-          city: owner.location.city,
-      },
-      workingHours: owner.workingHours,
       organisation: {
         name: owner.organisation.name,
         default_billing: owner.organisation.defaultBilling,
@@ -73,15 +67,14 @@ export class AuthService {
         phone: owner.organisation.phone,
         nip: owner.organisation.nip,
         categories: owner.organisation.categories,
-        workingHours: owner.organisation.workingHours,
-      },
-      captcha_token: captchaToken
+        work_days: this.calendarService.workingHoursToAPIFormat(owner.organisation.workingHours),
+      }
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/owner`, params, options);
   }
 
-  public registerStudent(student: StudentRegisterModel, captchaToken) {
+  public registerStudent(student: StudentRegisterModel) {
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
       pesel: student.pesel,
@@ -90,7 +83,7 @@ export class AuthService {
       surname: student.surname,
       email: student.email,
       phone: student.phone,
-      primary_location: {
+      location: {
           address1: student.location.street,
           address2: student.location.number,
           zip_code: student.location.code,
@@ -98,14 +91,13 @@ export class AuthService {
           city: student.location.city,
       },
       organisation: student.organisationUuid,
-      pkk: student.pkk,
-      captcha_token: captchaToken
+      pkk: student.pkk
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/student`, params, options);
   }
 
-  public registerEmployee(employee: EmployeeRegisterModel, captchaToken) {
+  public registerEmployee(employee: EmployeeRegisterModel) {
     const employeeType = employee.instructor ? 'instructor' : 'employee';
     const options = { headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }};
     const params = {
@@ -115,30 +107,20 @@ export class AuthService {
       surname: employee.surname,
       email: employee.email,
       phone: employee.phone,
-      primary_location: {
-          address1: employee.location.street,
-          address2: employee.location.number,
-          zip_code: employee.location.code,
-          voivodeship: employee.location.voivodeship,
-          city: employee.location.city,
-      },
       organisation: employee.organisationUuid,
       position: employee.position,
       irn: employee.instructorNumber,
-      categories: employee.categories,
-      workingHours: employee.workingHours,
-      captcha_token: captchaToken
+      categories: employee.categories
     };
     return this.http
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
-  public login(username, password, captchaToken, organisation) {
+  public login(username, password, organisation) {
     const options = { headers: { 'Content-Type': 'application/json' } };
     const params = {
       username: username,
       password: password,
-      captcha_token: captchaToken,
     };
     localStorage.removeItem(CURRENT_USER);
     return this.http

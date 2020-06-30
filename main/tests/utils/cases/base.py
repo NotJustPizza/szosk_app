@@ -13,6 +13,7 @@ from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
 from apps.vehicles.models import Vehicle
 from apps.drives.models import Drive
+from apps.lectures.models import Lecture, LectureAttendance
 from ...utils.fake import fake
 from ....settings import TIME_ZONE
 from ....models import User, ResetToken
@@ -244,6 +245,37 @@ class BaseTestCase(DjangoTestCase):
             # TODO: Ensure that end_date is later thant start_date
             start_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
             end_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE))
+        )
+
+    @classmethod
+    def create_lecture(cls, group=None, instructor=None):
+        if group is None:
+            group = cls.create_lecture_group()
+        if instructor is None:
+            instructor = cls.create_instructor()
+
+        return cls._create_model_instance(
+            Lecture,
+            name=cls.fake.text(max_nb_chars=20),
+            group=group,
+            instructor=instructor,
+            # Output value is returned with timezone, so we need to set it here as well
+            # TODO: Ensure that end_date is later thant start_date
+            start_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
+            end_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE))
+        )
+
+    @classmethod
+    def create_lecture_attendance(cls, lecture=None, student=None):
+        if lecture is None:
+            lecture = cls.create_lecture()
+        if student is None:
+            student = cls.create_student()
+
+        return cls._create_model_instance(
+            LectureAttendance,
+            lecture=lecture,
+            student=student
         )
 
     @classmethod

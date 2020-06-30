@@ -23,6 +23,8 @@ import { AddEditGroupComponent } from './components/students-groups/components/a
 import { FullCalendarModule } from '@fullcalendar/angular';
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
+import {AddEditEmployeeComponent} from './components/employees/components/add-edit-employee/add-edit-employee.component';
+import {AddEditDriveComponent} from "./components/drives/components/add-edit-drive/add-edit-drive.component";
 import { LecturesComponent } from './components/students-groups/components/lectures/lectures.component';
 import { PresenceComponent } from './components/students-groups/components/lectures/components/presence/presence.component';
 import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
@@ -50,7 +52,9 @@ import { AddEditVehicleComponent } from './components/vehicles/components/add-ed
     StudentsComponent,
     AddEditStudentComponent,
     EmployeesComponent,
+    AddEditEmployeeComponent,
     DrivesComponent,
+    AddEditDriveComponent,
     LecturesComponent,
     PaymentsComponent,
     VehiclesComponent,

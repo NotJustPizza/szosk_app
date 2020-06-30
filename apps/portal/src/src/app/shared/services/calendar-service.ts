@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Drive } from 'src/app/main/components/drives/models/drive';
-import {WorkingHours} from "../models/users/working-hours";
+import { WorkingHours } from '../models/users/working-hours';
+import {Drive} from "../models/drives/drive";
 
 @Injectable({ providedIn: 'root' })
 export class CalendarService {
@@ -28,6 +28,16 @@ export class CalendarService {
     const timeMinutes = parseInt(timeSplitted[1], 10);
     const seconds = timeHours * 3600 + timeMinutes * 60;
     return seconds;
+  }
+
+  public localDateToISOString(date: Date) {
+    const timezone = date.getTimezoneOffset() * 60 * 1000;
+    const tLocal = new Date(date.getTime() - (timezone > 0 ? -timezone : timezone));
+    return tLocal.toISOString().slice(0, 19);
+  }
+
+  public ISOtoLocalDate(date: string) {
+    return new Date(date);
   }
 
   public areTimesFollowing(time1, time2) {
@@ -58,6 +68,9 @@ export class CalendarService {
         minTime = day.endTime;
       }
     }
+    if (workingHoursCalendar.length === 0) {
+      return { workingHours: workingHoursCalendar, minTime: minTime, maxTime: maxTime };
+    }
     return { workingHours: workingHoursCalendar, minTime: maxTime, maxTime: minTime };
   }
 
@@ -65,7 +78,10 @@ export class CalendarService {
     const dayNames: string[] = ['Niedz.', 'Pon.' , 'Wt.', 'Śr.', 'Czw.', 'Pt.', 'Sob.'];
     let workingDays = '';
     for (const day of workingHours) {
-      workingDays = workingDays.concat(dayNames[day.day], ' ', day.startTime, ' - ', day.endTime, ' ');
+      workingDays = workingDays.concat(dayNames[day.day], ' ', day.startTime.slice(0, 5), ' - ', day.endTime.slice(0, 5), ' ');
+    }
+    if (workingDays.length === 0) {
+      return 'Dowolne';
     }
     return workingDays;
   }
@@ -93,11 +109,17 @@ export class CalendarService {
   }
 
   public isDateDayWorkingDay(date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return true;
+    }
     const dayNumber = date.getDay();
     return workingHours.some(x => x.day === dayNumber);
   }
 
   public getDateDayStartTime(date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return '00:00';
+    }
     if (this.isDateDayWorkingDay(date, workingHours)) {
       const dayNumber = date.getDay();
       const days = workingHours.filter(x => x.day === dayNumber);
@@ -113,6 +135,9 @@ export class CalendarService {
   }
 
   public getDateDayEndTime(date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return '24:00';
+    }
     if (this.isDateDayWorkingDay(date, workingHours)) {
       const dayNumber = date.getDay();
       const days = workingHours.filter(x => x.day === dayNumber);
@@ -128,6 +153,9 @@ export class CalendarService {
   }
 
   public isDateWithinWorkingHours(date: Date, workingHours: WorkingHours[]) {
+    if (workingHours.length === 0) {
+      return true;
+    }
     if (!this.isDateDayWorkingDay(date, workingHours)) {
       return false;
     }
@@ -142,49 +170,39 @@ export class CalendarService {
     return true;
   }
 
+  public workingHoursToAPIFormat(workingHours: WorkingHours[]) {
+    const workingHoursAPIFormat = [];
+    for (const workingDay of workingHours) {
+      workingHoursAPIFormat.push({day: workingDay.day, start_time: workingDay.startTime, end_time: workingDay.endTime});
+    }
+    return workingHoursAPIFormat;
+  }
+
+  public workingHoursFromAPIFormat(workingHoursAPIFormat) {
+    const workingHours: WorkingHours[] = [];
+    if (workingHoursAPIFormat) {
+      for (const workingDay of workingHoursAPIFormat) {
+        workingHours.push(new WorkingHours(workingDay.day, workingDay.start_time, workingDay.end_time));
+      }
+    }
+    return workingHours;
+  }
+
   public driveToEvent(drive: Drive) {
-    const eventTitle = drive.isAccepted ? 'Termin zarezerwowany' : 'Termin oczekujący';
-    const eventColor = drive.isAccepted ? '#ff8484' : '#c5ff68';
+    let eventTitle = 'Termin';
+    let eventColor = '#ff8484';
+    if (drive.isFinalized) {
+      eventTitle = '[Zrealizowane] Termin zarezerwowany';
+      eventColor = '#c5ff68';
+    } else {
+      eventTitle = drive.isApproved ? 'Termin zarezerwowany' : 'Termin oczekujący';
+      eventColor = drive.isApproved ? '#ff8484' : '#fff700';
+    }
     return {id: drive.id, title: eventTitle,
       start: drive.startDate, end: drive.endDate, color: eventColor};
   }
 
-  public drivesToEvents(drives: Drive[]) {
+  public drivesToEvents(drives) {
     return drives.map(x => this.driveToEvent(x));
-  }
-
-  public areFormWorkingHoursCorrect(prefix, nondefaultHours: boolean, controls) {
-    if (nondefaultHours) {
-      for (const day of controls[`${prefix}WorkingDays`].value) {
-        const time1 = controls[`${prefix}WorkingHoursFrom${day}`].value;
-        const time2 = controls[`${prefix}WorkingHoursTo${day}`].value;
-        if (!this.areTimesFollowing(time1, time2)) {
-          return false;
-        }
-      }
-    } else {
-      const time1 = controls[`${prefix}WorkingHoursFrom`].value;
-      const time2 = controls[`${prefix}WorkingHoursTo`].value;
-      return this.areTimesFollowing(time1, time2);
-    }
-    return true;
-  }
-
-  public getFormWorkingHours(prefix, nondefaultHours: boolean, controls) {
-    const workingHours: WorkingHours[] = [];
-    if (nondefaultHours) {
-      for (const day of controls[`${prefix}WorkingDays`].value) {
-        const from = controls[`${prefix}WorkingHoursFrom${day}`].value;
-        const to = controls[`${prefix}WorkingHoursTo${day}`].value;
-        workingHours.push(new WorkingHours(day, from, to));
-      }
-    } else {
-      for (let i = 1; i < 6; i++) {
-        const from = controls[`${prefix}WorkingHoursFrom`].value;
-        const to = controls[`${prefix}WorkingHoursTo`].value;
-        workingHours.push(new WorkingHours(i, from, to));
-      }
-    }
-    return workingHours;
   }
 }

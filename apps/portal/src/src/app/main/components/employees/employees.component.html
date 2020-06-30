@@ -1,12 +1,10 @@
-<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
-  <div class="container-fluid">
-    <div class="header-body">
-      <button class="btn btn-primary" type="button">Dodaj pracownika</button>
-    </div>
-  </div>
-</div>
+<app-page-header
+  [addBtnPermissions]="STAFF_PERMISSIONS"
+  [addBtnRedirectPath]="['/' + APP_ROUTES.addEmployee]"
+  [addBtnText]="'Dodaj pracownika'"
+></app-page-header>
 <div class="container-fluid mt--5">
   <div class="card shadow">
-    <app-table [title]="'Lista pracowników'" [data]=employeesTable></app-table>
+    <app-extended-table [title]="'Lista pracowników'" [data]=employeesTable></app-extended-table>
   </div>
 </div>

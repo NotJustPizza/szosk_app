@@ -3,13 +3,13 @@ import { TableDataService } from 'src/app/shared/services/table-data.service';
 import {ExtendedTable} from '../../../shared/models/table/extended-table';
 import {TableButton} from '../../../shared/models/table/table-button';
 import {StudentsService} from './services/students.services';
-import {Student} from './models/student';
-import {StudentProfile} from './models/studentProfile';
+import {Student} from '../../../shared/models/users/student';
 import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
-import {UserOrganisation} from '../../../shared/models/users/user-organisation-model';
 import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
 import {AlertService} from '../../../shared/services/alert.service';
 import {Router} from '@angular/router';
+import {UsersService} from '../../../shared/services/users/users.service';
+import {tap} from 'rxjs/operators';
 
 @Component({
   selector: 'app-students',
@@ -20,56 +20,62 @@ export class StudentsComponent implements OnInit {
   studentsTable: ExtendedTable;
   STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   APP_ROUTES = APP_ROUTES;
-  studentProfiles: StudentProfile[] = [];
-  studentOrganisations: UserOrganisation[] = [];
   students: Student[] = [];
+  private componentsToLoad = 3;
+  private componentsLoaded = 0;
 
   constructor(private dataService: TableDataService, private studentsService: StudentsService,
-    private router: Router, private alertService: AlertService) { }
+    private usersService: UsersService, private router: Router, private alertService: AlertService) {}
 
   ngOnInit() {
-    this.initTableData();
+    this.initStudents().subscribe((students) => {
+      for (const student of students) {
+        const currentUser = this.usersService.getUserFromResponse(student);
+        const currentStudent = new Student(
+          currentUser,
+          null,
+          null,
+          null
+        );
+        this.students.push(currentStudent);
+      }
+      this.onLoaded();
+      this.initStudentProfiles();
+      this.initUserOrganisations();
+    });
+  }
+
+  private onLoaded() {
+    this.componentsLoaded += 1;
+    if (this.componentsLoaded === this.componentsToLoad) {
+      this.initTable();
+    }
+  }
+
+  initStudents() {
+    return this.studentsService.getStudents().pipe(tap(data => {}));
   }
 
   initStudentProfiles() {
     this.studentsService.getStudentProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
-        const currentProfile = this.studentsService.getStudentProfileFromResponse(profile);
-        this.studentProfiles.push(currentProfile);
+        const currentProfile = this.usersService.getStudentProfileFromResponse(profile);
+        this.students.find(student => student.user.id === currentProfile.userId).profile = currentProfile;
       }
-      this.initStudentOrganisations();
-   });
+      this.onLoaded();
+    });
   }
 
-  initStudentOrganisations() {
-    this.studentsService.getStudentUserOrganisations().subscribe((studentOrganisations) => {
-      for (const studentOrganisation of studentOrganisations) {
-        const currentOrganisation = this.studentsService.getUserOrganisationFromResponse(studentOrganisation);
-        this.studentOrganisations.push(currentOrganisation);
+  initUserOrganisations() {
+    this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
+      for (const userOrganisation of userOrganisationsResponse) {
+        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
+        if (this.students.some(x => x.user.id === currentOrganisation.userId)) {
+          this.students.find(student => student.user.id === currentOrganisation.userId).userOrganisation = currentOrganisation;
+        }
       }
-      this.initStudents();
-   });
-  }
-
-  initStudents() {
-    this.studentsService.getStudents().subscribe((students) => {
-      for (const student of students) {
-        const currentProfile = this.studentProfiles.find(profile => profile.userId === student.uuid);
-        const currentOrganisation = this.studentOrganisations.find(organisation => organisation.userId === student.uuid);
-        const currentUser = this.studentsService.getUserFromResponse(student);
-        const currentStudent = new Student(
-          currentUser,
-          currentProfile,
-          currentOrganisation
-        );
-        this.students.push(currentStudent);
-      }
-      this.initTable();
-   });
-  }
-
-  initTableData() {
-    this.initStudentProfiles();
+      this.onLoaded();
+    });
   }
 
   initTable() {
@@ -91,7 +97,7 @@ export class StudentsComponent implements OnInit {
       'Telefon',
       'Aktywny',
     ];
-    const rows: string[][] = [];
+    const rows: any[][] = [];
     const elementButtons: TableButton[][] = [];
     let rowIndex = 0;
     for (const student of this.students) {
@@ -103,25 +109,24 @@ export class StudentsComponent implements OnInit {
       rows[rowIndex].push(student.userOrganisation.driveHours + '/' + student.userOrganisation.driveHoursLimit + ' godzin');
       rows[rowIndex].push(student.user.email);
       rows[rowIndex].push(student.user.phone);
-      rows[rowIndex].push(student.user.isActive ? 'Tak' : 'Nie');
-      elementButtons[rowIndex].push(new TableButton('edit', student.user.id, '', this.studentEdit.bind(this)));
       if (!student.user.isActive) {
-        elementButtons[rowIndex].push(new TableButton('button', student.user.id, 'Aktywuj', this.studentActivate.bind(this)));
+        rows[rowIndex].push(new TableButton('unchecked', student.user.id, 'Nie', this.studentActivate.bind(this)));
       } else {
-        elementButtons[rowIndex].push(new TableButton('button', student.user.id, 'Dezaktywuj', this.studentDeactivate.bind(this)));
+        rows[rowIndex].push(new TableButton('checked', student.user.id, 'Tak', this.studentDeactivate.bind(this)));
       }
+      elementButtons[rowIndex].push(new TableButton('edit', student.user.id, '', this.studentEdit.bind(this)));
       rowIndex = rowIndex + 1;
     }
     this.studentsTable = new ExtendedTable(headers, rows, filters, elementButtons);
   }
 
-    studentEdit(studentId, event) {
-      this.router.navigate(['/' + APP_ROUTES.editStudent + `/${studentId}`]);
-    }
+  studentEdit(studentId, event) {
+    this.router.navigate(['/' + APP_ROUTES.editStudent + `/${studentId}`]);
+  }
 
-    studentActivate(studentId, event) {
-      const user = this.students.find(student => student.user.id === studentId).user;
-      this.studentsService.activateStudent(user).subscribe(response => {
+  studentActivate(studentId, event) {
+    const user = this.students.find(student => student.user.id === studentId).user;
+    this.usersService.activateUser(user).subscribe(response => {
         user.isActive = true;
         this.initTable();
         this.alertService.success(`Aktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
@@ -129,11 +134,11 @@ export class StudentsComponent implements OnInit {
       error => {
         this.alertService.error(`Błąd podczas aktywacji konta ${user.name} ${user.surname}`, autoCloseOptions);
       });
-    }
+  }
 
-    studentDeactivate(studentId, event) {
-      const user = this.students.find(student => student.user.id === studentId).user;
-      this.studentsService.deactivateStudent(user).subscribe(response => {
+  studentDeactivate(studentId, event) {
+    const user = this.students.find(student => student.user.id === studentId).user;
+    this.usersService.deactivateUser(user).subscribe(response => {
         user.isActive = false;
         this.initTable();
         this.alertService.success(`Dezaktywowano konto ${user.name} ${user.surname}`, autoCloseOptions);
@@ -141,6 +146,5 @@ export class StudentsComponent implements OnInit {
       error => {
         this.alertService.error(`Błąd podczas dezaktywacji konta ${user.name} ${user.surname}`, autoCloseOptions);
       });
-    }
-
+  }
 }

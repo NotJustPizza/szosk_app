@@ -6,9 +6,9 @@ from apps.instructors.models import InstructorProfile
 
 class Category(BaseModel):
     name = models.CharField(max_length=4, unique=True)
-    instructors = models.ManyToManyField(InstructorProfile, through='InstructorCategory')
-    organisations = models.ManyToManyField(Organisation, through='OrganisationCategory')
-    trailers = models.ManyToManyField('vehicles.Trailer', through='TrailerCategories')
+    instructors = models.ManyToManyField(InstructorProfile, through='InstructorCategory', related_name='categories')
+    organisations = models.ManyToManyField(Organisation, through='OrganisationCategory', related_name='categories')
+    trailers = models.ManyToManyField('vehicles.Trailer', through='TrailerCategories', related_name='categories')
     is_active = models.BooleanField(default=True)
 
 

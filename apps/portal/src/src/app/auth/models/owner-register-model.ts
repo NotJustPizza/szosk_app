@@ -3,7 +3,6 @@ import {LocationModel} from '../../shared/models/users/location-model';
 import {WorkingHours} from '../../shared/models/users/working-hours';
 
 export class OwnerRegisterModel extends BaseRegisterModel {
-  workingHours: WorkingHours[];
   organisation: {
     name: string,
     defaultBilling: number,
@@ -18,17 +17,15 @@ export class OwnerRegisterModel extends BaseRegisterModel {
   public constructor(model: BaseRegisterModel, organisationName, defaultBilling,
     organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
     organisationAddressCity, organisationAddressCode, organisationEmail, organisationPhone,
-    organisationNip, organisationCategories, organisationWorkingHours, ownerWorkingHours) {
+    organisationNip, organisationCategories, organisationWorkingHours) {
     super();
     this.id = model.id;
     this.password = model.password;
     this.name = model.name;
     this.surname = model.surname;
     this.pesel = model.pesel;
-    this.location = model.location;
     this.email = model.email;
     this.phone = model.phone;
-    this.workingHours = ownerWorkingHours;
     this.organisation = {
       name: organisationName,
       defaultBilling: defaultBilling,
@@ -36,7 +33,7 @@ export class OwnerRegisterModel extends BaseRegisterModel {
                 organisationAddressCity, organisationAddressCode),
       email: organisationEmail,
       phone: organisationPhone,
-      nip: organisationNip,
+      nip: organisationNip.replace('-', '').replace(' ', ''),
       categories: organisationCategories,
       workingHours: organisationWorkingHours
     };

@@ -6,6 +6,25 @@
   <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
   <app-user-register></app-user-register>
   <app-student-register></app-student-register>
+  <div class="form-group">
+    <div class="custom-control custom-checkbox">
+      <input
+      [checked]="includeAddress"
+      (change)="includeAddress = !includeAddress"
+      id="includeAddressCheckbox"
+      class="custom-control-input"
+      type="checkbox"
+      />
+      <label
+        class="custom-control-label"
+        for="includeAddressCheckbox"
+        >Adres</label
+        >
+    </div>
+  </div>
+  <div class="form-group" *ngIf="includeAddress">
+    <app-user-location></app-user-location>
+  </div>
   <div
     *ngIf="invalidCredentials && responseErrorMessage"
     class="alert alert-danger validation-error"

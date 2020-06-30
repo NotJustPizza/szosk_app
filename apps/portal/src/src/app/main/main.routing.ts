@@ -15,6 +15,8 @@ import {AddEditStudentComponent} from './components/students/components/add-edit
 import { LecturesComponent } from './components/students-groups/components/lectures/lectures.component';
 import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
 import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
+import {AddEditEmployeeComponent} from './components/employees/components/add-edit-employee/add-edit-employee.component';
+import {AddEditDriveComponent} from './components/drives/components/add-edit-drive/add-edit-drive.component';
 import { AddEditVehicleComponent } from './components/vehicles/components/add-edit-vehicle/add-edit-vehicle.component';
 
 export const MainRoutes: Routes = [
@@ -25,11 +27,15 @@ export const MainRoutes: Routes = [
   { path: APP_ROUTES.students,     component: StudentsComponent },
   { path: `${APP_ROUTES.addStudent}`,   component: AddEditStudentComponent },
   { path: `${APP_ROUTES.editStudent}/:id`,   component: AddEditStudentComponent },
-  { path: APP_ROUTES.emlpoyees,    component: EmployeesComponent },
+  { path: APP_ROUTES.employees,    component: EmployeesComponent },
+  { path: `${APP_ROUTES.addEmployee}`,   component: AddEditEmployeeComponent },
+  { path: `${APP_ROUTES.editEmployee}/:id`,   component: AddEditEmployeeComponent },
   { path: APP_ROUTES.vehicles,     component: VehiclesComponent },
   { path: APP_ROUTES.addVehicle,     component: AddEditVehicleComponent },
   { path: `${APP_ROUTES.editVehicle}/:id`,     component: AddEditVehicleComponent },
   { path: APP_ROUTES.drives,       component: DrivesComponent },
+  { path: `${APP_ROUTES.addDrive}`,   component: AddEditDriveComponent },
+  { path: `${APP_ROUTES.editDrive}/:id`,   component: AddEditDriveComponent },
   { path: APP_ROUTES.addingDrives, component: DriveListComponent },
   { path: APP_ROUTES.payments,     component: PaymentsComponent },
   { path: APP_ROUTES.lectures,     component: LecturesComponent },

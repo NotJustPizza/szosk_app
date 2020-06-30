@@ -1,0 +1,128 @@
+<form role="form" [formGroup]="workingHoursForm">
+   <div class="row">
+    <div class="col">
+      <div class="form-group">
+        <label>Godziny pracy</label>
+      </div>
+    </div>
+    <div class="col">
+      <div class="form-group">
+        <div class="custom-control custom-checkbox">
+          <input
+            [checked]="formControls[formName+'nondefaultWorkingHoursCheckbox'].value"
+          (change)="nondefaultWorkingHoursChange($event.target.checked)"
+          id="{{formName}}nondefaultWorkingHoursCheckbox"
+          class="custom-control-input"
+          type="checkbox"
+          />
+          <label
+            class="custom-control-label"
+            for="{{formName}}nondefaultWorkingHoursCheckbox"
+            >Niestandardowe godziny pracy</label
+            >
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="form-group" *ngIf="nondefaultWorkingHours()">
+    <div class="form-group">
+      <label>Dni pracy</label>
+      <ng-select
+      formControlName="{{formName}}workingDays"
+      [items]="days"
+      [multiple]="true"
+      bindLabel="name"
+      [selectableGroup]="true"
+      [selectableGroupAsModel]="false"
+      [closeOnSelect]="false"
+      notFoundText="Nie znaleziono"
+      bindValue="id"
+      [closeOnSelect]="true"
+      (change)="onWorkingDaysChange()"
+      >
+      <ng-template
+        ng-optgroup-tmp
+        let-item="item"
+        let-item$="item$"
+        let-index="index"
+        >
+        <input
+          id="item-{{ index }}"
+          type="checkbox"
+          formControlName="prodCode"
+          />
+        {{ item.name | uppercase }}
+      </ng-template>
+      </ng-select>
+      <app-validation
+      [control]="formControls[formName+'workingDays'].value"
+      [submit]="submit"
+      [requiredMessage]="'Wybierz co najmniej jeden dzień'"
+      >
+      </app-validation>
+    </div>
+    <span *ngFor="let day of formControls[formName+'workingDays'].value">
+      <div class="row">
+        <div class="col">
+          <label>{{calendarService.getDayName(day)}}</label>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <label>od</label>
+            <input
+              type="time"
+              formControlName="{{formName}}workingHoursFrom{{day}}"
+              />
+          </div>
+        </div>
+        <div class="col">
+          <div class="form-group">
+            <label>do </label>
+            <input
+              type="time"
+              formControlName="{{formName}}workingHoursTo{{day}}"
+              />
+          </div>
+        </div>
+      </div>
+    </span>
+  </div>
+  <div class="form-group" *ngIf="!nondefaultWorkingHours()">
+    <div class="row">
+      <div class="col">
+        <label>Poniedziałek - piątek</label>
+      </div>
+      <div class="col">
+        <div class="form-group">
+          <label>od</label>
+          <input
+            type="time"
+            formControlName="{{formName}}workingHoursFrom"
+            />
+          <app-validation
+          [control]="formControls[formName+'workingHoursFrom']"
+          [submit]="submit"
+          [requiredMessage]="'Godziny pracy są wymagane'"
+          >
+          </app-validation>
+        </div>
+      </div>
+      <div class="col">
+        <div class="form-group">
+          <label>do </label>
+          <input
+            type="time"
+            formControlName="{{formName}}workingHoursTo"
+            />
+          <app-validation
+          [control]="formControls[formName+'workingHoursTo']"
+          [submit]="submit"
+          [requiredMessage]="'Godziny pracy są wymagane'"
+          >
+          </app-validation>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="this.submit && !areHoursCorrect()" class="alert alert-danger validation-error">Godziny od nie mogą być takie same lub późniejsze niż godziny do.</div>
+</form>

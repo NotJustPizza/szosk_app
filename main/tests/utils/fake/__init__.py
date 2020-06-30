@@ -11,10 +11,11 @@ from .providers import (
     PasswordProvider,
     CategoryProvider,
     InstructorProvider,
-    StudentProvider
+    StudentProvider,
+    WorkDayProvider
 )
 
-Faker.seed(0)
+Faker.seed(777)
 
 fake = Faker()
 # Base providers
@@ -32,3 +33,4 @@ fake.add_provider(CategoryProvider)
 fake.add_provider(SsnProvider)
 fake.add_provider(InstructorProvider)
 fake.add_provider(StudentProvider)
+fake.add_provider(WorkDayProvider)

@@ -5,6 +5,31 @@ export class ApiResponseHandlingService {
   constructor() {}
 
   private errorsMap;
+  private fieldNamesMap = {
+      'name': 'Imię',
+      'surname': 'Nazwisko',
+      'pesel': 'Pesel',
+      'email': 'Email',
+      'phone': 'Numer telefonu',
+      'pkk': 'PKK',
+      'irn': 'Numer uprawnień instruktora',
+      'categories': 'Kategorie',
+      'position': 'Stanowisko',
+      'work_days': 'Dni pracy',
+      'organisation_name': 'Nazwa ośrodka',
+      'organisation_default_billing': 'Domyślna cena kursu (w zł)',
+      'organisation_nip': 'NIP',
+      'organisation_email': 'Email ośrodka',
+      'organisation_phone': 'Numer telefonu ośrodka',
+      'organisation_categories': 'Kategorie ośrodka',
+      'organisation_primary_location_address1': 'Ulica w adresie ośrodka',
+      'organisation_primary_location_address2': 'Numer w adresie ośrodka',
+      'organisation_primary_location_zip_code': 'Kod pocztowy w adresie ośrodka',
+      'organisation_primary_location_voivodeship': 'Województwo w adresie ośrodka',
+      'organisation_primary_location_city': 'Miasto w adresie ośrodka',
+      'organisation_work_days': 'Dni pracy ośrodka',
+      'detail': '',
+    };
 
   getAllFieldsErrors(fields) {
     const result = {};
@@ -34,7 +59,7 @@ export class ApiResponseHandlingService {
     return result;
 }
 
-  public getErrorMessage(fieldNamesMap, fields) {
+  public getErrorMessage(fields) {
     this.errorsMap = {
       'exists': {'message': 'Dane są już używane: ', 'fields': []},
       'blank': {'message': 'Wypełnij puste pola: ', 'fields': []},
@@ -47,7 +72,7 @@ export class ApiResponseHandlingService {
     // tslint:disable-next-line: forin
     for (const fieldKey in fieldsErrors) {
       const error = fieldsErrors[fieldKey];
-      const fieldName = fieldKey in fieldNamesMap ? fieldNamesMap[fieldKey] : fieldKey;
+      const fieldName = fieldKey in this.fieldNamesMap ? this.fieldNamesMap[fieldKey] : fieldKey;
       for (const errorKey in this.errorsMap) {
         if (error.includes(errorKey)) {
           if (errorKey === 'no more than' || errorKey === 'at least') {
@@ -60,7 +85,7 @@ export class ApiResponseHandlingService {
       }
     }
     let errorMessage = '';
-    // tslint:disable-next-line: forin
+    // tslint:disable-next-line:forin
     for (const errorKey in this.errorsMap) {
       const key = this.errorsMap[errorKey];
       if (key.fields.length > 0) {

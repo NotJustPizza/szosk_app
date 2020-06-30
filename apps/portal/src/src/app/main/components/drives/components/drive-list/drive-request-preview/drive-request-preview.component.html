@@ -5,34 +5,40 @@
     class="close"
     aria-label="Close"
     (click)="activeModal.dismiss()"
-  >
-    <span aria-hidden="true">&times;</span>
+    >
+  <span aria-hidden="true">&times;</span>
   </button>
 </div>
 <div class="modal-body">
-  <p>Instruktor: {{ drive.instructor.firstName }} {{ drive.instructor.lastName }}</p>
+  <p>Instruktor: {{ instructor.user.name }} {{ instructor.user.surname }}</p>
   <p>Godziny muszą mieścić się w przedziale: {{ minTime }} - {{ maxTime }}</p>
-  <p>Data rozpoczęcia: {{ drive.startDateTimeString() }}
+  <p>Data rozpoczęcia: {{ startDateTimeString() }}
     <input
-      type="time"
-      [(ngModel)]="startTime" (ngMin)="minTime" (ngMax)="maxTime" (change)="onStartTimeChange()"
+    type="time"
+    [(ngModel)]="startTime" (ngMin)="minTime" (ngMax)="maxTime" (change)="onStartTimeChange()"
     />
   </p>
-  <p>Czas trwania:
+  <p>
+    Czas trwania:
     <select [(ngModel)]="selectedDuration" (change)="onSelectedDurationChange()">
-      <option *ngFor="let duration of durations">
-         {{duration}}
-      </option>
-   </select> godzin(y)
+    <option *ngFor="let duration of durations">
+      {{duration}}
+    </option>
+    </select> godzin(y)
   </p>
-  <p>Data zakończenia: {{ drive.endDateTimeString() }}</p>
+  <p>Data zakończenia: {{ endDateTimeString() }}</p>
   <p>Kategoria:
     <select [(ngModel)]="selectedCategory">
-      <option *ngFor="let category of categories">
-         {{category}}
-      </option>
+    <option *ngFor="let category of categories" [ngValue]="category">
+    {{drivesService.getCategoryName(category, allCategories).name}}
+    </option>
     </select>
   </p>
+  <div *ngIf=" responseErrorMessage"
+    class="alert alert-danger validation-error"
+    >
+    {{ responseErrorMessage }}
+  </div>
 </div>
 <div class="modal-footer">
   <button
@@ -40,14 +46,14 @@
     type="button"
     class="btn btn-secondary"
     data-dismiss="modal"
-  >
-    Zamknij
+    >
+  Zamknij
   </button>
   <button
     (click)="confirm()"
     type="button"
     class="btn btn-primary"
-  >
-    Zarezerwuj termin
+    >
+  Zarezerwuj termin
   </button>
 </div>

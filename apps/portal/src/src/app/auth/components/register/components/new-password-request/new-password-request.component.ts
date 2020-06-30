@@ -40,18 +40,11 @@ export class NewPasswordRequestComponent implements OnInit {
   initForm() {
     this.newPasswordRequestForm = this.formBuilder.group({
       emailOrPesel: ['', [Validators.required, ValidateEmailOrPesel]],
-      captcha: [null, Validators.required]
     });
   }
 
   showErrorMessage(fields) {
-    const fieldNamesMap = {
-      'pesel': 'Pesel',
-      'email': 'Email',
-      'error': 'Email lub pesel',
-      'detail': '',
-    };
-    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
+    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fields);
   }
 
   onSubmit() {

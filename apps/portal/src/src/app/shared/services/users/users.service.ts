@@ -2,10 +2,16 @@ import { Injectable } from '@angular/core';
 import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
-import {RequestsService} from "../requests/requests.service";
-import {User} from "../../models/users/user-model";
-import {StudentProfile} from "../../../main/components/students/models/studentProfile";
-import {UserOrganisation} from "../../models/users/user-organisation-model";
+import {RequestsService} from '../requests/requests.service';
+import {User} from '../../models/users/user-model';
+import {StudentProfile} from '../../models/users/studentProfile';
+import {UserOrganisation} from '../../models/users/user-organisation-model';
+import {UserLocation} from '../../models/users/user-locations';
+import {InstructorProfile} from '../../models/users/instructor-profile';
+import {EmployeeProfile} from '../../models/users/employee-profile';
+import {tap} from "rxjs/operators";
+import {CalendarService} from "../calendar-service";
+import {WorkingHours} from "../../models/users/working-hours";
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +22,7 @@ export class UsersService {
   constructor(
     private http: HttpClient,
     private requestsService: RequestsService,
+    private calendarService: CalendarService,
     private authService: AuthService,
     private location: PlatformLocation) {
      this.backendUrl = (this.location as any).location.origin;
@@ -42,8 +49,16 @@ export class UsersService {
     ];
   }
 
+  public getActiveOrganisation() {
+    return this.authService.getCurrentOrganisation().uuid;
+  }
+
+  public getActiveUser() {
+    return this.authService.currentUser;
+  }
+
   public getUsersFromActiveOrganisationWithFilters(filters: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
@@ -58,8 +73,19 @@ export class UsersService {
     return this.requestsService.getRequestAuthenticated(url);
   }
 
+  public getUserProfileFromActiveOrganisationByProfileId(profileId: string, profileName: string) {
+    const organisationId = this.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/profiles/${profileName}/${profileId}?organisation=${organisationId}`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
   public getUsersFromActiveOrganisation() {
     return this.getUsersFromActiveOrganisationWithFilters('');
+  }
+
+  public getUserLocationsByUserId(userId: string) {
+    const url = `${this.backendUrl}/api/v1/users/${userId}/locations/`;
+    return this.requestsService.getRequestAuthenticated(url);
   }
 
   public updateUser(updatedUser: User) {
@@ -97,20 +123,94 @@ export class UsersService {
     return this.requestsService.postRequestAuthenticated(url, body);
   }
 
-  public createUserOrganisationForActiveOrganisation(userId: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+  public createInstructorProfile(profile: InstructorProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/instructors/`;
+    const body = {
+      employee: profile.userId,
+      irn: profile.irn,
+      categories: profile.categories
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createEmployeeProfile(profile: EmployeeProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/employees/`;
+    const body = {
+      user: profile.userId,
+      position: profile.position
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createUserOrganisationForActiveOrganisation(userId: string, workingHours: WorkingHours[]) {
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/user-organisations/`;
     const body = {
       organisation: organisationId,
-      user: userId
+      user: userId,
+      work_days: this.calendarService.workingHoursToAPIFormat(workingHours)
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public createUserLocation(userLocation: UserLocation) {
+    const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/`;
+    const body = {
+      address1: userLocation.address1,
+      address2: userLocation.address2,
+      zip_code: userLocation.zipCode,
+      voivodeship: userLocation.voivodeship,
+      city: userLocation.city
     };
     return this.requestsService.postRequestAuthenticated(url, body);
   }
 
   public updateStudentProfile(updatedProfile: StudentProfile) {
-    const url = `${this.backendUrl}/api/v1/profiles/students/${updatedProfile.id}/`;
+    const url = `${this.backendUrl}/api/v1/profiles/students/${updatedProfile.userId}/`;
     const body = {
+      user: updatedProfile.userId,
       pkk: updatedProfile.pkk
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateInstructorProfile(updatedProfile: InstructorProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/instructors/${updatedProfile.userId}/`;
+    const body = {
+      employee: updatedProfile.userId,
+      irn: updatedProfile.irn,
+      categories: updatedProfile.categories
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateEmployeeProfile(updatedProfile: EmployeeProfile) {
+    const url = `${this.backendUrl}/api/v1/profiles/employees/${updatedProfile.userId}/`;
+    const body = {
+      user: updatedProfile.userId,
+      position: updatedProfile.position
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateUserLocation(userLocation: UserLocation) {
+    const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/${userLocation.id}/`;
+    const body = {
+      address1: userLocation.address1,
+      address2: userLocation.address2,
+      zip_code: userLocation.zipCode,
+      voivodeship: userLocation.voivodeship,
+      city: userLocation.city
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
+  public updateUserOrganisation(updatedUserOrganisation: UserOrganisation) {
+    const url = `${this.backendUrl}/api/v1/user-organisations/${updatedUserOrganisation.id}/`;
+    const body = {
+      organisation: updatedUserOrganisation.organisationId,
+      user: updatedUserOrganisation.userId,
+      work_days: this.calendarService.workingHoursToAPIFormat(updatedUserOrganisation.workingHours)
     };
     return this.requestsService.putRequestAuthenticated(url, body);
   }
@@ -128,7 +228,7 @@ export class UsersService {
   }
 
   public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
@@ -138,7 +238,7 @@ export class UsersService {
   }
 
   public getUserOrganisationsFromActiveOrganisationWithFilters(filters: string) {
-    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${organisationId}`.concat('&', filters);
     return this.requestsService.getRequestAuthenticated(url);
   }
@@ -149,6 +249,12 @@ export class UsersService {
 
   public getUserOrganisationsFromActiveOrganisation() {
     return this.getUserOrganisationsFromActiveOrganisationWithFilters('');
+  }
+
+  public getInstructorCategoriesFromActiveOrganisation(instructorId: string) {
+    const organisationId = this.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/categories/?instructor=${instructorId}&organisation=${organisationId}`;
+    return this.requestsService.getRequestAuthenticated(url);
   }
 
   public getUserFromResponse(response) {
@@ -162,8 +268,16 @@ export class UsersService {
       response.is_active,
       response.student_profile,
       response.employee_profile,
-      response.instructor_profile,
+      response.instructor_profile
     );
+  }
+
+  public getUsersFromResponse(response) {
+    const users: User[] = [];
+    for (const user of response) {
+        users.push(this.getUserFromResponse(user));
+    }
+    return users;
   }
 
   public getUserOrganisationFromResponse(response) {
@@ -178,13 +292,69 @@ export class UsersService {
       response.is_active,
       response.drive_hours,
       response.drive_hours_limit,
+      this.calendarService.workingHoursFromAPIFormat(response.work_days)
     );
   }
+
+  public getUserOrganisationsFromUserOrganisationsResponse(response) {
+    const userOrganisations: UserOrganisation[] = [];
+    for (const userOrganisation of response) {
+        userOrganisations.push(this.getUserOrganisationFromResponse(userOrganisation));
+    }
+    return userOrganisations;
+  }
+
+  public getUserOrganisationFromUserOrganisationsResponse(response) {
+    for (const userOrganisation of response) {
+        if (!userOrganisation.uuid) {
+          continue;
+        }
+        return this.getUserOrganisationFromResponse(userOrganisation);
+    }
+  }
+
   public getStudentProfileFromResponse(response) {
     return new StudentProfile(
-      response.uuid,
       response.user,
       response.pkk
     );
+  }
+
+  public getEmployeeProfileFromResponse(response) {
+    return new EmployeeProfile(
+      response.user,
+      response.position
+    );
+  }
+
+  public getInstructorProfileFromResponse(response) {
+    return new InstructorProfile(
+      response.employee,
+      response.irn,
+      response.categories
+    );
+  }
+
+  public getUserPrimaryLocationFromResponse(response) {
+    for (const location of response) {
+        if (!location.uuid) {
+          return null;
+        }
+        if (!location.is_primary) {
+          continue;
+        }
+        return new UserLocation(
+          location.uuid,
+          location.address1,
+          location.address2,
+          location.zip_code,
+          location.voivodeship,
+          location.city,
+          location.country,
+          location.is_primary,
+          location.user,
+          location.organisation
+        );
+    }
   }
 }

@@ -1,0 +1,83 @@
+from dateutil import tz
+from rest_framework import status
+from main.settings import TIME_ZONE
+from main.tests.utils.cases import ViewSetTestCase
+from apps.lectures.models import Lecture, LectureAttendance
+
+
+# TODO: Add Trailers to tests
+class LectureViewSetTestCase(ViewSetTestCase):
+    def setUp(self):
+        super().setUp()
+        self.superuser, _ = self.create_superuser()
+        self.student = self.create_student()
+        self.instructor = self.create_instructor()
+        self.organisation = self.create_organisation()
+        self.group = self.create_lecture_group(organisation=self.organisation)
+
+    def test_create_lecture(self):
+        resp, lecture = self.post_request_with_object_asserts(
+            f'/api/v1/lectures/',
+            Lecture,
+            data={
+                'name': self.fake.text(max_nb_chars=20),
+                'group': self.group.uuid,
+                'instructor': self.instructor.uuid,
+                'attendants': [
+                    self.student.uuid
+                ],
+                'start_date': self.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
+                'end_date': self.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
+                'is_finalized': False
+            },
+            skip_asserts=['attendants'],
+            auth_user=self.superuser
+        )
+        self.assertEqual(resp.data['attendants'][0], lecture.attendants.first().uuid)
+
+    def test_list_lectures(self, filters=None, auth_user=None):
+        # We always need at least on lecture
+        lecture = self.create_lecture(
+            group=self.group,
+            instructor=self.instructor
+        )
+
+        if auth_user is None:
+            auth_user = self.superuser
+
+        if filters is not None:
+            # We add second lecture to check if filter works
+            lecture = self.create_lecture(**filters)
+
+        self.create_lecture_attendance(lecture, self.student)
+
+        resp = self.get_request(f'/api/v1/lectures/{self.create_filters_query(filters)}', auth_user=auth_user)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
+        # TODO: Make each test remove tested property and check if there is no left at the end of test
+        self.assertEqual(resp.data[0]['uuid'], lecture.uuid)
+        self.assertEqual(resp.data[0]['group'], lecture.group.uuid)
+        self.assertEqual(resp.data[0]['instructor'], lecture.instructor.uuid)
+        self.assertEqual(resp.data[0]['attendants'][0], self.student.uuid)
+        self.assertEqual(resp.data[0]['start_date'], lecture.formatted_date('start_date'))
+        self.assertEqual(resp.data[0]['end_date'], lecture.formatted_date('end_date'))
+        self.assertEqual(resp.data[0]['is_finalized'], lecture.is_finalized)
+        self.assertFalse(lecture.is_finalized)
+
+        return lecture, resp
+
+    def test_list_group_lectures(self):
+        self.test_list_lectures(filters={'group': self.create_lecture_group()})
+
+    def test_list_instructor_lectures(self):
+        self.test_list_lectures(filters={'instructor': self.create_instructor()})
+
+    def atest_list_lectures_as_employee(self):
+        employee = self.create_employee()
+        self.create_user_organisation(employee.user, self.organisation)
+        self.create_employee_permission(employee, self.organisation, 'view_lecture')
+
+        self.test_list_lectures(auth_user=employee.user)
+
+    def test_list_lectures_as_student(self):
+        self.test_list_lectures(auth_user=self.student.user)

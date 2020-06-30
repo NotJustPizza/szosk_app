@@ -5,3 +5,23 @@
 .fa-edit, fa-times {
   cursor: pointer;
 }
+
+.custom-toggle-slider {
+  border: 1px solid #dc3545;
+}
+
+.custom-toggle-slider:before {
+  background-color: #dc3545;
+}
+
+.custom-toggle input:checked + .custom-toggle-slider {
+    border: 1px solid #28a745;
+}
+
+.custom-toggle input:checked + .custom-toggle-slider:before {
+    background: #28a745;
+}
+
+.badge {
+  font-style: normal;
+}

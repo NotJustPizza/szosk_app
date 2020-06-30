@@ -1,12 +1,34 @@
 <div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
   <div class="container-fluid">
     <div class="header-body">
-      <button class="btn btn-primary" type="button">Dodaj jazdę</button>
     </div>
   </div>
 </div>
 <div class="container-fluid mt--5">
   <div class="card shadow">
-    <app-table [title]="'Jazdy'" [data]=drivesTable></app-table>
+    <h3>Jazdy {{instructor ? 'instruktora' : 'ośrodka'}}</h3>
+    <app-extended-table [title]="" [data]=drivesTable></app-extended-table>
+    <div id="calendarContainer" *ngIf="instructor">
+      <h1>Terminarz</h1>
+      <h3>Kliknij wydarzenie, aby je edytować.</h3>
+      <full-calendar #calendar
+        [header] = "calendarOptions.header"
+        [plugins]="calendarOptions.plugins"
+        [allDaySlot]="false"
+        [selectable]="calendarOptions.selectable"
+        [firstDay]="1"
+        [titleFormat]="calendarOptions.titleFormat"
+        [timeZone]="calendarOptions.timeZone"
+        [minTime]="calendarOptions.minTime"
+        [maxTime]="calendarOptions.maxTime"
+        [businessHours]="calendarOptions.businessHours"
+        [slotDuration]="calendarOptions.slotDuration"
+        [locale]="calendarOptions.locale"
+        [events]="calendarOptions.events"
+        [slotEventOverlap]="false"
+        (eventClick)="calendarOptions.eventClick($event)"
+        (dateClick)="calendarOptions.dateClick($event)">
+      ></full-calendar>
+    </div>
   </div>
 </div>

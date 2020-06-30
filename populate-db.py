@@ -8,6 +8,10 @@ application = get_wsgi_application()
 
 from main.tests.utils.cases import ViewSetTestCase
 from main.models import User
+from apps.groups.models import LectureGroup
+from apps.instructors.models import InstructorProfile
+from apps.organisations.models import Organisation
+from apps.students.models import StudentProfile
 
 v = ViewSetTestCase()
 
@@ -15,27 +19,32 @@ v.create_superuser()
 
 u = User.objects.first()
 
+o = Organisation.objects.first()
+
+v.create_instructor()
+
+i = InstructorProfile.objects.first()
+
+for x in range(3):
+    v.create_category()
+    v.create_organisation_category(organisation=o)
+    v.create_instructor_category(instructor=i)
+
 v.create_user()
 
 v.create_user_organisation(user=u, is_owner=True)
 
 v.create_reset_token(user=u)
 
-v.create_student()
+v.create_student(user=u)
 
-v.create_lecture_group()
+s = StudentProfile.objects.first()
 
-v.create_student_lecture_group()
+g = LectureGroup.objects.first()
 
-v.create_employee()
+v.create_student_lecture_group(student=s, group=g)
 
-v.create_instructor()
-
-v.create_category()
-
-v.create_organisation_category()
-
-v.create_instructor_category()
+v.create_employee(user=u)
 
 v.create_vehicle()
 

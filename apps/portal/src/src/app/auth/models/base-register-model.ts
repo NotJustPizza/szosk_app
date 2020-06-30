@@ -6,7 +6,6 @@ export class BaseRegisterModel {
   name: string;
   surname: string;
   pesel: string;
-  location: LocationModel;
   email: string;
   phone: string;
 }

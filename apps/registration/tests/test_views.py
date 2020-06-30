@@ -11,7 +11,6 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
     def _test_register_profile_helper(self, endpoint, profile_fields: dict):
         name, surname = self.fake.name_tuple()
-        self.fake.password()
 
         fields = {
             'pesel': self.fake.ssn(),
@@ -65,7 +64,8 @@ class RegisterActionsViewsTestCase(ViewTestCase):
                     },
                     'categories': [
                         category.uuid
-                    ]
+                    ],
+                    'work_days': self.fake.work_days()
                 }
             }
         )
@@ -82,12 +82,20 @@ class RegisterActionsViewsTestCase(ViewTestCase):
 
     def test_register_student_action(self):
         pkk = self.fake.pkk()
+        address = self.fake.address().split('\n')
 
         user = self._test_register_profile_helper(
             '/api/v1/actions/registers/student',
             {
                 'pkk': pkk,
-                'organisation': self.organisation.uuid
+                'organisation': self.organisation.uuid,
+                'location': {
+                    'address1': address[0],
+                    'address2': address[1],
+                    'zip_code': self.fake.postcode(),
+                    'voivodeship': self.fake.random_element(VOIVODESHIP_CHOICES)[0],
+                    'city': self.fake.city(),
+                }
             }
         )
 

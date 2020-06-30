@@ -10,7 +10,8 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {AuthService} from '../../../../../auth/services/auth.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
-
+import {UserLocation} from '../../../../../shared/models/users/user-locations';
+import {UserLocationComponent} from '../../../../../shared/components/register/components/user-location/user-location.component';
 @Component({
   selector: 'app-edit-profile',
   templateUrl: 'edit-profile.component.html',
@@ -25,6 +26,8 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
   public APP_ROUTES = APP_ROUTES;
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   private user: User;
+  private userLocation: UserLocation;
+  private includeAddress = true;
   public responseErrorMessage = '';
 
   constructor(
@@ -34,9 +37,10 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
     private apiResponseHandlingService: ApiResponseHandlingService,
     private authService: AuthService,
     private router: Router
-  ) {  }
+  ) {}
 
   @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
+  @ViewChild(UserLocationComponent) private locationForm: UserLocationComponent;
 
   ngOnInit() {
     this.initForm();
@@ -44,13 +48,23 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
   }
 
   protected initForm() {
-    this.editForm = this.formBuilder.group({});
+    this.editForm = this.formBuilder.group({
+      includeAddressCheckbox: [this.includeAddress]
+    });
+  }
+
+  private getUserLocation() {
+    this.usersService.getUserLocationsByUserId(this.user.id).subscribe((locations) => {
+      const location = this.usersService.getUserPrimaryLocationFromResponse(locations);
+      this.userLocation = location;
+      this.populateControls();
+    });
   }
 
   private getUser() {
     this.usersService.getUserByUserId(this.authService.currentUser.value.id).subscribe((user) => {
       this.user = this.usersService.getUserFromResponse(user);
-      this.populateControls();
+      this.getUserLocation();
     });
   }
 
@@ -67,6 +81,15 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
     this.userForm.formControls['pesel'].setValue(this.user.pesel);
     this.userForm.formControls['email'].setValue(this.user.email);
     this.userForm.formControls['phone'].setValue(this.user.phone);
+    if (this.userLocation) {
+      this.locationForm.formControls['addressStreet'].setValue(this.userLocation.address1);
+      this.locationForm.formControls['addressNumber'].setValue(this.userLocation.address2);
+      this.locationForm.formControls['addressCity'].setValue(this.userLocation.city);
+      this.locationForm.formControls['addressCode'].setValue(this.userLocation.zipCode);
+      this.locationForm.formControls['addressVoivodeship'].setValue(this.userLocation.voivodeship);
+    } else {
+      this.includeAddress = false;
+    }
   }
 
   private updateEditedInstance() {
@@ -80,19 +103,59 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
       this.user.isActive,
       this.user.studentProfile,
       this.user.employeeProfile,
-      this.user.instructorProfile,
+      this.user.instructorProfile
     );
+    if (this.includeAddress) {
+      this.userLocation = new UserLocation(
+        this.userLocation?.id || null,
+        this.locationForm.formControls['addressStreet'].value,
+        this.locationForm.formControls['addressNumber'].value,
+        this.locationForm.formControls['addressCode'].value,
+        this.locationForm.formControls['addressVoivodeship'].value,
+        this.locationForm.formControls['addressCity'].value,
+        'PL',
+        true,
+        this.user.id,
+        null
+      );
+    } else {
+      this.userLocation = null;
+    }
+  }
+
+  private createUserLocation() {
+    this.usersService.createUserLocation(this.userLocation).subscribe(locationCreateResponse => {
+        this.onUpdateSuccess();
+      }, (error: HttpErrorResponse) => { this.onError(error); });
+  }
+
+  private updateUserLocation() {
+    this.usersService.updateUserLocation(this.userLocation).subscribe(locationUpdateResponse => {
+        this.onUpdateSuccess();
+      }, (error: HttpErrorResponse) => { this.onError(error); });
+  }
+
+  private updateUser() {
+    this.usersService.updateUser(this.user).subscribe(response => {
+        if (this.includeAddress) {
+          if (this.userLocation.id) {
+            this.updateUserLocation();
+          } else {
+            this.createUserLocation();
+          }
+        } else {
+          this.onUpdateSuccess();
+        }
+      }, (error: HttpErrorResponse) => { this.onError(error); });
   }
 
   showErrorMessage(fields) {
-    const fieldNamesMap = {
-      'name': 'Imię',
-      'surname': 'Nazwisko',
-      'pesel': 'Pesel',
-      'email': 'Email',
-      'phone': 'Numer telefonu',
-    };
-    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fieldNamesMap, fields);
+    this.responseErrorMessage = this.apiResponseHandlingService.getErrorMessage(fields);
+  }
+
+  private onUpdateSuccess() {
+    this.alertService.success(`Pomyślnie edytowano konto`, autoCloseOptions);
+    this.router.navigate(['/' + APP_ROUTES.userProfile]);
   }
 
   private onError(error: HttpErrorResponse) {
@@ -106,8 +169,11 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
     this.editForm.markAllAsTouched();
 
     this.userForm.preSubmit();
+    if (this.includeAddress) {
+      this.locationForm.preSubmit();
+    }
 
-    if (this.editForm.invalid) {
+    if (this.editForm.invalid || (this.includeAddress && !this.locationForm.canSubmit())) {
       return;
     }
 
@@ -115,12 +181,6 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
     this.invalidCredentials = false;
 
     this.updateEditedInstance();
-    this.usersService.updateUser(this.user).subscribe(response => {
-        this.alertService.success(`Pomyślnie edytowano konto `, autoCloseOptions);
-          this.router.navigate(['/' + APP_ROUTES.userProfile]);
-      },
-        (error: HttpErrorResponse) => {
-          this.onError(error);
-        });
+    this.updateUser();
   }
 }

@@ -8,9 +8,15 @@
     </thead>
     <tbody>
       <tr *ngFor="let row of data?.rows; let i=index">
-        <td *ngFor="let value of row">{{value}}</td>
+        <td *ngFor="let value of row">
+          <span *ngIf="isButton(value); else notAButton">
+            <ng-container *ngTemplateOutlet="tableButtons; context: {$implicit: value}"></ng-container>
+          </span>
+          <ng-template #notAButton>{{value}}</ng-template>
+        </td>
         <td>
           <span *ngFor="let button of data?.additionalButtons[i]">
+            <ng-container *ngTemplateOutlet="tableButtons; context: {$implicit: button}"></ng-container>
           <span *ngIf="button.id=='select'">
             <button
               (click)="button.onClickButton($event)"
@@ -19,26 +25,55 @@
             Wybierz
             </button>
           </span>
-          <span *ngIf="button.id=='button'">
-            <button
-              (click)="button.onClickButton($event)"
-              class="btn btn-primary btn-lg btn-sm"
-            >
-            {{button.text}}
-            </button>
           </span>
-          <span *ngIf="button.id=='edit' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
-            <i class="fa fa-edit text-success padding-right-10" (click)="button.onClickButton($event)"></i>
-          </span>
-          <span *ngIf="button.id=='add' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
-            <i class="fa fa-plus text-success padding-right-10" (click)="button.onClickButton($event)"></i>
-          </span>
-          <span *ngIf="button.id=='delete' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
-            <i class="fa fa-times text-warning padding-right-10" (click)="button.onClickButton($event)"></i>
-          </span>
-        </span>
         </td>
       </tr>
     </tbody>
   </table>
 </div>
+<ng-template #tableButtons let-button>
+  <span *ngIf="button.id=='select'">
+    <button
+      (click)="button.onClickButton($event)"
+      class="btn btn-primary btn-lg btn-sm"
+      >
+    Wybierz
+    </button>
+  </span>
+  <span *ngIf="button.id=='button' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
+    <button
+      (click)="button.onClickButton($event)"
+      class="btn btn-primary btn-lg btn-sm"
+      >
+    {{button.text}}
+    </button>
+  </span>
+  <span *ngIf="button.id=='edit' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
+    <i class="fa fa-edit text-success padding-right-10" (click)="button.onClickButton($event)"></i>
+  </span>
+  <span *ngIf="button.id=='add' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
+    <i class="fa fa-plus text-success padding-right-10" (click)="button.onClickButton($event)"></i>
+  </span>
+  <span *ngIf="button.id=='delete' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
+    <i class="fa fa-times text-warning padding-right-10" (click)="button.onClickButton($event)"></i>
+  </span>
+
+  <span *ngIf="button.id=='greenBadge'">
+    <i class="badge badge-success">{{button.text}}</i>
+  </span>
+  <span *ngIf="button.id=='redBadge'">
+    <i class="badge badge-danger">{{button.text}}</i>
+  </span>
+  <span *ngIf="button.id=='checked'">
+    <label class="custom-toggle">
+        <input type="checkbox" checked (click)="button.onClickButton($event)"/>
+        <span class="custom-toggle-slider rounded-circle"></span>
+    </label>
+  </span>
+  <span *ngIf="button.id=='unchecked'">
+    <label class="custom-toggle">
+        <input type="checkbox" (click)="button.onClickButton($event)"/>
+        <span class="custom-toggle-slider rounded-circle"></span>
+    </label>
+  </span>
+</ng-template>

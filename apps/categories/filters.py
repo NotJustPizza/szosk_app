@@ -11,6 +11,7 @@ class CategoryFilter(FilterSet):
     class Meta:
         model = Category
         fields = (
+            'name',
             'organisation',
             'instructor',
             'vehicle',
