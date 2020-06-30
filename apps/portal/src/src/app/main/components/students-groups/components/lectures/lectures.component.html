@@ -1,0 +1,21 @@
+<app-page-header
+  [addBtnRedirectPath]="['/' + APP_ROUTES.addLecture]"
+  [addBtnText]="'Dodaj zajęcia'"
+  [addBtnPermissions]="STAFF_PERMISSIONS"
+></app-page-header>
+<div class="container-fluid mt--5">
+  <div class="row">
+    <div class="col-sm-9">
+      <div class="card shadow">
+        <app-extended-table
+          [title]=""
+          [data]="lecturesTable"
+        ></app-extended-table>
+      </div>
+    </div>
+
+    <div *ngIf="showPresenceTab" class="col-sm-3">
+      <app-presence [lectureId]="lectureIdForPresence"></app-presence>
+    </div>
+  </div>
+</div>

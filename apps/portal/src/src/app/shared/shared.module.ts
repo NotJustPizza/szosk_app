@@ -17,6 +17,9 @@ import { PageHeaderComponent } from './components/page-header/page-header.compon
 import { AddPageComponent } from './components/add-page/add-page.component';
 import { ExtendedTableComponent } from './components/table/extended-table/extended-table.component';
 import { NavigationComponent } from '../layout/components/sidebar/components/navigation/navigation.component';
+import { OrganisationSwitcherComponent } from '../layout/components/sidebar/components/organisation-switcher/organisation-switcher.component';
+import { NotOwnedOrganisationsModalComponent } from '../layout/components/sidebar/components/organisation-switcher/components/not-owned-organisations-modal/not-owned-organisations-modal.component';
+import { RoleSwitcherComponent } from '../layout/components/sidebar/components/role-switcher/role-switcher.component';
 import {EmployeeRegisterComponent} from './components/register/components/employee-register/employee-register.component';
 import {OwnerRegisterComponent} from './components/register/components/owner-register/owner-register.component';
 import {StudentRegisterComponent} from './components/register/components/student-register/student-register.component';
@@ -51,6 +54,9 @@ import {WorkingHoursComponent} from './components/register/components/working-ho
     FiltersComponent,
     PageHeaderComponent,
     AddPageComponent,
+    OrganisationSwitcherComponent,
+    NotOwnedOrganisationsModalComponent,
+    RoleSwitcherComponent,
     EmployeeRegisterComponent,
     OwnerRegisterComponent,
     StudentRegisterComponent,
@@ -73,6 +79,7 @@ import {WorkingHoursComponent} from './components/register/components/working-ho
     RecaptchaModule,
     PageHeaderComponent,
     AddPageComponent,
+    NotOwnedOrganisationsModalComponent,
     EmployeeRegisterComponent,
     OwnerRegisterComponent,
     StudentRegisterComponent,

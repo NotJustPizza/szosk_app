@@ -5,7 +5,6 @@ import { UserProfileComponent } from './components/user-profile/user-profile.com
 import { StudentsComponent } from './components/students/students.component';
 import { EmployeesComponent } from './components/employees/employees.component';
 import { DrivesComponent } from './components/drives/drives.component';
-import { LecturesComponent } from './components/lectures/lectures.component';
 import { PaymentsComponent } from './components/payments/payments.component';
 import { VehiclesComponent } from './components/vehicles/vehicles.component';
 import { MainRoutes } from './main.routing';
@@ -24,9 +23,13 @@ import { AddEditGroupComponent } from './components/students-groups/components/a
 import { FullCalendarModule } from '@fullcalendar/angular';
 import {ChangePasswordComponent} from './components/user-profile/components/change-password/change-password.component';
 import {AddEditStudentComponent} from './components/students/components/add-edit-student/add-edit-student.component';
-import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
 import {AddEditEmployeeComponent} from './components/employees/components/add-edit-employee/add-edit-employee.component';
 import {AddEditDriveComponent} from "./components/drives/components/add-edit-drive/add-edit-drive.component";
+import { LecturesComponent } from './components/students-groups/components/lectures/lectures.component';
+import { PresenceComponent } from './components/students-groups/components/lectures/components/presence/presence.component';
+import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
+import {EditProfileComponent} from "./components/user-profile/components/edit-profile/edit-profile.component";
+import { AddEditVehicleComponent } from './components/vehicles/components/add-edit-vehicle/add-edit-vehicle.component';
 
 @NgModule({
     imports: [
@@ -55,11 +58,14 @@ import {AddEditDriveComponent} from "./components/drives/components/add-edit-dri
     LecturesComponent,
     PaymentsComponent,
     VehiclesComponent,
+    AddEditVehicleComponent,
     DriveListComponent,
     DriveRequestPreviewComponent,
     PreviewComponent,
     StudentsGroupsComponent,
-    AddEditGroupComponent
+    AddEditGroupComponent,
+    PresenceComponent,
+    AddEditLectureComponent
   ],
 })
 export class MainModule { }

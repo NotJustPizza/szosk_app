@@ -24,13 +24,17 @@ export class OrganisationService {
   }
 
   public getUserOrganisations(userId) {
-    // return this.http
-    // .get<any>(`${this.backendUrl}/api/v1/organisations?user=${userId}`).pipe(
-    //   map((data: any) => data.map(({uuid, name }) => new Organisation(name, uuid)))
-    // );
     return this.http
-    .get<any>(`${this.backendUrl}/api/v1/organisations/`).pipe(
+    .get<any>(`${this.backendUrl}/api/v1/organisations?user=${userId}`).pipe(
       map((data: any) => data.map(({uuid, name }) => new Organisation(name, uuid)))
     );
+  }
+
+  public addOrganisationToUser(userId, organisationId) {
+    const params = {
+      user: userId,
+      organisation: organisationId
+    };
+    return this.http.post(`${this.backendUrl}/api/v1/user-organisations/`, params);
   }
 }

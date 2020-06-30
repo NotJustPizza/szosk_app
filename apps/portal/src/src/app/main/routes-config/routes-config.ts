@@ -16,12 +16,16 @@ export enum APP_ROUTES {
   addEmployee = 'pracownicy/dodaj',
   editEmployee = 'pracownicy/edycja',
   vehicles = 'pojazdy',
+  addVehicle = 'pojazdy/dodaj',
+  editVehicle = 'pojazdy/edytuj',
   drives = 'jazdy',
   addDrive = 'jazdy/dodaj',
   editDrive = 'jazdy/edycja',
   addingDrives = 'dodawanieJazd',
   payments = 'platnosci',
   lectures = 'zajecia',
+  addLecture = 'zajecia/dodaj',
+  editLecture = 'zajecia/edytuj',
   userProfile = 'profilUzytkownika',
   editProfile = 'edycjaProfilUzytkownika',
   changePassword= 'zmienHaslo',
@@ -86,6 +90,16 @@ export const ROUTES_PERMISSIONS = [
     roles: STAFF_PERMISSIONS
   },
   {
+    route: APP_ROUTES.addVehicle,
+    name: 'Dodaj pojazd',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editVehicle,
+    name: 'Edytuj pojazd',
+    roles: STAFF_PERMISSIONS
+  },
+  {
     route: APP_ROUTES.drives,
     name: 'Jazdy',
     roles: ANY_ROLE_PERMISSIONS
@@ -109,6 +123,16 @@ export const ROUTES_PERMISSIONS = [
     route: APP_ROUTES.lectures,
     name: 'Zajęcia',
     roles: ANY_ROLE_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.addLecture,
+    name: 'Dodaj zajęcia',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editLecture,
+    name: 'Edytuj zajęcia',
+    roles: STAFF_PERMISSIONS
   },
   {
     route: APP_ROUTES.studentsGroups,

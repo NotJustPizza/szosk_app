@@ -17,6 +17,14 @@
         <td>
           <span *ngFor="let button of data?.additionalButtons[i]">
             <ng-container *ngTemplateOutlet="tableButtons; context: {$implicit: button}"></ng-container>
+          <span *ngIf="button.id=='select'">
+            <button
+              (click)="button.onClickButton($event)"
+              class="btn btn-primary btn-lg btn-sm"
+            >
+            Wybierz
+            </button>
+          </span>
           </span>
         </td>
       </tr>
@@ -32,7 +40,7 @@
     Wybierz
     </button>
   </span>
-  <span *ngIf="button.id=='button'">
+  <span *ngIf="button.id=='button' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
     <button
       (click)="button.onClickButton($event)"
       class="btn btn-primary btn-lg btn-sm"
@@ -40,15 +48,16 @@
     {{button.text}}
     </button>
   </span>
-  <span *ngIf="button.id=='edit'">
+  <span *ngIf="button.id=='edit' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
     <i class="fa fa-edit text-success padding-right-10" (click)="button.onClickButton($event)"></i>
   </span>
-  <span *ngIf="button.id=='add'">
+  <span *ngIf="button.id=='add' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
     <i class="fa fa-plus text-success padding-right-10" (click)="button.onClickButton($event)"></i>
   </span>
-  <span *ngIf="button.id=='delete'">
-    <i class="fa fa-times text-warning" (click)="button.onClickButton($event)"></i>
+  <span *ngIf="button.id=='delete' && (button.permissions != null ? currentUser.canSee(button.permissions) : true)">
+    <i class="fa fa-times text-warning padding-right-10" (click)="button.onClickButton($event)"></i>
   </span>
+
   <span *ngIf="button.id=='greenBadge'">
     <i class="badge badge-success">{{button.text}}</i>
   </span>

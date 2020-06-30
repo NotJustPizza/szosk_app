@@ -1,20 +1,23 @@
-import { Component, OnInit, ElementRef } from '@angular/core';
+import { Component, OnInit, ElementRef, OnDestroy } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../auth/services/auth.service';
 import { RouteConfig, APP_ROUTES, ROUTES_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-navbar',
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.scss'],
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
   public focus;
   public listTitles: RouteConfig[];
   public location: Location;
   public username: string;
   public APP_ROUTES = APP_ROUTES;
+
+  private currentUserSubscription: Subscription;
 
   constructor(
     location: Location,
@@ -24,11 +27,17 @@ export class NavbarComponent implements OnInit {
     this.location = location;
   }
 
+  ngOnDestroy(): void {
+    if(this.currentUserSubscription) {
+      this.currentUserSubscription.unsubscribe();
+    }
+  }
+
   ngOnInit() {
     this.listTitles = ROUTES_PERMISSIONS.filter((listTitle) => listTitle);
 
-    this.authService.currentUser.subscribe((user) => {
-      this.username = user.username;
+    this.currentUserSubscription = this.authService.currentUser.subscribe((user) => {
+      this.username = user?.username;
     });
   }
 

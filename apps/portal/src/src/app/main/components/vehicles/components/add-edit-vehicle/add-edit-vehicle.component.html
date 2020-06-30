@@ -1,0 +1,79 @@
+<app-page-header
+  [addBtnRedirectPath]="['/' + APP_ROUTES.vehicles]"
+  [addBtnText]="'Powrót'"
+></app-page-header>
+
+<app-add-page>
+  <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label>Model</label>
+      <input
+        formControlName="model"
+        class="form-control"
+        placeholder="Model"
+      />
+      <app-validation
+        [control]="formControls.model"
+        [submit]="submit"
+        [requiredMessage]="'Model jest wymagana'"
+        [minLengthMessage]="'Model musi się składać z przynajmniej trzech liter'"
+      >
+      </app-validation>
+    </div>
+
+    <div class="form-group">
+      <label>Rocznik</label>
+      <input
+        formControlName="productionDate"
+        class="form-control"
+        placeholder="Rocznik"
+      />
+      <app-validation
+        [control]="formControls.productionDate"
+        [submit]="submit"
+        [requiredMessage]="'Rocznik jest wymagany'"
+      >
+      </app-validation>
+    </div>
+
+    <div class="form-group">
+      <label>Nr rejestracyjny</label>
+      <input
+        formControlName="registrationNumber"
+        class="form-control"
+        placeholder="Nr rejestracyjny"
+      />
+      <app-validation
+        [control]="formControls.registrationNumber"
+        [submit]="submit"
+        [requiredMessage]="'Nr rejestracyjny jest wymagany'"
+      >
+      </app-validation>
+    </div>
+
+    <div class="form-group">
+      <label>VIN</label>
+      <input
+        formControlName="vin"
+        class="form-control"
+        placeholder="VIN"
+      />
+      <app-validation
+        [control]="formControls.vin"
+        [submit]="submit"
+        [requiredMessage]="'VIN jest wymagany'"
+      >
+      </app-validation>
+    </div>
+
+    <div class="text-center" style="padding-top:10px;">
+      <button
+        [disabled]="loading"
+        class="btn btn-primary"
+        type="submit"
+      >
+        Zapisz
+      </button>
+    </div>
+  </form>
+</app-add-page>

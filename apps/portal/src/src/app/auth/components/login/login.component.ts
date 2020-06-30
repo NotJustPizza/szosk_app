@@ -51,7 +51,6 @@ export class LoginComponent implements OnInit {
   }
 
   private getOrganisation() {
-    return null;
     const organisation = this.authService.getCurrentOrganisation();
     if(organisation) {
       return organisation;
