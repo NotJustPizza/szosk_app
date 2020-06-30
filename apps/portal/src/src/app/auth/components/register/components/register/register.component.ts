@@ -104,8 +104,7 @@ export class RegisterComponent  extends BaseRegister {
       formControls.organisationPhone.value,
       formControls.organisationNip.value,
       formControls.organisationCategories.value,
-      this.ownerForm.getOrganisationWorkingHours(),
-      this.ownerForm.getOwnerWorkingHours()
+      this.ownerForm.getOrganisationWorkingHours()
     );
     return this.authService
       .registerOwner(owner);
@@ -120,8 +119,7 @@ export class RegisterComponent  extends BaseRegister {
       formControls.position.value,
       this.employeeForm.instructorCheckbox,
       formControls.instructorNumber.value,
-      formControls.instructorCategories.value,
-      this.employeeForm.getEmployeeWorkingHours()
+      formControls.instructorCategories.value
     );
     return this.authService
       .registerEmployee(employee);

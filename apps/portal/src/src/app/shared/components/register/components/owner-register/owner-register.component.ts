@@ -20,7 +20,6 @@ export class OwnerRegisterComponent {
   public submit = false;
   private voivodeships;
   private globalCategories;
-  private ownerWorkingHoursFormName = 'owner';
   private organisationWorkingHoursFormName = 'organisation';
 
   constructor(
@@ -37,7 +36,6 @@ export class OwnerRegisterComponent {
     });
   }
 
-  @ViewChild('ownerWorkingHoursForm') private ownerWorkingHoursForm: WorkingHoursComponent;
   @ViewChild('organisationWorkingHoursForm') private organisationWorkingHoursForm: WorkingHoursComponent;
 
   initForm() {
@@ -56,10 +54,6 @@ export class OwnerRegisterComponent {
     });
   }
 
-  public getOwnerWorkingHours() {
-    return this.ownerWorkingHoursForm.getWorkingHours();
-  }
-
   public getOrganisationWorkingHours() {
     return this.organisationWorkingHoursForm.getWorkingHours();
   }
@@ -71,12 +65,11 @@ export class OwnerRegisterComponent {
   public preSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
-    this.ownerWorkingHoursForm.preSubmit();
     this.organisationWorkingHoursForm.preSubmit();
   }
 
   public canSubmit() {
-    return !this.registerForm.invalid && this.ownerWorkingHoursForm.canSubmit() && this.organisationWorkingHoursForm.canSubmit();
+    return !this.registerForm.invalid && this.organisationWorkingHoursForm.canSubmit();
   }
 
   public getControls() {

@@ -5,6 +5,7 @@
 <app-add-page>
   <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
   <app-user-register></app-user-register>
+  <app-working-hours [formName]='workingHoursFormName'></app-working-hours>
   <app-employee-register></app-employee-register>
   <div class="form-group">
     <div class="custom-control custom-checkbox">

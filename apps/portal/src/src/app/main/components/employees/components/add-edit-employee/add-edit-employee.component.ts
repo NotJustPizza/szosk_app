@@ -18,6 +18,8 @@ import {EmployeeRegisterComponent} from '../../../../../shared/components/regist
 import {EmployeeProfile} from '../../../../../shared/models/users/employee-profile';
 import {tap} from 'rxjs/operators';
 import {InstructorProfile} from '../../../../../shared/models/users/instructor-profile';
+import {WorkingHoursComponent} from "../../../../../shared/components/register/components/working-hours/working-hours.component";
+import {WorkingHours} from "../../../../../shared/models/users/working-hours";
 
 @Component({
   selector: 'app-add-edit-employee',
@@ -33,6 +35,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   private componentsUpdated = 0;
   private includeAddress = false;
   public invalidCredentials = false;
+  private workingHoursFormName = 'employee';
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   public responseErrorMessage = '';
 
@@ -49,6 +52,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
+  @ViewChild(WorkingHoursComponent) private workingHoursForm: WorkingHoursComponent;
   @ViewChild(EmployeeRegisterComponent) private employeeForm: EmployeeRegisterComponent;
   @ViewChild(UserLocationComponent) private locationForm: UserLocationComponent;
 
@@ -121,6 +125,14 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     });
   }
 
+  public getEmployeeWorkingHours() {
+    return this.workingHoursForm.getWorkingHours();
+  }
+
+  public initEmployeeWorkingHours(workingHours: WorkingHours[]) {
+    this.workingHoursForm.initWorkingHours(workingHours);
+  }
+
   private isEditPage() {
     return this.editedEmployee;
   }
@@ -150,7 +162,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       this.employeeForm.formControls['position'].setValue(this.editedEmployee.profile.position);
     }
     if (this.editedEmployee.userOrganisation) {
-      this.employeeForm.initEmployeeWorkingHours(this.editedEmployee.userOrganisation.workingHours);
+      this.initEmployeeWorkingHours(this.editedEmployee.userOrganisation.workingHours);
     }
     if (this.editedEmployee.instructorProfile) {
       this.employeeForm.instructorCheckbox = true;
@@ -183,7 +195,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       this.editedEmployee.profile.userId,
       this.employeeForm.formControls['position'].value,
     );
-    this.editedEmployee.userOrganisation.workingHours = this.employeeForm.getEmployeeWorkingHours();
+    this.editedEmployee.userOrganisation.workingHours = this.getEmployeeWorkingHours();
     if (this.includeInstructorProfile()) {
       this.editedEmployee.instructorProfile = new InstructorProfile(
         this.editedEmployee.instructorProfile?.userId || null,
@@ -256,7 +268,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
   private createUserOrganisation(responseUser: User) {
     this.usersService.createUserOrganisationForActiveOrganisation(responseUser.id,
-      this.employeeForm.getEmployeeWorkingHours()).subscribe(userOrganisationCreateResponse => {
+      this.getEmployeeWorkingHours()).subscribe(userOrganisationCreateResponse => {
       this.onCreated(userOrganisationCreateResponse, responseUser);
     }, (error: HttpErrorResponse) => {
       this.onCreated(error, responseUser);
@@ -425,12 +437,13 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
     this.userForm.preSubmit();
     this.employeeForm.preSubmit();
+    this.workingHoursForm.preSubmit();
     if (this.includeAddress) {
       this.locationForm.preSubmit();
     }
 
     if (this.addForm.invalid || !this.userForm.canSubmit() || !this.employeeForm.canSubmit() ||
-      (this.includeAddress && !this.locationForm.canSubmit())) {
+      !this.workingHoursForm.canSubmit() || (this.includeAddress && !this.locationForm.canSubmit())) {
       return;
     }
 

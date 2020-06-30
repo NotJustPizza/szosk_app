@@ -5,8 +5,6 @@ import {UsersService} from '../../../../services/users/users.service';
 import {CategoriesService} from '../../../../services/categories/categories.service';
 import {CalendarService} from '../../../../services/calendar-service';
 import {ValidateIRN} from '../../../validation/validators/irn-validator';
-import {WorkingHoursComponent} from '../working-hours/working-hours.component';
-import {WorkingHours} from '../../../../models/users/working-hours';
 
 @Component({
   selector: 'app-employee-register',
@@ -20,7 +18,6 @@ export class EmployeeRegisterComponent {
   private instructorCheckboxDisabled = false;
   public instructorCheckbox = false;
   private voivodeships;
-  private workingHoursFormName = 'employee';
   private organisationCategories;
 
   constructor(
@@ -37,7 +34,6 @@ export class EmployeeRegisterComponent {
     this.voivodeships = this.usersService.getVoivodeships();
   }
 
-  @ViewChild(WorkingHoursComponent) private workingHoursForm: WorkingHoursComponent;
 
   initForm() {
     this.registerForm = this.formBuilder.group({
@@ -90,22 +86,13 @@ export class EmployeeRegisterComponent {
     this.formControls.instructorCategories.setValue(null);
   }
 
-  public getEmployeeWorkingHours() {
-    return this.workingHoursForm.getWorkingHours();
-  }
-
-  public initEmployeeWorkingHours(workingHours: WorkingHours[]) {
-    this.workingHoursForm.initWorkingHours(workingHours);
-  }
-
   public preSubmit() {
     this.submit = true;
     this.registerForm.markAllAsTouched();
-    this.workingHoursForm.preSubmit();
   }
 
   public canSubmit() {
-    return !this.registerForm.invalid && this.workingHoursForm.canSubmit();
+    return !this.registerForm.invalid;
   }
 
   public getControls() {
