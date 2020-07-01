@@ -62,8 +62,7 @@ export class DriveListComponent implements OnInit {
       this.initInstructorsUserOrganisations();
       this.initStudentUserOrganisation();
       this.initStudentLectureGroups().subscribe(groups => {
-        const lectureGroups = this.drivesService.getLectureGroupsFromResponse(groups);
-        this.studentLectureGroups = lectureGroups;
+        this.studentLectureGroups = this.drivesService.getLectureGroupsFromResponse(groups);
         this.instructors = this.drivesService.getInstructorsWithCategories(this.instructors,
           this.drivesService.getStudentCategoriesFromGroups(this.studentLectureGroups));
         this.onLoaded();
@@ -203,7 +202,6 @@ export class DriveListComponent implements OnInit {
   }
 
   isStudentHoursLimitExceeded() {
-    this.studentUserOrganisation.driveHoursLimit = 10;
     const userOrganisation = this.studentUserOrganisation;
     if (userOrganisation) {
       return userOrganisation.driveHoursLimit <= userOrganisation.driveHours;
