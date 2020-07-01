@@ -22,7 +22,7 @@ superusers = students + instructors + employees
 organisations = 4
 lecture_groups = 3
 global_categories = 10
-categories_per_organisation = 4
+categories_per_organisation = 8
 categories_per_instructor = 2
 
 v = ViewSetTestCase()
@@ -33,13 +33,14 @@ for i in range(global_categories):
 for i in range(organisations):
     organisation = v.create_organisation()
     v.create_organisation_location(organisation=organisation)
-    categories = Category.objects.order_by('?')[0:categories_per_organisation]
+    categories = Category.objects.all()
     for o in range(categories_per_organisation):
         v.create_organisation_category(organisation=organisation, category=categories[o])
         v.create_vehicle(organisation=organisation, category=categories[o])
 
 first_organisation = Organisation.objects.first()
-first_organisation_categories = first_organisation.categories
+first_organisation_categories = first_organisation.categories.all()
+first_organisation_categories_index = 0
 
 for i in range(superusers):
     user, _ = v.create_superuser()
@@ -47,36 +48,38 @@ for i in range(superusers):
     v.create_user_organisation(user=user, organisation=first_organisation, is_owner=False)
 
 for i in range(lecture_groups):
-    v.create_lecture_group(organisation=first_organisation, category=first_organisation_categories.order_by('?')[0])
+    v.create_lecture_group(organisation=first_organisation,
+                           category=first_organisation_categories[first_organisation_categories_index])
+    first_organisation_categories_index += 1
 
 users = User.objects.all()
-userIndex = 0
+user_index = 0
 
 for i in range(students):
-    student = v.create_student(user=users[userIndex])
+    student = v.create_student(user=users[user_index])
     for lecture_group in LectureGroup.objects.all():
         v.create_student_lecture_group(student=student, group=lecture_group)
-    userIndex += 1
+    user_index += 1
 
 for i in range(employees):
-    v.create_employee(user=users[userIndex])
-    userIndex += 1
+    v.create_employee(user=users[user_index])
+    user_index += 1
 
 for i in range(instructors):
-    instructor = v.create_instructor(user=users[userIndex])
+    instructor = v.create_instructor(user=users[user_index])
     first_organisation_categories_random = first_organisation_categories.order_by('?')[0:categories_per_instructor]
     for o in range(categories_per_instructor):
         v.create_instructor_category(category=first_organisation_categories_random[o], instructor=instructor)
-    userIndex += 1
+    user_index += 1
 
-# Create OP
+# Create OP with student, employee and instructor profiles
 op_user, _ = v.create_superuser()
 v.create_user_organisation(user=op_user, organisation=first_organisation, is_owner=False)
 student = v.create_student(user=op_user)
 for lecture_group in LectureGroup.objects.all():
     v.create_student_lecture_group(student=student, group=lecture_group)
 instructor = v.create_instructor(user=op_user)
-Billing.objects.create(name='Test', organisation=first_organisation, student=student, billing=100, drive_hours=10,
+Billing.objects.create(name='Test', organisation=first_organisation, student=student, billing=100, drive_hours=5,
                        due_date=dateutil.parser.parse('2025-7-11 12:00:00+2'))
 first_organisation_categories_random = first_organisation_categories.order_by('?')[0:categories_per_instructor]
 for o in range(categories_per_instructor):
