@@ -1,62 +1,88 @@
 # Run this script after migrations
 import os
+
 from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'main.settings')
 
 application = get_wsgi_application()
 
+import dateutil.parser
 from main.tests.utils.cases import ViewSetTestCase
 from main.models import User
 from apps.groups.models import LectureGroup
-from apps.instructors.models import InstructorProfile
+from apps.categories.models import Category
 from apps.organisations.models import Organisation
-from apps.students.models import StudentProfile
+from apps.payments.models import Billing
+
+students = 4
+instructors = 3
+employees = 3
+superusers = students + instructors + employees
+organisations = 4
+lecture_groups = 3
+global_categories = 10
+categories_per_organisation = 4
+categories_per_instructor = 2
 
 v = ViewSetTestCase()
 
-v.create_superuser()
-
-u = User.objects.first()
-
-o = Organisation.objects.first()
-
-v.create_instructor()
-
-i = InstructorProfile.objects.first()
-
-for x in range(3):
+for i in range(global_categories):
     v.create_category()
-    v.create_organisation_category(organisation=o)
-    v.create_instructor_category(instructor=i)
 
-v.create_user()
+for i in range(organisations):
+    organisation = v.create_organisation()
+    v.create_organisation_location(organisation=organisation)
+    categories = Category.objects.order_by('?')[0:categories_per_organisation]
+    for o in range(categories_per_organisation):
+        v.create_organisation_category(organisation=organisation, category=categories[o])
+        v.create_vehicle(organisation=organisation, category=categories[o])
 
-v.create_user_organisation(user=u, is_owner=True)
+first_organisation = Organisation.objects.first()
+first_organisation_categories = first_organisation.categories
 
-v.create_reset_token(user=u)
+for i in range(superusers):
+    user, _ = v.create_superuser()
+    v.create_user_location(user=user)
+    v.create_user_organisation(user=user, organisation=first_organisation, is_owner=False)
 
-v.create_student(user=u)
+for i in range(lecture_groups):
+    v.create_lecture_group(organisation=first_organisation, category=first_organisation_categories.order_by('?')[0])
 
-s = StudentProfile.objects.first()
+users = User.objects.all()
+userIndex = 0
 
-g = LectureGroup.objects.first()
+for i in range(students):
+    student = v.create_student(user=users[userIndex])
+    for lecture_group in LectureGroup.objects.all():
+        v.create_student_lecture_group(student=student, group=lecture_group)
+    userIndex += 1
 
-v.create_student_lecture_group(student=s, group=g)
+for i in range(employees):
+    v.create_employee(user=users[userIndex])
+    userIndex += 1
 
-v.create_employee(user=u)
+for i in range(instructors):
+    instructor = v.create_instructor(user=users[userIndex])
+    first_organisation_categories_random = first_organisation_categories.order_by('?')[0:categories_per_instructor]
+    for o in range(categories_per_instructor):
+        v.create_instructor_category(category=first_organisation_categories_random[o], instructor=instructor)
+    userIndex += 1
 
-v.create_vehicle()
-
-v.create_drive()
-
-v._create_location()
-
-v.create_user_location(user=u)
-
-v.create_organisation_location()
+# Create OP
+op_user, _ = v.create_superuser()
+v.create_user_organisation(user=op_user, organisation=first_organisation, is_owner=False)
+student = v.create_student(user=op_user)
+for lecture_group in LectureGroup.objects.all():
+    v.create_student_lecture_group(student=student, group=lecture_group)
+instructor = v.create_instructor(user=op_user)
+Billing.objects.create(name='Test', organisation=first_organisation, student=student, billing=100, drive_hours=10,
+                       due_date=dateutil.parser.parse('2025-7-11 12:00:00+2'))
+first_organisation_categories_random = first_organisation_categories.order_by('?')[0:categories_per_instructor]
+for o in range(categories_per_instructor):
+    v.create_instructor_category(category=first_organisation_categories_random[o], instructor=instructor)
 
 for user in User.objects.all():
     user.set_password('aaaaaaaa')
     user.save()
-    print('pesel: ', user.pesel, ', hasło: aaaaaaaa, is_superuser: ', user.is_superuser)
+    print('pesel: ', user.pesel, ', hasło: aaaaaaaa', ' [OP]' if user.pesel == op_user.pesel else '')
