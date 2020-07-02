@@ -17,14 +17,6 @@
         <td>
           <span *ngFor="let button of data?.additionalButtons[i]">
             <ng-container *ngTemplateOutlet="tableButtons; context: {$implicit: button}"></ng-container>
-          <span *ngIf="button.id=='select'">
-            <button
-              (click)="button.onClickButton($event)"
-              class="btn btn-primary btn-lg btn-sm"
-            >
-            Wybierz
-            </button>
-          </span>
           </span>
         </td>
       </tr>

@@ -28,9 +28,11 @@ export class DriveListComponent implements OnInit {
   calendarOptions;
   studentUserOrganisation: UserOrganisation;
   studentLectureGroups: LectureGroup[];
+  studentCategories = [];
   categories: Category[] = [];
   instructors: Employee[] = [];
   selectedInstructor: Employee;
+  selectedInstructorId = '';
   newDrive: Drive;
   private componentsToLoad = 6;
   private componentsLoaded = 0;
@@ -62,10 +64,9 @@ export class DriveListComponent implements OnInit {
       this.initInstructorsUserOrganisations();
       this.initStudentUserOrganisation();
       this.initStudentLectureGroups().subscribe(groups => {
-        const lectureGroups = this.drivesService.getLectureGroupsFromResponse(groups);
-        this.studentLectureGroups = lectureGroups;
-        this.instructors = this.drivesService.getInstructorsWithCategories(this.instructors,
-          this.drivesService.getStudentCategoriesFromGroups(this.studentLectureGroups));
+        this.studentLectureGroups = this.drivesService.getLectureGroupsFromResponse(groups);
+        this.studentCategories = this.drivesService.getStudentCategoriesFromGroups(this.studentLectureGroups);
+        this.instructors = this.drivesService.getInstructorsWithCategories(this.instructors, this.studentCategories);
         this.onLoaded();
       });
     });
@@ -196,14 +197,12 @@ export class DriveListComponent implements OnInit {
       calendarEvents.find(event => event.id === drive.id)[0] = editedEvent;
     }
     this.calendarOptions.events = calendarEvents;
-    // TODO
     this.calendarOptions = this.calendarService.getCalendarOptionsForHours(this.calendarOptions,
       this.selectedInstructor.userOrganisation.workingHours);
     });
   }
 
   isStudentHoursLimitExceeded() {
-    this.studentUserOrganisation.driveHoursLimit = 10;
     const userOrganisation = this.studentUserOrganisation;
     if (userOrganisation) {
       return userOrganisation.driveHoursLimit <= userOrganisation.driveHours;
@@ -213,10 +212,13 @@ export class DriveListComponent implements OnInit {
 
   instructorChoosen(instructorId, event) {
     this.selectedInstructor = this.instructors.find(x => x.user.id === instructorId);
-    this.initCalendar();
+    if (this.selectedInstructor.user.id !== this.selectedInstructorId) {
+      this.selectedInstructorId = this.selectedInstructor.user.id;
+      this.initCalendar();
+    }
   }
 
-  eventClick(info) {
+  eventClick(event) {
     this.alertService.warn('Ten termin został już zarezerwowany', autoCloseOptions);
   }
 
@@ -231,7 +233,7 @@ export class DriveListComponent implements OnInit {
     modalRef.componentInstance.instructor = this.selectedInstructor;
     modalRef.componentInstance.allCategories = this.categories;
     modalRef.componentInstance.categories = this.drivesService.getInstructorPossibleCategories(this.selectedInstructor,
-      this.drivesService.getStudentCategoriesFromGroups(this.studentLectureGroups));
+      this.studentCategories);
     modalRef.componentInstance.durations = this.drivesService
       .getSingleDrivePossibleDurationForUserOrganisation(this.studentUserOrganisation);
     modalRef.componentInstance.result.subscribe((createdDrive: Drive) => {
