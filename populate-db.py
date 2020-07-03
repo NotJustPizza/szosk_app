@@ -13,6 +13,7 @@ from main.models import User
 from apps.groups.models import LectureGroup
 from apps.categories.models import Category
 from apps.organisations.models import Organisation
+from apps.students.models import StudentProfile
 from apps.payments.models import Billing
 
 students = 4
@@ -79,11 +80,13 @@ student = v.create_student(user=op_user)
 for lecture_group in LectureGroup.objects.all():
     v.create_student_lecture_group(student=student, group=lecture_group)
 instructor = v.create_instructor(user=op_user)
-Billing.objects.create(name='Test', organisation=first_organisation, student=student, billing=100, drive_hours=5,
-                       due_date=dateutil.parser.parse('2025-7-11 12:00:00+2'))
 first_organisation_categories_random = first_organisation_categories.order_by('?')[0:categories_per_instructor]
 for o in range(categories_per_instructor):
     v.create_instructor_category(category=first_organisation_categories_random[o], instructor=instructor)
+
+for studentProfile in StudentProfile.objects.all():
+    Billing.objects.create(name='Test', organisation=first_organisation, student=studentProfile, billing=100, drive_hours=5,
+                           due_date=dateutil.parser.parse('2025-7-11 12:00:00+2'))
 
 for user in User.objects.all():
     user.set_password('aaaaaaaa')

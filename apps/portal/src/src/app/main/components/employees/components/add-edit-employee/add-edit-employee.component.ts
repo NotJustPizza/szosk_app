@@ -459,8 +459,10 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
     this.invalidCredentials = false;
 
     if (this.isEditPage()) {
+      this.componentsUpdated = 0;
       this.updateCompleteUser();
     } else {
+      this.componentsCreated = 0;
       this.createCompleteUser();
     }
   }
