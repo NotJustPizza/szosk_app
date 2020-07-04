@@ -364,11 +364,6 @@ export class UsersService {
   }
 
   public getFirstResetTokenIdFromResponse(response) {
-    for (const token of response) {
-        if (!token.uuid) {
-          return null;
-        }
-        return token.uuid;
-    }
+    return response.find(x => x.uuid != null)?.uuid;
   }
 }
