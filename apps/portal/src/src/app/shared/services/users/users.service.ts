@@ -357,4 +357,13 @@ export class UsersService {
         );
     }
   }
+
+  public getResetTokensByUserId(id: string) {
+    const url = `${this.backendUrl}/api/v1/users/${id}/reset-tokens/`;
+    return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getFirstResetTokenIdFromResponse(response) {
+    return response.find(x => x.uuid != null)?.uuid;
+  }
 }
