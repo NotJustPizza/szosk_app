@@ -93,7 +93,8 @@ class ResetPasswordView(APIView):
                 token.save()
 
                 return Response(
-                    {'message': 'Reset token sent.'},
+                    # TODO: Remove token once we implement mailing
+                    {'message': 'Reset token sent.', 'token': token.token},
                     status.HTTP_201_CREATED
                 )
 
