@@ -62,10 +62,8 @@ export class ChangePasswordComponent implements OnInit {
 
     const user = this.usersService.getActiveUser().value;
     this.authService.requestNewPasssword(user.username).subscribe(
-      (response: Response) => {
-        this.usersService.getResetTokensByUserId(user.id).subscribe(
-          (resetTokensResponse: Response) => {
-            const tokenId = this.usersService.getFirstResetTokenIdFromResponse(resetTokensResponse);
+      (response: any) => {
+            const tokenId = response.token;
             this.authService.newPasssword(this.formControls.password.value, tokenId).subscribe(
               (newPassswordResponse: Response) => {
                 this.alertService.success('Hasło zostało zmienione');
@@ -76,7 +74,6 @@ export class ChangePasswordComponent implements OnInit {
                 this.invalidCredentials = true;
                 this.responseErrorMessage = 'Nieprawidłowy lub nieważny token';
               });
-          });
       },
       (error: HttpErrorResponse) => {
         this.loading = false;

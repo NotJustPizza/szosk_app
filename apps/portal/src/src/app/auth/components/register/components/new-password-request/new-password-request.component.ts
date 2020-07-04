@@ -60,9 +60,11 @@ export class NewPasswordRequestComponent implements OnInit {
     const emailOrPesel = this.formControls.emailOrPesel.value;
 
     this.authService.requestNewPasssword(emailOrPesel).subscribe(
-        (response: Response) => {
+        (response: any) => {
           this.alertService.success('Na e-mail powiązany z tym kontem wysłano wiadomoćś z linkiem do resetowaniem hasła');
-          this.router.navigate(['/' + APP_ROUTES.login]);
+          // TODO when email server works
+          this.router.navigate(['/' + APP_ROUTES.newPassword + `/?token=${response.token}`]);
+          // this.router.navigate(['/' + APP_ROUTES.login]);
         },
         (error: HttpErrorResponse) => {
           this.loading = false;
