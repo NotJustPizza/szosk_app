@@ -30,9 +30,7 @@ export class NewPasswordComponent implements OnInit {
     protected router: Router,
     protected route: ActivatedRoute,
   ) {
-    this.route.queryParams.subscribe(param => {
-        this.resetToken = param['token'];
-     });
+    this.resetToken = this.route.snapshot.paramMap.get('token');
   }
 
   ngOnInit() {

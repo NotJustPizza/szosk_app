@@ -9,5 +9,5 @@ export const AuthRoutes: Routes = [
     { path: `${APP_ROUTES.register}`, component: RegisterComponent },
     { path: `${APP_ROUTES.login}`, component: LoginComponent },
     { path: `${APP_ROUTES.newPasswordRequest}`, component: NewPasswordRequestComponent },
-    { path: `${APP_ROUTES.newPassword}`, component: NewPasswordComponent }
+    { path: `${APP_ROUTES.newPassword}/:token`, component: NewPasswordComponent }
   ];
