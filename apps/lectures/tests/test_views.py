@@ -55,13 +55,18 @@ class LectureViewSetTestCase(ViewSetTestCase):
         self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(len(resp.data), 1)
         # TODO: Make each test remove tested property and check if there is no left at the end of test
-        self.assertEqual(resp.data[0]['uuid'], lecture.uuid)
-        self.assertEqual(resp.data[0]['group'], lecture.group.uuid)
-        self.assertEqual(resp.data[0]['instructor'], lecture.instructor.uuid)
+        self.assertCompareDictWithObject(
+            resp.data[0], lecture,
+            {
+                'uuid': 'uuid',
+                'group': 'group.uuid',
+                'instructor': 'instructor.uuid',
+                'is_finalized': 'is_finalized',
+            }
+        )
         self.assertEqual(resp.data[0]['attendants'][0], self.student.uuid)
         self.assertEqual(resp.data[0]['start_date'], lecture.formatted_date('start_date'))
         self.assertEqual(resp.data[0]['end_date'], lecture.formatted_date('end_date'))
-        self.assertEqual(resp.data[0]['is_finalized'], lecture.is_finalized)
         self.assertFalse(lecture.is_finalized)
 
         return lecture, resp

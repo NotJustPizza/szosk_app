@@ -17,6 +17,17 @@ class ViewTestCase(BaseTestCase):
         except AssertionError:
             raise AssertionError(f'Bad status code: {response.status_code} with data: {response.data}')
 
+    def assertCompareDictWithObject(self, dictionary, obj, mapping):
+        for dict_name, method_name in mapping.items():
+            obj_value = obj
+            for name in method_name.split('.'):
+                obj_value = getattr(obj_value, name)
+            dict_value = dictionary
+            for name in dict_name.split('.'):
+                dict_value = dict_value[name]
+
+            self.assertEqual(dict_value, obj_value)
+
     @classmethod
     def view_request(cls, view_cls, request, actions=None):
         if actions is not None:
