@@ -65,8 +65,8 @@ export class NewPasswordComponent implements OnInit {
 
         this.authService.newPasssword(this.formControls.password.value, this.resetToken).subscribe(
         (response: Response) => {
-          this.alertService.success('Hasło zostało zmienione');
           this.router.navigate(['/' + APP_ROUTES.login]);
+          this.alertService.success('Hasło zostało zmienione');
         },
         (error: HttpErrorResponse) => {
           this.loading = false;

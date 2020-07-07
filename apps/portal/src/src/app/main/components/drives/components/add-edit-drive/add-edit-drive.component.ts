@@ -186,13 +186,13 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   }
 
   private onCreateSuccess(responseUser: User) {
-    this.alertService.success(`Stworzono jazdę`, autoCloseOptions);
     this.router.navigate(['/' + APP_ROUTES.drives]);
+    this.alertService.success(`Stworzono jazdę`, autoCloseOptions);
   }
 
   private onUpdateSuccess() {
-    this.alertService.success(`Edytowano jazdę`, autoCloseOptions);
     this.router.navigate(['/' + APP_ROUTES.drives]);
+    this.alertService.success(`Edytowano jazdę`, autoCloseOptions);
   }
 
   private createCompleteDrive() {

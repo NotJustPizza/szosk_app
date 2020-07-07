@@ -176,8 +176,8 @@ export class RegisterComponent  extends BaseRegister {
     this.formType.onSubmit(user)
       .subscribe(
         (response: Response) => {
-            this.alertService.success('Utworzono konto', autoCloseOptions);
             this.router.navigate(['/' + APP_ROUTES.login]);
+            this.alertService.success('Utworzono konto', autoCloseOptions);
         },
         (error: HttpErrorResponse) => {
           this.loading = false;
