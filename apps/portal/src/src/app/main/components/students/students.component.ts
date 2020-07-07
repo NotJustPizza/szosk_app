@@ -28,11 +28,10 @@ export class StudentsComponent implements OnInit {
     private usersService: UsersService, private router: Router, private alertService: AlertService) {}
 
   ngOnInit() {
-    this.initStudents().subscribe((students) => {
-      for (const student of students) {
-        const currentUser = this.usersService.getUserFromResponse(student);
+    this.initStudents().subscribe((users) => {
+      for (const user of users) {
         const currentStudent = new Student(
-          currentUser,
+          user,
           null,
           null,
           null
@@ -59,8 +58,7 @@ export class StudentsComponent implements OnInit {
   initStudentProfiles() {
     this.studentsService.getStudentProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
-        const currentProfile = this.usersService.getStudentProfileFromResponse(profile);
-        this.students.find(student => student.user.id === currentProfile.userId).profile = currentProfile;
+        this.students.find(student => student.user.id === profile.userId).profile = profile;
       }
       this.onLoaded();
     });
@@ -69,9 +67,8 @@ export class StudentsComponent implements OnInit {
   initUserOrganisations() {
     this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
       for (const userOrganisation of userOrganisationsResponse) {
-        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
-        if (this.students.some(x => x.user.id === currentOrganisation.userId)) {
-          this.students.find(student => student.user.id === currentOrganisation.userId).userOrganisation = currentOrganisation;
+        if (this.students.some(x => x.user.id === userOrganisation.userId)) {
+          this.students.find(student => student.user.id === userOrganisation.userId).userOrganisation = userOrganisation;
         }
       }
       this.onLoaded();

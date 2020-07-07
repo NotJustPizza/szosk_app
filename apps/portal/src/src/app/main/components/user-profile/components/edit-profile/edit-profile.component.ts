@@ -54,8 +54,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
   }
 
   private getUserLocation() {
-    this.usersService.getUserLocationsByUserId(this.user.id).subscribe((locations) => {
-      const location = this.usersService.getUserPrimaryLocationFromResponse(locations);
+    this.usersService.getUserPrimaryLocationByUserId(this.user.id).subscribe((location) => {
       this.userLocation = location;
       this.populateControls();
     });
@@ -63,7 +62,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
 
   private getUser() {
     this.usersService.getUserByUserId(this.authService.currentUser.value.id).subscribe((user) => {
-      this.user = this.usersService.getUserFromResponse(user);
+      this.user = user;
       this.getUserLocation();
     });
   }

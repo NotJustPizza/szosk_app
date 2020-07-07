@@ -30,7 +30,4 @@ export class EmployeesService {
     return this.usersService.getUserProfileFromActiveOrganisationByProfileId(profileId, 'instructors');
   }
 
-  public getInstructorCategories(instructorId: string) {
-    return this.usersService.getInstructorCategoriesFromActiveOrganisation(instructorId);
-  }
 }

@@ -9,9 +9,9 @@ import {UserOrganisation} from '../../models/users/user-organisation-model';
 import {UserLocation} from '../../models/users/user-locations';
 import {InstructorProfile} from '../../models/users/instructor-profile';
 import {EmployeeProfile} from '../../models/users/employee-profile';
-import {tap} from "rxjs/operators";
-import {CalendarService} from "../calendar-service";
-import {WorkingHours} from "../../models/users/working-hours";
+import {map} from 'rxjs/operators';
+import {CalendarService} from '../calendar-service';
+import {WorkingHours} from '../../models/users/working-hours';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +25,7 @@ export class UsersService {
     private calendarService: CalendarService,
     private authService: AuthService,
     private location: PlatformLocation) {
-     this.backendUrl = (this.location as any).location.origin;
+    this.backendUrl = (this.location as any).location.origin;
   }
 
   public getVoivodeships() {
@@ -60,32 +60,74 @@ export class UsersService {
   public getUsersFromActiveOrganisationWithFilters(filters: string) {
     const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/users/?organisation=${organisationId}`.concat('&', filters);
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((usersResponse) => {
+        const users: User[] = [];
+        for (const user of usersResponse) {
+          users.push(this.getUserFromResponse(user));
+        }
+        return users;
+      })
+    );
   }
 
   public getUserByUserId(id: string) {
     const url = `${this.backendUrl}/api/v1/users/${id}/`;
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((userResponse) => {
+        return this.getUserFromResponse(userResponse);
+      })
+    );
   }
 
   public getUserProfileByProfileId(profileId: string, profileName: string) {
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/${profileId}/`;
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((profileResponse) => {
+        if (profileName === 'students') {
+          return this.getStudentProfileFromResponse(profileResponse);
+        }
+        if (profileName === 'employees') {
+          return this.getEmployeeProfileFromResponse(profileResponse);
+        }
+        if (profileName === 'instructors') {
+          return this.getInstructorProfileFromResponse(profileResponse);
+        }
+        return null;
+      })
+    );
   }
 
   public getUserProfileFromActiveOrganisationByProfileId(profileId: string, profileName: string) {
     const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/${profileId}?organisation=${organisationId}`;
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((profileResponse) => {
+        if (profileName === 'students') {
+          return this.getStudentProfileFromResponse(profileResponse);
+        }
+        if (profileName === 'employees') {
+          return this.getEmployeeProfileFromResponse(profileResponse);
+        }
+        if (profileName === 'instructors') {
+          return this.getInstructorProfileFromResponse(profileResponse);
+        }
+        return null;
+      })
+    );
   }
 
   public getUsersFromActiveOrganisation() {
     return this.getUsersFromActiveOrganisationWithFilters('');
   }
 
-  public getUserLocationsByUserId(userId: string) {
+  public getUserPrimaryLocationByUserId(userId: string) {
     const url = `${this.backendUrl}/api/v1/users/${userId}/locations/`;
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((locationsResponse) => {
+        return this.getUserPrimaryLocationFromResponse(locationsResponse);
+      })
+    );
   }
 
   public updateUser(updatedUser: User) {
@@ -216,13 +258,15 @@ export class UsersService {
   }
 
   public activateUser(user: User) {
-    const updatedUser = { ...user };
+    const updatedUser = { ...user
+    };
     updatedUser.isActive = true;
     return this.updateUser(updatedUser);
   }
 
   public deactivateUser(user: User) {
-    const updatedUser = { ...user };
+    const updatedUser = { ...user
+    };
     updatedUser.isActive = false;
     return this.updateUser(updatedUser);
   }
@@ -230,7 +274,28 @@ export class UsersService {
   public getUserProfilesFromActiveOrganisationWithFilters(profileName: string, filters: string) {
     const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/profiles/${profileName}/?organisation=${organisationId}`.concat('&', filters);
-    return this.requestsService.getRequestAuthenticated(url);
+    let getProfile = null;
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((profilesResponse) => {
+        if (profileName === 'students') {
+          getProfile = this.getStudentProfileFromResponse;
+        }
+        if (profileName === 'employees') {
+          getProfile = this.getEmployeeProfileFromResponse;
+        }
+        if (profileName === 'instructors') {
+          getProfile = this.getInstructorProfileFromResponse;
+        }
+        if (!getProfile) {
+          return null;
+        }
+        const profiles = [];
+        for (const profile of profilesResponse) {
+          profiles.push(getProfile(profile));
+        }
+        return profiles;
+      })
+    );
   }
 
   public getUserProfilesFromActiveOrganisation(profileName: string) {
@@ -240,21 +305,23 @@ export class UsersService {
   public getUserOrganisationsFromActiveOrganisationWithFilters(filters: string) {
     const organisationId = this.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${organisationId}`.concat('&', filters);
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((userOrganisationsResponse) => {
+        return this.getUserOrganisationsFromUserOrganisationsResponse(userOrganisationsResponse);
+      })
+    );
   }
 
   public getUserOrganisationFromActiveOrganisationByUserId(userId: string) {
-    return this.getUserOrganisationsFromActiveOrganisationWithFilters(`user=${userId}`);
+    return this.getUserOrganisationsFromActiveOrganisationWithFilters(`user=${userId}`).pipe(
+      map((userOrganisationsResponse) => {
+        return userOrganisationsResponse[0];
+      })
+    );
   }
 
   public getUserOrganisationsFromActiveOrganisation() {
     return this.getUserOrganisationsFromActiveOrganisationWithFilters('');
-  }
-
-  public getInstructorCategoriesFromActiveOrganisation(instructorId: string) {
-    const organisationId = this.getActiveOrganisation();
-    const url = `${this.backendUrl}/api/v1/categories/?instructor=${instructorId}&organisation=${organisationId}`;
-    return this.requestsService.getRequestAuthenticated(url);
   }
 
   public getUserFromResponse(response) {
@@ -275,7 +342,7 @@ export class UsersService {
   public getUsersFromResponse(response) {
     const users: User[] = [];
     for (const user of response) {
-        users.push(this.getUserFromResponse(user));
+      users.push(this.getUserFromResponse(user));
     }
     return users;
   }
@@ -299,17 +366,17 @@ export class UsersService {
   public getUserOrganisationsFromUserOrganisationsResponse(response) {
     const userOrganisations: UserOrganisation[] = [];
     for (const userOrganisation of response) {
-        userOrganisations.push(this.getUserOrganisationFromResponse(userOrganisation));
+      userOrganisations.push(this.getUserOrganisationFromResponse(userOrganisation));
     }
     return userOrganisations;
   }
 
   public getUserOrganisationFromUserOrganisationsResponse(response) {
     for (const userOrganisation of response) {
-        if (!userOrganisation.uuid) {
-          continue;
-        }
-        return this.getUserOrganisationFromResponse(userOrganisation);
+      if (!userOrganisation.uuid) {
+        continue;
+      }
+      return this.getUserOrganisationFromResponse(userOrganisation);
     }
   }
 
@@ -337,33 +404,24 @@ export class UsersService {
 
   public getUserPrimaryLocationFromResponse(response) {
     for (const location of response) {
-        if (!location.uuid) {
-          return null;
-        }
-        if (!location.is_primary) {
-          continue;
-        }
-        return new UserLocation(
-          location.uuid,
-          location.address1,
-          location.address2,
-          location.zip_code,
-          location.voivodeship,
-          location.city,
-          location.country,
-          location.is_primary,
-          location.user,
-          location.organisation
-        );
+      if (!location.uuid) {
+        return null;
+      }
+      if (!location.is_primary) {
+        continue;
+      }
+      return new UserLocation(
+        location.uuid,
+        location.address1,
+        location.address2,
+        location.zip_code,
+        location.voivodeship,
+        location.city,
+        location.country,
+        location.is_primary,
+        location.user,
+        location.organisation
+      );
     }
-  }
-
-  public getResetTokensByUserId(id: string) {
-    const url = `${this.backendUrl}/api/v1/users/${id}/reset-tokens/`;
-    return this.requestsService.getRequestAuthenticated(url);
-  }
-
-  public getFirstResetTokenIdFromResponse(response) {
-    return response.find(x => x.uuid != null)?.uuid;
   }
 }

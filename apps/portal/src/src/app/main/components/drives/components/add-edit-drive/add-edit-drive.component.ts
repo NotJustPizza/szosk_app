@@ -83,23 +83,21 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
 
   initStudentById(studentId) {
     return this.usersService.getUserByUserId(studentId).pipe(tap(data => {})).subscribe(userResponse => {
-            const user = this.usersService.getUserFromResponse(userResponse);
-            this.driveStudentUser = user;
+            this.driveStudentUser = userResponse;
             this.populateControls();
           });
   }
 
   initInstructorById(instructorId) {
     return this.usersService.getUserByUserId(instructorId).pipe(tap(data => {})).subscribe(userResponse => {
-            const user = this.usersService.getUserFromResponse(userResponse);
-            this.driveInstructorUser = user;
+            this.driveInstructorUser = userResponse;
             this.populateControls();
           });
   }
 
   initCategories() {
     this.drivesService.getCategoriesFromActiveOrganisation().subscribe((categories) => {
-      this.categories = this.drivesService.getCategoriesFromResponse(categories);
+      this.categories = categories;
       this.populateControls();
     });
   }

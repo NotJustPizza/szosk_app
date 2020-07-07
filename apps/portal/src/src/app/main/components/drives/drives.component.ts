@@ -17,6 +17,7 @@ import {CalendarService} from '../../../shared/services/calendar-service';
 import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
 import {AlertService} from '../../../shared/services/alert.service';
 import {Employee} from '../../../shared/models/users/employee';
+import {InstructorProfile} from '../../../shared/models/users/instructor-profile';
 
 @Component({
   selector: 'app-drives',
@@ -40,8 +41,7 @@ export class DrivesComponent implements OnInit {
   ngOnInit() {
     this.initCalendarOptions();
     this.usersService.getUserProfileByProfileId(this.usersService.getActiveUser().value.id, 'instructors')
-    .subscribe(profileResponse => {
-      const profile = this.usersService.getInstructorProfileFromResponse(profileResponse);
+    .subscribe((profile: InstructorProfile) => {
       if (profile && this.authService.currentUser.value.roles.includes(Roles.Instructor)) {
         this.usersService.getUserOrganisationFromActiveOrganisationByUserId(profile.userId).subscribe((userOrganisationResponse) => {
           const userOrganisation = this.usersService.getUserOrganisationFromUserOrganisationsResponse(userOrganisationResponse);
@@ -50,17 +50,16 @@ export class DrivesComponent implements OnInit {
       }
     })
       .add(() => {
-      this.initDrives().subscribe((drivesResponse) => {
-        const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
+      this.initDrives().subscribe((drives) => {
         this.drives = drives.sort((a, b) => a.isApproved < b.isApproved ? -1 :
           a.isApproved > b.isApproved ? 1 : 0).sort((a, b) => a.startDate < b.startDate ? -1 :
           a.startDate > b.startDate ? 1 : 0);
-        this.initStudents().subscribe((usersResponse) => {
-          this.studentUsers = this.usersService.getUsersFromResponse(usersResponse);
+        this.initStudents().subscribe((users) => {
+          this.studentUsers = users;
           this.onLoaded();
         });
-        this.initInstructors().subscribe((usersResponse) => {
-          this.instructorUsers = this.usersService.getUsersFromResponse(usersResponse);
+        this.initInstructors().subscribe((users) => {
+          this.instructorUsers = users;
           this.onLoaded();
         });
         this.onLoaded();
@@ -86,7 +85,7 @@ export class DrivesComponent implements OnInit {
 
   initCategories() {
     this.drivesService.getCategoriesFromActiveOrganisation().subscribe((categories) => {
-      this.categories = this.drivesService.getCategoriesFromResponse(categories);
+      this.categories = categories;
       this.onLoaded();
     });
   }

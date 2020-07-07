@@ -65,8 +65,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   }
 
   private getStudentLocation(studentId) {
-    this.usersService.getUserLocationsByUserId(studentId).subscribe((locations) => {
-      const location = this.usersService.getUserPrimaryLocationFromResponse(locations);
+    this.usersService.getUserPrimaryLocationByUserId(studentId).subscribe((location) => {
       this.editedStudent.location = location;
       if (location) {
         this.includeAddress = true;
@@ -76,18 +75,16 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   }
 
   private getStudentProfile(studentId) {
-    this.studentsService.getStudentProfile(studentId).subscribe((profile) => {
-      const p = this.usersService.getStudentProfileFromResponse(profile);
-      this.editedStudent.profile = p;
+    this.studentsService.getStudentProfile(studentId).subscribe((profile: StudentProfile) => {
+      this.editedStudent.profile = profile;
       this.populateControls();
     });
   }
 
   private getStudent(studentId) {
     this.usersService.getUserByUserId(studentId).subscribe((student) => {
-      const user = this.usersService.getUserFromResponse(student);
       const s = new Student(
-        user,
+        student,
         null,
         null,
         null
@@ -266,14 +263,18 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
 
   private updateStudentProfile() {
     this.usersService.updateStudentProfile(this.editedStudent.profile).subscribe(profileUpdateResponse => {
-        this.onUpdated(profileUpdateResponse);
-      }, (error: HttpErrorResponse) => { this.onUpdated(error); });
+      this.onUpdated(profileUpdateResponse);
+    }, (error: HttpErrorResponse) => {
+      this.onUpdated(error);
+    });
   }
 
   private updateUser() {
     this.usersService.updateUser(this.editedStudent.user).subscribe(response => {
-        this.onUpdated(response);
-      }, (error: HttpErrorResponse) => { this.onUpdated(error); });
+      this.onUpdated(response);
+    }, (error: HttpErrorResponse) => {
+      this.onUpdated(error);
+    });
   }
 
   private onCreateSuccess(responseUser: User) {
@@ -293,10 +294,10 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       const responseUser = this.usersService.getUserFromResponse(response);
       this.createUserOrganisation(responseUser);
       this.createProfile(responseUser).subscribe(profileCreateResponse => {
-          this.onCreated(profileCreateResponse, responseUser);
-        }, (error: HttpErrorResponse) => {
-          this.onCreated(error, responseUser);
-        });
+        this.onCreated(profileCreateResponse, responseUser);
+      }, (error: HttpErrorResponse) => {
+        this.onCreated(error, responseUser);
+      });
       if (this.includeAddress) {
         this.componentsToCreate += 1;
         this.createUserLocation(responseUser).subscribe(locationCreateResponse => {

@@ -82,15 +82,13 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
   private getEmployee(employeeId) {
     this.usersService.getUserByUserId(employeeId).subscribe((employee) => {
-      const user = this.usersService.getUserFromResponse(employee);
-      this.editedEmployee.user = user;
+      this.editedEmployee.user = employee;
       this.populateControls();
     });
   }
 
   private getUserOrganisation(employeeId) {
-    this.usersService.getUserOrganisationFromActiveOrganisationByUserId(employeeId).subscribe((userOrganisationResponse) => {
-      const userOrganisation = this.usersService.getUserOrganisationFromUserOrganisationsResponse(userOrganisationResponse);
+    this.usersService.getUserOrganisationFromActiveOrganisationByUserId(employeeId).subscribe((userOrganisation) => {
       this.editedEmployee.userOrganisation = userOrganisation;
       if (userOrganisation.workingHours.length > 0) {
         this.includeWorkingHours = true;
@@ -100,8 +98,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   getEmployeeLocation(EmployeeId) {
-    this.usersService.getUserLocationsByUserId(EmployeeId).subscribe((locations) => {
-      const location = this.usersService.getUserPrimaryLocationFromResponse(locations);
+    this.usersService.getUserPrimaryLocationByUserId(EmployeeId).subscribe((location) => {
       this.editedEmployee.location = location;
       if (location) {
         this.includeAddress = true;
@@ -111,17 +108,15 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   getEmployeeProfile(EmployeeId) {
-    this.employeeService.getEmployeeProfile(EmployeeId).subscribe((profile) => {
-      const p = this.usersService.getEmployeeProfileFromResponse(profile);
-      this.editedEmployee.profile = p;
+    this.employeeService.getEmployeeProfile(EmployeeId).subscribe((profile: EmployeeProfile) => {
+      this.editedEmployee.profile = profile;
       this.populateControls();
     });
   }
 
   getInstructorProfile(EmployeeId) {
-    this.employeeService.getInstructorProfile(EmployeeId).subscribe((instructorProfile) => {
-      const iP = this.usersService.getInstructorProfileFromResponse(instructorProfile);
-      this.editedEmployee.instructorProfile = iP;
+    this.employeeService.getInstructorProfile(EmployeeId).subscribe((instructorProfile: InstructorProfile) => {
+      this.editedEmployee.instructorProfile = instructorProfile;
       this.populateControls();
     }, (error: HttpErrorResponse) => {
       this.editedEmployee.instructorProfile = null;
