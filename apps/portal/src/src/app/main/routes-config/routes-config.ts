@@ -147,7 +147,7 @@ export const ROUTES_PERMISSIONS = [
     roles: STAFF_PERMISSIONS
   },
   {
-    route: APP_ROUTES.addBilling,
+    route: APP_ROUTES.editBilling,
     name: 'Edytuj rachunek',
     roles: STAFF_PERMISSIONS
   },
