@@ -28,6 +28,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
   private user: User;
   private userLocation: UserLocation;
   private includeAddress = true;
+  private locationFormName = 'userLocation';
   public responseErrorMessage = '';
 
   constructor(
@@ -81,11 +82,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
     this.userForm.formControls['email'].setValue(this.user.email);
     this.userForm.formControls['phone'].setValue(this.user.phone);
     if (this.userLocation) {
-      this.locationForm.formControls['addressStreet'].setValue(this.userLocation.address1);
-      this.locationForm.formControls['addressNumber'].setValue(this.userLocation.address2);
-      this.locationForm.formControls['addressCity'].setValue(this.userLocation.city);
-      this.locationForm.formControls['addressCode'].setValue(this.userLocation.zipCode);
-      this.locationForm.formControls['addressVoivodeship'].setValue(this.userLocation.voivodeship);
+      this.locationForm.initLocation(this.userLocation);
     } else {
       this.includeAddress = false;
     }
@@ -105,18 +102,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
       this.user.instructorProfile
     );
     if (this.includeAddress) {
-      this.userLocation = new UserLocation(
-        this.userLocation?.id || null,
-        this.locationForm.formControls['addressStreet'].value,
-        this.locationForm.formControls['addressNumber'].value,
-        this.locationForm.formControls['addressCode'].value,
-        this.locationForm.formControls['addressVoivodeship'].value,
-        this.locationForm.formControls['addressCity'].value,
-        'PL',
-        true,
-        this.user.id,
-        null
-      );
+      this.userLocation = this.locationForm.getUserLocation(true, this.user.id);
     } else {
       this.userLocation = null;
     }

@@ -33,6 +33,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   private includeAddress = false;
   public invalidCredentials = false;
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
+  private locationFormName = 'studentLocation';
   public responseErrorMessage = '';
 
   constructor(
@@ -122,11 +123,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       this.studentForm.formControls['pkk'].setValue(this.editedStudent.profile.pkk);
     }
     if (this.includeAddress && this.locationForm && this.editedStudent.location) {
-      this.locationForm.formControls['addressStreet'].setValue(this.editedStudent.location.address1);
-      this.locationForm.formControls['addressNumber'].setValue(this.editedStudent.location.address2);
-      this.locationForm.formControls['addressCity'].setValue(this.editedStudent.location.city);
-      this.locationForm.formControls['addressCode'].setValue(this.editedStudent.location.zipCode);
-      this.locationForm.formControls['addressVoivodeship'].setValue(this.editedStudent.location.voivodeship);
+      this.locationForm.initLocation(this.editedStudent.location);
     }
   }
 
@@ -148,18 +145,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
       this.studentForm.formControls['pkk'].value,
     );
     if (this.includeAddress) {
-      this.editedStudent.location = new UserLocation(
-        this.editedStudent.location?.id || null,
-        this.locationForm.formControls['addressStreet'].value,
-        this.locationForm.formControls['addressNumber'].value,
-        this.locationForm.formControls['addressCode'].value,
-        this.locationForm.formControls['addressVoivodeship'].value,
-        this.locationForm.formControls['addressCity'].value,
-        'PL',
-        true,
-        this.editedStudent.user.id,
-        null
-      );
+      this.editedStudent.location = this.locationForm.getUserLocation(true, this.editedStudent.user.id);
     } else {
       this.editedStudent.location = null;
     }
@@ -198,18 +184,7 @@ export class AddEditStudentComponent extends BaseAddPage implements OnInit, Afte
   }
 
   private createUserLocation(responseUser: User) {
-    const location = new UserLocation(
-      null,
-      this.locationForm.formControls['addressStreet'].value,
-      this.locationForm.formControls['addressNumber'].value,
-      this.locationForm.formControls['addressCode'].value,
-      this.locationForm.formControls['addressVoivodeship'].value,
-      this.locationForm.formControls['addressCity'].value,
-      'PL',
-      true,
-      responseUser.id,
-      null
-    );
+    const location = this.locationForm.getUserLocation(true, responseUser.id);
     return this.usersService.createUserLocation(location).pipe(tap(data => {}));
   }
 
