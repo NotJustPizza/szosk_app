@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {DrivesService} from '../../../shared/services/drives/drives.service';
 import {tap} from 'rxjs/operators';
 import {TableButton} from '../../../shared/models/table/table-button';
@@ -11,13 +11,12 @@ import {Router} from '@angular/router';
 import {APP_ROUTES} from '../../routes-config/routes-config';
 import {AuthService} from '../../../auth/services/auth.service';
 import {Roles} from '../../../auth/models/user';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
 import {CalendarService} from '../../../shared/services/calendar-service';
 import {autoCloseOptions} from '../../../shared/models/alert/alert-options';
 import {AlertService} from '../../../shared/services/alert.service';
 import {Employee} from '../../../shared/models/users/employee';
 import {InstructorProfile} from '../../../shared/models/users/instructor-profile';
+import {FullCalendarComponent} from '@fullcalendar/angular';
 
 @Component({
   selector: 'app-drives',
@@ -32,6 +31,8 @@ export class DrivesComponent implements OnInit {
   instructorUsers: User[] = [];
   instructor: Employee = null;
   calendarOptions;
+  @ViewChild('calendar', {static: false}) calendarComponent: FullCalendarComponent;
+  @ViewChild('calendarParent') calendarParent: ElementRef;
   private componentsToLoad = 4;
   private componentsLoaded = 0;
 
@@ -39,12 +40,11 @@ export class DrivesComponent implements OnInit {
     private usersService: UsersService, private calendarService: CalendarService, private router: Router) {}
 
   ngOnInit() {
-    this.initCalendarOptions();
     this.usersService.getUserProfileByProfileId(this.usersService.getActiveUser().value.id, 'instructors')
     .subscribe((profile: InstructorProfile) => {
       if (profile && this.authService.currentUser.value.roles.includes(Roles.Instructor)) {
-        this.usersService.getUserOrganisationFromActiveOrganisationByUserId(profile.userId).subscribe((userOrganisationResponse) => {
-          const userOrganisation = this.usersService.getUserOrganisationFromUserOrganisationsResponse(userOrganisationResponse);
+        this.initCalendarOptions();
+        this.usersService.getUserOrganisationFromActiveOrganisationByUserId(profile.userId).subscribe((userOrganisation) => {
           this.instructor = new Employee(null, null, profile, userOrganisation, null);
         });
       }
@@ -186,33 +186,9 @@ export class DrivesComponent implements OnInit {
   }
 
   initCalendarOptions() {
-    this.calendarOptions = {
-      plugins: [timeGridPlugin, interactionPlugin],
-      eventClick: this.eventClick.bind(this),
-      dateClick: this.dateClick.bind(this),
-      titleFormat: {
-        year: 'numeric',
-        month: 'long',
-        day: '2-digit'
-      },
-      editable: false,
-      selectable: false,
-      minTime: '0:00',
-      maxTime: '24:00',
-      slotDuration: '0:30:00',
-      locale: 'pl',
-      header: {
-        left: 'prev',
-        center: 'title',
-        right: 'next'
-      },
-      businessHours: {
-        daysOfWeek: [1, 2, 3, 4, 5, 6, 7],
-        startTime: '00:00',
-        endTime: '24:00',
-      },
-      events: []
-    };
+    this.calendarOptions = this.calendarService.getDefaultDrivesCalendarOptions(
+      this.eventClick.bind(this), this.dateClick.bind(this), this.calendarParent.nativeElement.clientWidth
+    );
   }
 
   eventClick(info) {
@@ -220,6 +196,12 @@ export class DrivesComponent implements OnInit {
   }
 
   dateClick(info) {}
+
+  windowResized() {
+    const settings = this.calendarService.getViewAndDurationCalendarSettings(this.calendarParent.nativeElement.clientWidth);
+    this.calendarComponent.getApi().changeView(settings.view);
+    this.calendarComponent.getApi().setOption('duration', settings.duration);
+  }
 
   initCalendar() {
     const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(this.drives);
@@ -236,7 +218,7 @@ export class DrivesComponent implements OnInit {
     if (this.componentsLoaded === this.componentsToLoad) {
       this.initTable();
       if (this.instructor) {
-          this.initCalendar();
+        this.initCalendar();
       }
     }
   }

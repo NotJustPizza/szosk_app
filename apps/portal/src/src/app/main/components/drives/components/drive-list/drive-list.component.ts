@@ -1,6 +1,4 @@
-import {Component, OnInit} from '@angular/core';
-import interactionPlugin from '@fullcalendar/interaction';
-import timeGridPlugin from '@fullcalendar/timegrid';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {ExtendedTable} from 'src/app/shared/models/table/extended-table';
 import {TableButton} from 'src/app/shared/models/table/table-button';
 import {AlertService} from 'src/app/shared/services/alert.service';
@@ -17,6 +15,7 @@ import {Category} from '../../../../../shared/models/categories/category';
 import {Drive} from '../../../../../shared/models/drives/drive';
 import {LectureGroup} from '../../../../../shared/models/drives/lecture.group';
 import {UserOrganisation} from '../../../../../shared/models/users/user-organisation-model';
+import {FullCalendarComponent} from '@fullcalendar/angular';
 
 @Component({
   selector: 'app-drive-list',
@@ -34,6 +33,8 @@ export class DriveListComponent implements OnInit {
   selectedInstructor: Employee;
   selectedInstructorId = '';
   newDrive: Drive;
+  @ViewChild('calendar', {static: false}) calendarComponent: FullCalendarComponent;
+  @ViewChild('calendarParent') calendarParent: ElementRef;
   private componentsToLoad = 6;
   private componentsLoaded = 0;
 
@@ -150,33 +151,9 @@ export class DriveListComponent implements OnInit {
   }
 
   initCalendarOptions() {
-    this.calendarOptions = {
-      plugins: [timeGridPlugin, interactionPlugin],
-      eventClick: this.eventClick.bind(this),
-      dateClick: this.dateClick.bind(this),
-      titleFormat: {
-        year: 'numeric',
-        month: 'long',
-        day: '2-digit'
-      },
-      editable: false,
-      selectable: false,
-      minTime: '0:00',
-      maxTime: '24:00',
-      slotDuration: '0:30:00',
-      locale: 'pl',
-      header: {
-        left: 'prev',
-        center: 'title',
-        right: 'next'
-      },
-      businessHours: {
-        daysOfWeek: [1, 2, 3, 4, 5, 6, 7],
-        startTime: '00:00',
-        endTime: '24:00',
-      },
-      events: []
-    };
+    this.calendarOptions = this.calendarService.getDefaultDrivesCalendarOptions(
+      this.eventClick.bind(this), this.dateClick.bind(this), this.calendarParent.nativeElement.clientWidth
+    );
   }
 
   initCalendar() {
@@ -217,6 +194,12 @@ export class DriveListComponent implements OnInit {
 
   eventClick(event) {
     this.alertService.warn('Ten termin został już zarezerwowany', autoCloseOptions);
+  }
+
+  windowResized() {
+    const settings = this.calendarService.getViewAndDurationCalendarSettings(this.calendarParent.nativeElement.clientWidth);
+    this.calendarComponent.getApi().changeView(settings.view);
+    this.calendarComponent.getApi().setOption('duration', settings.duration);
   }
 
   driveCreated(drive: Drive) {
