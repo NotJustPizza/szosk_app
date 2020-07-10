@@ -74,8 +74,7 @@ export class DriveRequestPreviewComponent implements OnInit {
   }
 
   public confirm() {
-    this.drivesService.getInstructorDrivesFromActiveOrganisation(this.instructor.user.id).subscribe(drivesResponse => {
-      const drives = this.drivesService.getDrivesFromResponse(drivesResponse);
+    this.drivesService.getInstructorDrivesFromActiveOrganisation(this.instructor.user.id).subscribe(drives => {
       const calendarEvents = this.drivesService.getDrivesAsCalendarEvents(drives);
       if (this.drivesService.canCreateDriveEvent(this.drive, calendarEvents, this.instructor.userOrganisation.workingHours)) {
         this.drive.categoryId = this.selectedCategory;

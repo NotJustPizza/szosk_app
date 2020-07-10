@@ -2,7 +2,7 @@
   <div class="form-group">
     <label>Województwo</label>
     <ng-select
-    formControlName="addressVoivodeship"
+    formControlName="{{formName}}addressVoivodeship"
     [items]="voivodeships"
     [multiple]="false"
     bindLabel="name"
@@ -28,7 +28,7 @@
     </ng-template>
     </ng-select>
     <app-validation
-    [control]="formControls.addressVoivodeship"
+    [control]="formControls[formName+'addressVoivodeship']"
     [submit]="submit"
     [requiredMessage]="'Województwo jest wymagane'"
     >
@@ -39,13 +39,13 @@
       <div class="form-group">
         <label>Ulica</label>
         <input
-          formControlName="addressStreet"
+          formControlName="{{formName}}addressStreet"
           class="form-control"
           placeholder="Ulica"
           type="text"
           />
         <app-validation
-        [control]="formControls.addressStreet"
+        [control]="formControls[formName+'addressStreet']"
         [submit]="submit"
         [requiredMessage]="'Ulica jest wymagana'"
         [minLengthMessage]="
@@ -59,13 +59,13 @@
       <div class="form-group">
         <label>Numer</label>
         <input
-          formControlName="addressNumber"
+          formControlName="{{formName}}addressNumber"
           class="form-control"
           placeholder="Numer"
           type="text"
           />
         <app-validation
-        [control]="formControls.addressNumber"
+        [control]="formControls[formName+'addressNumber']"
         [submit]="submit"
         [requiredMessage]="'Numer jest wymagany'"
         [minLengthMessage]="'Podano nieprawidłowy numer'"
@@ -74,16 +74,18 @@
       </div>
     </div>
   </div>
+  <div class="row">
+    <div class="col">
   <div class="form-group">
     <label>Miasto</label>
     <input
-      formControlName="addressCity"
+      formControlName="{{formName}}addressCity"
       class="form-control"
       placeholder="Miasto"
       type="text"
       />
     <app-validation
-    [control]="formControls.addressCity"
+    [control]="formControls[formName+'addressCity']"
     [submit]="submit"
     [requiredMessage]="'Miasto jest wymagane'"
     [minLengthMessage]="
@@ -92,16 +94,18 @@
     >
     </app-validation>
   </div>
+    </div>
+    <div class="col">
   <div class="form-group">
     <label>Kod pocztowy</label>
     <input
-      formControlName="addressCode"
+      formControlName="{{formName}}addressCode"
       class="form-control"
       placeholder="Kod pocztowy"
       type="text"
       />
     <app-validation
-    [control]="formControls.addressCode"
+    [control]="formControls[formName+'addressCode']"
     [submit]="submit"
     [requiredMessage]="'Kod pocztowy jest wymagany'"
     [invalidAddressCodeMessage]="
@@ -109,5 +113,7 @@
     "
     >
     </app-validation>
+  </div>
+    </div>
   </div>
 </form>

@@ -14,7 +14,6 @@ import { OwnerRegisterModel } from 'src/app/auth/models/owner-register-model';
 import { EmployeeRegisterModel } from 'src/app/auth/models/employee-register-model';
 import { ApiResponseHandlingService } from '../../../../../shared/services/api-response-handling.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
-import {LocationModel} from '../../../../../shared/models/users/location-model';
 import {CalendarService} from '../../../../../shared/services/calendar-service';
 import {UserRegisterComponent} from '../../../../../shared/components/register/components/user-register/user-register.component';
 import {StudentRegisterComponent} from '../../../../../shared/components/register/components/student-register/student-register.component';
@@ -28,6 +27,7 @@ import {EmployeeRegisterComponent} from '../../../../../shared/components/regist
   styleUrls: ['./register.component.scss'],
 })
 export class RegisterComponent  extends BaseRegister {
+  private studentLocationFormName = 'studentLocation';
   private formTypes =  [
    { name: 'student', title: 'Rejestracja kursanta', onSubmit: this.onSubmitStudent.bind(this) },
    { name: 'owner', title: 'Rejestracja właściciela', onSubmit: this.onSubmitOwner.bind(this) },
@@ -36,7 +36,7 @@ export class RegisterComponent  extends BaseRegister {
   private formType = this.formTypes.filter(form => form.name === 'student')[0];
 
   @ViewChild(UserRegisterComponent) private userForm: UserRegisterComponent;
-  @ViewChild(UserLocationComponent) private userLocationForm: UserLocationComponent;
+  @ViewChild('studentLocationForm') private userLocationForm: UserLocationComponent;
   @ViewChild(StudentRegisterComponent) private studentForm: StudentRegisterComponent;
   @ViewChild(OwnerRegisterComponent) private ownerForm: OwnerRegisterComponent;
   @ViewChild(EmployeeRegisterComponent) private employeeForm: EmployeeRegisterComponent;
@@ -74,16 +74,11 @@ export class RegisterComponent  extends BaseRegister {
 
   onSubmitStudent(user: BaseRegisterModel) {
     const formControls = this.studentForm.getControls();
-    const userLocationFormControls = this.userLocationForm.getControls();
     const student: StudentRegisterModel = new StudentRegisterModel(
       user,
       formControls.studentOrganisation.value,
       formControls.pkk.value,
-      new LocationModel(userLocationFormControls.addressVoivodeship.value,
-        userLocationFormControls.addressStreet.value,
-        userLocationFormControls.addressNumber.value,
-        userLocationFormControls.addressCity.value,
-        userLocationFormControls.addressCode.value)
+      this.userLocationForm.getLocation()
     );
     return this.authService
       .registerStudent(student);
@@ -95,11 +90,7 @@ export class RegisterComponent  extends BaseRegister {
       user,
       formControls.organisationName.value,
       formControls.defaultBilling.value,
-      formControls.organisationAddressVoivodeship.value,
-      formControls.organisationAddressStreet.value,
-      formControls.organisationAddressNumber.value,
-      formControls.organisationAddressCity.value,
-      formControls.organisationAddressCode.value,
+      this.ownerForm.getOrganisationLocation(),
       formControls.organisationEmail.value,
       formControls.organisationPhone.value,
       formControls.organisationNip.value,
@@ -176,8 +167,8 @@ export class RegisterComponent  extends BaseRegister {
     this.formType.onSubmit(user)
       .subscribe(
         (response: Response) => {
-            this.alertService.success('Utworzono konto', autoCloseOptions);
             this.router.navigate(['/' + APP_ROUTES.login]);
+            this.alertService.success('Utworzono konto', autoCloseOptions);
         },
         (error: HttpErrorResponse) => {
           this.loading = false;

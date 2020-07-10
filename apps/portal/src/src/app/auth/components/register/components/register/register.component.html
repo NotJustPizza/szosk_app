@@ -80,7 +80,7 @@
           </div>
           <div *ngIf="formType.name === 'student'">
             <app-student-register></app-student-register>
-            <app-user-location></app-user-location>
+            <app-user-location [formName]='studentLocationFormName' #studentLocationForm></app-user-location>
           </div>
           <div *ngIf="formType.name === 'owner'">
             <app-owner-register></app-owner-register>

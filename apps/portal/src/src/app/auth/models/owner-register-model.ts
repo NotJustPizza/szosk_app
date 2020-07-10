@@ -15,8 +15,7 @@ export class OwnerRegisterModel extends BaseRegisterModel {
   };
 
   public constructor(model: BaseRegisterModel, organisationName, defaultBilling,
-    organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
-    organisationAddressCity, organisationAddressCode, organisationEmail, organisationPhone,
+    organisationLocation, organisationEmail, organisationPhone,
     organisationNip, organisationCategories, organisationWorkingHours) {
     super();
     this.id = model.id;
@@ -29,8 +28,7 @@ export class OwnerRegisterModel extends BaseRegisterModel {
     this.organisation = {
       name: organisationName,
       defaultBilling: defaultBilling,
-      location: new LocationModel(organisationAddressVoivodeship, organisationAddressStreet, organisationAddressNumber,
-                organisationAddressCity, organisationAddressCode),
+      location: organisationLocation,
       email: organisationEmail,
       phone: organisationPhone,
       nip: organisationNip.replace('-', '').replace(' ', ''),

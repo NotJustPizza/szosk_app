@@ -5,30 +5,32 @@
   </div>
 </div>
 <div class="container-fluid mt--5">
-  <div class="card shadow">
+  <div class="card shadow" #calendarParent>
     <app-extended-table [title]="'Jazdy'" [data]=instructorsTable></app-extended-table>
     <div id="calendarContainer" *ngIf="selectedInstructor">
       <h1>Terminarz instruktora {{selectedInstructor.user.name}}  {{selectedInstructor.user.surname}}</h1>
       <h3>Kliknij termin, aby go zarezerwować.</h3>
       <h4 class="text-right">Zarezerwowane jazdy: {{studentUserOrganisation.driveHours}}/{{studentUserOrganisation.driveHoursLimit}} godzin.</h4>
-      <full-calendar #calendar
-        [header] = "calendarOptions.header"
-        [plugins]="calendarOptions.plugins"
-        [allDaySlot]="false"
-        [selectable]="calendarOptions.selectable"
-        [firstDay]="1"
-        [titleFormat]="calendarOptions.titleFormat"
-        [timeZone]="calendarOptions.timeZone"
-        [minTime]="calendarOptions.minTime"
-        [maxTime]="calendarOptions.maxTime"
-        [businessHours]="calendarOptions.businessHours"
-        [slotDuration]="calendarOptions.slotDuration"
-        [locale]="calendarOptions.locale"
-        [events]="calendarOptions.events"
-        [slotEventOverlap]="false"
-        (eventClick)="calendarOptions.eventClick($event)"
-        (dateClick)="calendarOptions.dateClick($event)">
-      ></full-calendar>
-    </div>
+        <full-calendar (window:resize)="windowResized()" #calendar
+          [defaultView]="calendarOptions.defaultView"
+          [duration]="calendarOptions.duration"
+          [header] = "calendarOptions.header"
+          [plugins]="calendarOptions.plugins"
+          [allDaySlot]="false"
+          [selectable]="calendarOptions.selectable"
+          [firstDay]="1"
+          [titleFormat]="calendarOptions.titleFormat"
+          [timeZone]="calendarOptions.timeZone"
+          [minTime]="calendarOptions.minTime"
+          [maxTime]="calendarOptions.maxTime"
+          [businessHours]="calendarOptions.businessHours"
+          [slotDuration]="calendarOptions.slotDuration"
+          [locale]="calendarOptions.locale"
+          [events]="calendarOptions.events"
+          [slotEventOverlap]="false"
+          (eventClick)="calendarOptions.eventClick($event)"
+          (dateClick)="calendarOptions.dateClick($event)">
+        ></full-calendar>
+      </div>
   </div>
 </div>

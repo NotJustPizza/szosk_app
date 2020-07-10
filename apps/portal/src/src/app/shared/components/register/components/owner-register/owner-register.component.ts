@@ -1,6 +1,5 @@
 import {Component, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {ValidateAddressCode} from '../../../validation/validators/addresscode-validator';
 import {ValidatePhone} from '../../../validation/validators/phone-validator';
 import {ValidateEmail} from '../../../validation/validators/email-validator';
 import {ValidateNip} from '../../../validation/validators/nip-validator';
@@ -9,6 +8,7 @@ import {UsersService} from '../../../../services/users/users.service';
 import {CategoriesService} from '../../../../services/categories/categories.service';
 import {CalendarService} from '../../../../services/calendar-service';
 import {WorkingHoursComponent} from '../working-hours/working-hours.component';
+import {UserLocationComponent} from '../user-location/user-location.component';
 
 @Component({
   selector: 'app-owner-register',
@@ -21,6 +21,7 @@ export class OwnerRegisterComponent {
   private voivodeships;
   private globalCategories;
   private organisationWorkingHoursFormName = 'organisation';
+  private organisationLocationFormName = 'organisationLocation';
 
   constructor(
     protected formBuilder: FormBuilder,
@@ -37,14 +38,10 @@ export class OwnerRegisterComponent {
   }
 
   @ViewChild('organisationWorkingHoursForm') private organisationWorkingHoursForm: WorkingHoursComponent;
+  @ViewChild('organisationLocationForm') private organisationLocationForm: UserLocationComponent;
 
   initForm() {
     this.registerForm = this.formBuilder.group({
-      organisationAddressVoivodeship: ['', Validators.required],
-      organisationAddressStreet: ['', [Validators.required, Validators.minLength(2)]],
-      organisationAddressNumber: ['', Validators.required],
-      organisationAddressCity: ['', [Validators.required, Validators.minLength(2)]],
-      organisationAddressCode: ['', [Validators.required, ValidateAddressCode]],
       organisationEmail: ['', [Validators.required, ValidateEmail]],
       organisationPhone: ['', [Validators.required, ValidatePhone]],
       organisationNip: ['', [Validators.required, ValidateNip]],
@@ -58,6 +55,10 @@ export class OwnerRegisterComponent {
     return this.organisationWorkingHoursForm.getWorkingHours();
   }
 
+  public getOrganisationLocation() {
+    return this.organisationLocationForm.getLocation();
+  }
+
   get formControls() {
     return this.registerForm.controls;
   }
@@ -66,10 +67,11 @@ export class OwnerRegisterComponent {
     this.submit = true;
     this.registerForm.markAllAsTouched();
     this.organisationWorkingHoursForm.preSubmit();
+    this.organisationLocationForm.preSubmit();
   }
 
   public canSubmit() {
-    return !this.registerForm.invalid && this.organisationWorkingHoursForm.canSubmit();
+    return !this.registerForm.invalid && this.organisationWorkingHoursForm.canSubmit() && this.organisationLocationForm.canSubmit();
   }
 
   public getControls() {

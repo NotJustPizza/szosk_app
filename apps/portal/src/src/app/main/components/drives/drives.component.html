@@ -5,30 +5,32 @@
   </div>
 </div>
 <div class="container-fluid mt--5">
-  <div class="card shadow">
+  <div class="card shadow" #calendarParent>
     <h3>Jazdy {{instructor ? 'instruktora' : 'ośrodka'}}</h3>
     <app-extended-table [title]="" [data]=drivesTable></app-extended-table>
     <div id="calendarContainer" *ngIf="instructor">
       <h1>Terminarz</h1>
       <h3>Kliknij wydarzenie, aby je edytować.</h3>
-      <full-calendar #calendar
-        [header] = "calendarOptions.header"
-        [plugins]="calendarOptions.plugins"
-        [allDaySlot]="false"
-        [selectable]="calendarOptions.selectable"
-        [firstDay]="1"
-        [titleFormat]="calendarOptions.titleFormat"
-        [timeZone]="calendarOptions.timeZone"
-        [minTime]="calendarOptions.minTime"
-        [maxTime]="calendarOptions.maxTime"
-        [businessHours]="calendarOptions.businessHours"
-        [slotDuration]="calendarOptions.slotDuration"
-        [locale]="calendarOptions.locale"
-        [events]="calendarOptions.events"
-        [slotEventOverlap]="false"
-        (eventClick)="calendarOptions.eventClick($event)"
-        (dateClick)="calendarOptions.dateClick($event)">
-      ></full-calendar>
+      <full-calendar (window:resize)="windowResized()" #calendar
+          [defaultView]="calendarOptions.defaultView"
+          [duration]="calendarOptions.duration"
+          [header] = "calendarOptions.header"
+          [plugins]="calendarOptions.plugins"
+          [allDaySlot]="false"
+          [selectable]="calendarOptions.selectable"
+          [firstDay]="1"
+          [titleFormat]="calendarOptions.titleFormat"
+          [timeZone]="calendarOptions.timeZone"
+          [minTime]="calendarOptions.minTime"
+          [maxTime]="calendarOptions.maxTime"
+          [businessHours]="calendarOptions.businessHours"
+          [slotDuration]="calendarOptions.slotDuration"
+          [locale]="calendarOptions.locale"
+          [events]="calendarOptions.events"
+          [slotEventOverlap]="false"
+          (eventClick)="calendarOptions.eventClick($event)"
+          (dateClick)="calendarOptions.dateClick($event)">
+        ></full-calendar>
     </div>
   </div>
 </div>

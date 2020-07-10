@@ -12,7 +12,6 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {UserLocationComponent} from '../../../../../shared/components/register/components/user-location/user-location.component';
-import {UserLocation} from '../../../../../shared/models/users/user-locations';
 import {EmployeesService} from '../../services/employees.service';
 import {EmployeeRegisterComponent} from '../../../../../shared/components/register/components/employee-register/employee-register.component';
 import {EmployeeProfile} from '../../../../../shared/models/users/employee-profile';
@@ -36,7 +35,8 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   private includeAddress = false;
   private includeWorkingHours = false;
   public invalidCredentials = false;
-  private workingHoursFormName = 'employee';
+  private workingHoursFormName = 'employeeWorkingHours';
+  private locationFormName = 'employeeLocation';
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   public responseErrorMessage = '';
 
@@ -82,15 +82,13 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
 
   private getEmployee(employeeId) {
     this.usersService.getUserByUserId(employeeId).subscribe((employee) => {
-      const user = this.usersService.getUserFromResponse(employee);
-      this.editedEmployee.user = user;
+      this.editedEmployee.user = employee;
       this.populateControls();
     });
   }
 
   private getUserOrganisation(employeeId) {
-    this.usersService.getUserOrganisationFromActiveOrganisationByUserId(employeeId).subscribe((userOrganisationResponse) => {
-      const userOrganisation = this.usersService.getUserOrganisationFromUserOrganisationsResponse(userOrganisationResponse);
+    this.usersService.getUserOrganisationFromActiveOrganisationByUserId(employeeId).subscribe((userOrganisation) => {
       this.editedEmployee.userOrganisation = userOrganisation;
       if (userOrganisation.workingHours.length > 0) {
         this.includeWorkingHours = true;
@@ -100,8 +98,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   getEmployeeLocation(EmployeeId) {
-    this.usersService.getUserLocationsByUserId(EmployeeId).subscribe((locations) => {
-      const location = this.usersService.getUserPrimaryLocationFromResponse(locations);
+    this.usersService.getUserPrimaryLocationByUserId(EmployeeId).subscribe((location) => {
       this.editedEmployee.location = location;
       if (location) {
         this.includeAddress = true;
@@ -111,17 +108,15 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   getEmployeeProfile(EmployeeId) {
-    this.employeeService.getEmployeeProfile(EmployeeId).subscribe((profile) => {
-      const p = this.usersService.getEmployeeProfileFromResponse(profile);
-      this.editedEmployee.profile = p;
+    this.employeeService.getEmployeeProfile(EmployeeId).subscribe((profile: EmployeeProfile) => {
+      this.editedEmployee.profile = profile;
       this.populateControls();
     });
   }
 
   getInstructorProfile(EmployeeId) {
-    this.employeeService.getInstructorProfile(EmployeeId).subscribe((instructorProfile) => {
-      const iP = this.usersService.getInstructorProfileFromResponse(instructorProfile);
-      this.editedEmployee.instructorProfile = iP;
+    this.employeeService.getInstructorProfile(EmployeeId).subscribe((instructorProfile: InstructorProfile) => {
+      this.editedEmployee.instructorProfile = instructorProfile;
       this.populateControls();
     }, (error: HttpErrorResponse) => {
       this.editedEmployee.instructorProfile = null;
@@ -172,11 +167,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       this.employeeForm.formControls['instructorCategories'].setValue(this.editedEmployee.instructorProfile.categories);
     }
     if (this.includeAddress && this.locationForm && this.editedEmployee.location) {
-      this.locationForm.formControls['addressStreet'].setValue(this.editedEmployee.location.address1);
-      this.locationForm.formControls['addressNumber'].setValue(this.editedEmployee.location.address2);
-      this.locationForm.formControls['addressCity'].setValue(this.editedEmployee.location.city);
-      this.locationForm.formControls['addressCode'].setValue(this.editedEmployee.location.zipCode);
-      this.locationForm.formControls['addressVoivodeship'].setValue(this.editedEmployee.location.voivodeship);
+      this.locationForm.initLocation(this.editedEmployee.location);
     }
     if (this.includeWorkingHours && this.workingHoursForm && this.editedEmployee.userOrganisation) {
       this.initEmployeeWorkingHours(this.editedEmployee.userOrganisation.workingHours);
@@ -211,18 +202,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
       this.editedEmployee.instructorProfile = null;
     }
     if (this.includeAddress) {
-      this.editedEmployee.location = new UserLocation(
-        this.editedEmployee.location?.id || null,
-        this.locationForm.formControls['addressStreet'].value,
-        this.locationForm.formControls['addressNumber'].value,
-        this.locationForm.formControls['addressCode'].value,
-        this.locationForm.formControls['addressVoivodeship'].value,
-        this.locationForm.formControls['addressCity'].value,
-        'PL',
-        true,
-        this.editedEmployee.user.id,
-        null
-      );
+      this.editedEmployee.location = this.locationForm.getUserLocation(true, this.editedEmployee.user.id);
     } else {
       this.editedEmployee.location = null;
     }
@@ -239,18 +219,7 @@ export class AddEditEmployeeComponent extends BaseAddPage implements OnInit, Aft
   }
 
   private createUserLocation(responseUser: User) {
-    const location = new UserLocation(
-      null,
-      this.locationForm.formControls['addressStreet'].value,
-      this.locationForm.formControls['addressNumber'].value,
-      this.locationForm.formControls['addressCode'].value,
-      this.locationForm.formControls['addressVoivodeship'].value,
-      this.locationForm.formControls['addressCity'].value,
-      'PL',
-      true,
-      responseUser.id,
-      null
-    );
+    const location = this.locationForm.getUserLocation(true, responseUser.id);
     return this.usersService.createUserLocation(location).pipe(tap(data => {}));
   }
 

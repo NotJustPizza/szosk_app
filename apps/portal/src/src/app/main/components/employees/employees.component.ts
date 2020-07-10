@@ -27,11 +27,10 @@ export class EmployeesComponent implements OnInit {
     private usersService: UsersService, private router: Router, private alertService: AlertService) {}
 
   ngOnInit() {
-    this.initEmployees().subscribe(employees => {
-      for (const employee of employees) {
-        const currentUser = this.usersService.getUserFromResponse(employee);
+    this.initEmployees().subscribe(users => {
+      for (const user of users) {
         const currentEmployee = new Employee(
-          currentUser,
+          user,
           null,
           null,
           null,
@@ -56,8 +55,7 @@ export class EmployeesComponent implements OnInit {
   initEmployeeProfiles() {
     this.employeeService.getEmployeeProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
-        const currentProfile = this.usersService.getEmployeeProfileFromResponse(profile);
-        this.employees.find(employee => employee.user.id === currentProfile.userId).profile = currentProfile;
+        this.employees.find(employee => employee.user.id === profile.userId).profile = profile;
       }
       this.onLoaded();
     });
@@ -66,8 +64,7 @@ export class EmployeesComponent implements OnInit {
   initInstructorProfiles() {
     this.employeeService.getInstructorProfiles().subscribe((profiles) => {
       for (const profile of profiles) {
-        const currentProfile = this.usersService.getInstructorProfileFromResponse(profile);
-        this.employees.find(employee => employee.user.id === currentProfile.userId).instructorProfile = currentProfile;
+        this.employees.find(employee => employee.user.id === profile.userId).instructorProfile = profile;
       }
       this.onLoaded();
     });
@@ -76,9 +73,8 @@ export class EmployeesComponent implements OnInit {
   initUserOrganisations() {
     this.usersService.getUserOrganisationsFromActiveOrganisation().subscribe((userOrganisationsResponse) => {
       for (const userOrganisation of userOrganisationsResponse) {
-        const currentOrganisation = this.usersService.getUserOrganisationFromResponse(userOrganisation);
-        if (this.employees.some(x => x.user.id === currentOrganisation.userId)) {
-          this.employees.find(employee => employee.user.id === currentOrganisation.userId).userOrganisation = currentOrganisation;
+        if (this.employees.some(x => x.user.id === userOrganisation.userId)) {
+          this.employees.find(employee => employee.user.id === userOrganisation.userId).userOrganisation = userOrganisation;
         }
       }
       this.onLoaded();

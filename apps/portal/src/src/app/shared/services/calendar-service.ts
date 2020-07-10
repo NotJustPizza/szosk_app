@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { WorkingHours } from '../models/users/working-hours';
-import {Drive} from "../models/drives/drive";
+import {Drive} from '../models/drives/drive';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import interactionPlugin from '@fullcalendar/interaction';
 
 @Injectable({ providedIn: 'root' })
 export class CalendarService {
@@ -186,6 +188,52 @@ export class CalendarService {
       }
     }
     return workingHours;
+  }
+
+  public getViewAndDurationCalendarSettings(width) {
+    let view = 'timeGridWeek';
+    let days = 7;
+    if (width <= 1400) {
+      view = 'timeGrid';
+      days = Math.floor(width / 200);
+      if (days < 1) {
+        days = 1;
+      }
+    }
+    return { view: view, duration: { days: days } };
+  }
+
+  public getDefaultDrivesCalendarOptions(eventClick, dateClick, parentWidth) {
+    const settings = this.getViewAndDurationCalendarSettings(parentWidth);
+    return {
+      plugins: [timeGridPlugin, interactionPlugin],
+      defaultView: settings.view,
+      duration: settings.duration,
+      eventClick: eventClick,
+      dateClick: dateClick,
+      titleFormat: {
+        year: 'numeric',
+        month: 'long',
+        day: '2-digit'
+      },
+      editable: false,
+      selectable: false,
+      minTime: '0:00',
+      maxTime: '24:00',
+      slotDuration: '0:30:00',
+      locale: 'pl',
+      header: {
+        left: 'prev',
+        center: 'title',
+        right: 'next'
+      },
+      businessHours: {
+        daysOfWeek: [1, 2, 3, 4, 5, 6, 7],
+        startTime: '00:00',
+        endTime: '24:00',
+      },
+      events: []
+    };
   }
 
   public driveToEvent(drive: Drive) {

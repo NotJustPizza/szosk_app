@@ -10,6 +10,7 @@ import {Employee} from '../../models/users/employee';
 import {WorkingHours} from '../../models/users/working-hours';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
 import {User} from "../../models/users/user-model";
+import {map} from "rxjs/operators";
 
 @Injectable({
   providedIn: 'root',
@@ -34,11 +35,9 @@ export class DrivesService {
   public getCategoriesFromActiveOrganisation() {
     const organisationId = this.usersService.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/categories?organisation=${organisationId}`;
-    return this.requestsService.getRequest(url);
-  }
-
-  public getCategoriesFromResponse(response) {
-    const categories: Category[] = [];
+    return this.requestsService.getRequest(url).pipe(
+        map((response) => {
+   const categories: Category[] = [];
     for (const category of response) {
       categories.push(new Category(
         category.uuid,
@@ -46,6 +45,8 @@ export class DrivesService {
       ));
     }
     return categories;
+        })
+      );
   }
 
   public getCategoryName(categoryId: string, categories: Category[]) {
@@ -95,13 +96,21 @@ export class DrivesService {
   public getDrivesFromActiveOrganisation() {
     const organisationId = this.usersService.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/drives?organisation=${organisationId}`;
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((drivesResponse) => {
+        return this.getDrivesFromResponse(drivesResponse);
+      })
+    );
   }
 
   public getInstructorDrivesFromActiveOrganisation(instructorId: string) {
     const organisationId = this.usersService.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/drives?organisation=${organisationId}&instructor=${instructorId}`;
-    return this.requestsService.getRequestAuthenticated(url);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((drivesResponse) => {
+        return this.getDrivesFromResponse(drivesResponse);
+      })
+    );
   }
 
   public updateDrive(updatedDrive: Drive) {

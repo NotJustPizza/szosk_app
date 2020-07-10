@@ -1,4 +1,4 @@
-import { Roles } from 'src/app/auth/models/user';
+import {Roles} from 'src/app/auth/models/user';
 
 export enum APP_ROUTES {
   // auth
@@ -23,6 +23,13 @@ export enum APP_ROUTES {
   editDrive = 'jazdy/edycja',
   addingDrives = 'dodawanieJazd',
   payments = 'platnosci',
+  addPayment = 'platnosci/dodaj',
+  editPayment = 'platnosci/edycja',
+  billings = 'rachunki',
+  addBilling = 'rachunki/dodaj',
+  editBilling = 'rachunki/edycja',
+  myPayments = 'mojePlatnosci',
+  myBillings = 'mojeRachunki',
   lectures = 'zajecia',
   addLecture = 'zajecia/dodaj',
   editLecture = 'zajecia/edytuj',
@@ -118,6 +125,41 @@ export const ROUTES_PERMISSIONS = [
     route: APP_ROUTES.payments,
     name: 'Płatności',
     roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.addPayment,
+    name: 'Dodaj płatność',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editPayment,
+    name: 'Edytuj płatność',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.billings,
+    name: 'Rachunki',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.addBilling,
+    name: 'Dodaj rachunek',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.editBilling,
+    name: 'Edytuj rachunek',
+    roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.myPayments,
+    name: 'Moje płatności',
+    roles: [Roles.Student]
+  },
+  {
+    route: APP_ROUTES.myBillings,
+    name: 'Moje rachunki',
+    roles: [Roles.Student]
   },
   {
     route: APP_ROUTES.lectures,
