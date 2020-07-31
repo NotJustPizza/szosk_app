@@ -29,7 +29,7 @@ export class TableFiltersComponent implements OnInit {
       for (const filteredColumn of filteredColumns) {
         const value = row[filteredColumn.columnIndex] instanceof TableButton ? row[filteredColumn.columnIndex].text :
           row[filteredColumn.columnIndex];
-        if (!value.toLowerCase().includes(filteredColumn.value.toLowerCase())) {
+        if (!value.toString().toLowerCase().includes(filteredColumn.value.toLowerCase())) {
           passesAllFilters = false;
           break;
         }
