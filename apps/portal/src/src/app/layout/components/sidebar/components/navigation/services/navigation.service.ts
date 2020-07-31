@@ -62,9 +62,24 @@ export class NavigationService {
       path: `/${APP_ROUTES.addingDrives}`,
     },
     {
+      title: 'Rachunki',
+      icon: 'fas fa-receipt text-red',
+      path: `/${APP_ROUTES.billings}`,
+    },
+    {
+      title: 'Moje rachunki',
+      icon: 'fas fa-receipt text-red',
+      path: `/${APP_ROUTES.myBillings}`,
+    },
+    {
       title: 'Płatności',
       icon: 'fa fa-credit-card text-teal',
       path: `/${APP_ROUTES.payments}`,
+    },
+    {
+      title: 'Moje płatności',
+      icon: 'fa fa-credit-card text-teal',
+      path: `/${APP_ROUTES.myPayments}`,
     },
     {
       title: 'Grupy kursantów',
