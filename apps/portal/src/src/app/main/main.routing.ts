@@ -18,7 +18,8 @@ import {EditProfileComponent} from './components/user-profile/components/edit-pr
 import {AddEditEmployeeComponent} from './components/employees/components/add-edit-employee/add-edit-employee.component';
 import {AddEditDriveComponent} from './components/drives/components/add-edit-drive/add-edit-drive.component';
 import { AddEditVehicleComponent } from './components/vehicles/components/add-edit-vehicle/add-edit-vehicle.component';
-import {BillingsComponent} from "./components/billings/billings.component";
+import {BillingsComponent} from './components/billings/billings.component';
+import {MyBillingsComponent} from './components/my-billings/my-billings.component';
 
 export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.dashboard}`,    component: DashboardComponent },
@@ -39,6 +40,7 @@ export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.editDrive}/:id`,   component: AddEditDriveComponent },
   { path: APP_ROUTES.addingDrives, component: DriveListComponent },
   { path: APP_ROUTES.billings,     component: BillingsComponent },
+  { path: APP_ROUTES.myBillings,     component: MyBillingsComponent },
   { path: APP_ROUTES.payments,     component: PaymentsComponent },
   { path: APP_ROUTES.lectures,     component: LecturesComponent },
   { path: `${APP_ROUTES.addLecture}`,   component: AddEditLectureComponent },

@@ -9,9 +9,10 @@ export class Billing {
   billing: number;
   driveHours: number;
   dueDate: Date;
+  paid: boolean;
 
   constructor(id: string, name: string, organisationId: string, studentId: string, billing: number, driveHours: number,
-    dueDate: Date) {
+    dueDate: Date, paid: boolean) {
     this.id = id;
     this.name = name;
     this.organisationId = organisationId;
@@ -19,5 +20,6 @@ export class Billing {
     this.billing = billing;
     this.driveHours = driveHours;
     this.dueDate = dueDate;
+    this.paid = paid;
   }
 }

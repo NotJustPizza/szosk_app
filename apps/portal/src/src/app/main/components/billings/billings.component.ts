@@ -65,8 +65,11 @@ export class BillingsComponent implements OnInit {
       rows[rowIndex].push(billing.billing + ' PLN');
       rows[rowIndex].push(billing.driveHours);
       rows[rowIndex].push(billing.dueDate.toLocaleString());
-      // TO DO when API updated
-      rows[rowIndex].push(new TableButton('redBadge', '', 'Nie', null));
+      if (billing.paid) {
+        rows[rowIndex].push(new TableButton('greenBadge', '', 'Tak', null));
+      } else {
+        rows[rowIndex].push(new TableButton('redBadge', '', 'Nie', null));
+      }
       elementButtons[rowIndex].push(new TableButton('edit', billing.id, '', this.billingEdit.bind(this)));
       rowIndex = rowIndex + 1;
     }
