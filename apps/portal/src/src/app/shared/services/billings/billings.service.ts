@@ -41,7 +41,6 @@ export class BillingsService {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const userId = this.usersService.getActiveUser().value.id;
     const url = `${this.backendUrl}/api/v1/billing/?student=${userId}&organisation=${organisationId}`;
-    console.log(url);
     return this.requestsService.getRequestAuthenticated(url).pipe(
       map((billingsResponse) => {
         const billings: Billing[] = [];
