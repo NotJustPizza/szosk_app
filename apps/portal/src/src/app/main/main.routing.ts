@@ -20,6 +20,7 @@ import {AddEditDriveComponent} from './components/drives/components/add-edit-dri
 import { AddEditVehicleComponent } from './components/vehicles/components/add-edit-vehicle/add-edit-vehicle.component';
 import {BillingsComponent} from './components/billings/billings.component';
 import {MyBillingsComponent} from './components/my-billings/my-billings.component';
+import {MyPaymentsComponent} from "./components/my-payments/my-payments.component";
 
 export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.dashboard}`,    component: DashboardComponent },
@@ -42,6 +43,7 @@ export const MainRoutes: Routes = [
   { path: APP_ROUTES.billings,     component: BillingsComponent },
   { path: APP_ROUTES.myBillings,     component: MyBillingsComponent },
   { path: APP_ROUTES.payments,     component: PaymentsComponent },
+  { path: APP_ROUTES.myPayments,     component: MyPaymentsComponent },
   { path: APP_ROUTES.lectures,     component: LecturesComponent },
   { path: `${APP_ROUTES.addLecture}`,   component: AddEditLectureComponent },
   { path: `${APP_ROUTES.editLecture}/:id`,   component: AddEditLectureComponent },
