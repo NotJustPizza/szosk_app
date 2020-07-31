@@ -1,0 +1,130 @@
+<app-page-header
+[addBtnRedirectPath]="['/' + APP_ROUTES.billings]"
+[addBtnText]="'Powrót'"
+></app-page-header>
+<app-add-page>
+  <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
+  <div class="form-group">
+    <label>Nazwa</label>
+    <input
+      formControlName="name"
+      class="form-control"
+      placeholder="Nazwa"
+      type="text"
+      />
+    <app-validation
+    [control]="formControls.name"
+    [submit]="submit"
+    [requiredMessage]="'Nazwa jest wymagana'"
+    [minLengthMessage]="
+    'Nazwa powinna skladać się z przynajmniej dwóch znaków'
+    "
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+    <label>Kursant</label>
+    <ng-select
+    formControlName="student"
+    [items]="studentUsersSelect"
+    [multiple]="false"
+    bindLabel="fullName"
+    [selectableGroup]="true"
+    [selectableGroupAsModel]="false"
+    [closeOnSelect]="false"
+    notFoundText="Nie znaleziono"
+    bindValue="id"
+    [closeOnSelect]="true"
+    >
+    <ng-template
+      ng-optgroup-tmp
+      let-item="item"
+      let-item$="item$"
+      let-index="index"
+      >
+      <input
+        id="item-{{ index }}"
+        type="checkbox"
+        formControlName="prodCode"
+        />
+      {{ item.name }}
+    </ng-template>
+    </ng-select>
+    <app-validation
+    [control]="formControls.student"
+    [submit]="submit"
+    [requiredMessage]="'Kursant jest wymagany'"
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+    <label>Kwota (w zł)</label>
+    <input
+      formControlName="billing"
+      class="form-control"
+      placeholder="Kwota (w zł)"
+      type="number"
+      />
+    <app-validation
+    [control]="formControls.billing"
+    [submit]="submit"
+    [requiredMessage]="'Kwota jest wymagana'"
+    [minMessage]="
+    'Wartość powinna mieścić się w zakresie 0 - 32767'
+    "
+    [maxMessage]="
+    'Wartość powinna mieścić się w zakresie 0 - 32767'
+     "
+    >
+    </app-validation>
+  </div>
+     <div class="form-group">
+    <label>Godziny jazd</label>
+    <input
+      formControlName="driveHours"
+      class="form-control"
+      placeholder="Godziny jazd"
+      type="number"
+      />
+    <app-validation
+    [control]="formControls.driveHours"
+    [submit]="submit"
+    [requiredMessage]="'Godziny jazd są wymagane'"
+    [minMessage]="
+    'Wartość powinna być większa niż 0'
+    "
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+      <label>Termin płatności</label><br>
+    <input type="datetime-local" formControlName="dueDate">
+    <app-validation
+    [control]="formControls.dueDate"
+    [submit]="submit"
+    [requiredMessage]="'Termin płatności jest wymagany'"
+    >
+    </app-validation>
+  </div>
+  <div
+    *ngIf="invalidCredentials && responseErrorMessage"
+    class="alert alert-danger validation-error"
+    >
+    {{ responseErrorMessage }}
+  </div>
+  <div class="text-center">
+    <button
+    [disabled]="loading"
+    (click)="onSubmit()"
+    class="btn btn-primary my-4"
+    type="submit"
+    >
+    <span
+      *ngIf="loading"
+      class="spinner-border spinner-border-sm mr-1"
+      ></span>
+    Zapisz
+    </button>
+  </div>
+  </form>
+</app-add-page>

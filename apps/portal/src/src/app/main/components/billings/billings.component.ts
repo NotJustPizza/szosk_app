@@ -3,11 +3,11 @@ import {ExtendedTable} from '../../../shared/models/table/extended-table';
 import {UsersService} from '../../../shared/services/users/users.service';
 import {Router} from '@angular/router';
 import {BillingsService} from '../../../shared/services/billings/billings.service';
+import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
 import {forkJoin} from 'rxjs';
 import {TableButton} from '../../../shared/models/table/table-button';
 import {Billing} from '../../../shared/models/billings/billing';
 import {User} from '../../../shared/models/users/user-model';
-import {APP_ROUTES} from '../../routes-config/routes-config';
 
 @Component({
   selector: 'app-billings',
@@ -18,6 +18,8 @@ export class BillingsComponent implements OnInit {
   studentUsers: User[];
   billings: Billing[];
   billingsTable: ExtendedTable;
+  STAFF_PERMISSIONS = STAFF_PERMISSIONS;
+  APP_ROUTES = APP_ROUTES;
 
   constructor(private billingsService: BillingsService, private usersService: UsersService, private router: Router) {}
 
@@ -42,7 +44,7 @@ export class BillingsComponent implements OnInit {
       'Kursant',
       'Kwota',
       'Godziny jazd',
-      'Termin ważności',
+      'Termin płatności',
       'Zapłacone',
       'Akcje',
     ];
@@ -51,7 +53,7 @@ export class BillingsComponent implements OnInit {
       'Kursant',
       'Kwota',
       'Godziny jazd',
-      'Termin ważności',
+      'Termin płatności',
       'Zapłacone',
     ];
     const rows: any[][] = [];

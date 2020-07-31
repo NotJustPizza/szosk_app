@@ -33,6 +33,7 @@ import { AddEditVehicleComponent } from './components/vehicles/components/add-ed
 import {BillingsComponent} from "./components/billings/billings.component";
 import {MyBillingsComponent} from "./components/my-billings/my-billings.component";
 import {MyPaymentsComponent} from "./components/my-payments/my-payments.component";
+import {AddEditBillingComponent} from "./components/billings/components/add-edit-billing/add-edit-billing.component";
 
 @NgModule({
     imports: [
@@ -59,6 +60,7 @@ import {MyPaymentsComponent} from "./components/my-payments/my-payments.componen
     DrivesComponent,
     AddEditDriveComponent,
     LecturesComponent,
+    AddEditBillingComponent,
     BillingsComponent,
     MyBillingsComponent,
     PaymentsComponent,

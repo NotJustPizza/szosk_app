@@ -7,6 +7,7 @@ import {map} from "rxjs/operators";
 import {User} from "../../models/users/user-model";
 import {Billing} from "../../models/billings/billing";
 import {UsersService} from "../users/users.service";
+import {Drive} from "../../models/drives/drive";
 
 @Injectable({
   providedIn: 'root',
@@ -52,6 +53,42 @@ export class BillingsService {
     );
   }
 
+  public getBillingById(billingId: string) {
+    const url = `${this.backendUrl}/api/v1/billing/${billingId}/`;
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((billingsResponse) => {
+        return this.getBillingFromResponse(billingsResponse);
+      })
+    );
+  }
+
+  public createBillingForActiveOrganisation(billing: Billing) {
+    const organisationId = this.usersService.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/billing/`;
+    const body = {
+      name: billing.name,
+      organisation: organisationId,
+      student: billing.studentId,
+      billing: billing.billing,
+      drive_hours: billing.driveHours,
+      due_date: billing.dueDate
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
+  }
+
+  public updateBilling(updatedBilling: Billing) {
+    const url = `${this.backendUrl}/api/v1/billing/${updatedBilling.id}/`;
+    const body = {
+      name: updatedBilling.name,
+      organisation: updatedBilling.organisationId,
+      student: updatedBilling.studentId,
+      billing: updatedBilling.billing,
+      drive_hours: updatedBilling.driveHours,
+      due_date: updatedBilling.dueDate
+    };
+    return this.requestsService.putRequestAuthenticated(url, body);
+  }
+
   public getBillingFromResponse(response) {
     return new Billing(
       response.uuid,
@@ -61,7 +98,7 @@ export class BillingsService {
       response.billing,
       response.drive_hours,
       new Date(response.due_date),
-      // TO DO when API updated
+      // TODO when API updated
       false
     );
   }
