@@ -1,6 +1,6 @@
 import {UserOrganisation} from './user-organisation-model';
 import {User} from './user-model';
-import {UserLocation} from './user-locations';
+import {Location} from './location';
 import {EmployeeProfile} from './employee-profile';
 import {InstructorProfile} from './instructor-profile';
 
@@ -9,10 +9,10 @@ export class Employee {
   profile: EmployeeProfile;
   instructorProfile: InstructorProfile;
   userOrganisation: UserOrganisation;
-  location: UserLocation;
+  location: Location;
 
   constructor(user: User, profile: EmployeeProfile, instructorProfile: InstructorProfile,
-              userOrganisation: UserOrganisation, location: UserLocation) {
+              userOrganisation: UserOrganisation, location: Location) {
     this.user = user;
     this.profile = profile;
     this.instructorProfile = instructorProfile;

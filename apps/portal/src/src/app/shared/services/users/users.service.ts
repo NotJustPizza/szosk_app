@@ -6,7 +6,7 @@ import {RequestsService} from '../requests/requests.service';
 import {User} from '../../models/users/user-model';
 import {StudentProfile} from '../../models/users/studentProfile';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
-import {UserLocation} from '../../models/users/user-locations';
+import {Location} from '../../models/users/location';
 import {InstructorProfile} from '../../models/users/instructor-profile';
 import {EmployeeProfile} from '../../models/users/employee-profile';
 import {map} from 'rxjs/operators';
@@ -195,7 +195,7 @@ export class UsersService {
     return this.requestsService.postRequestAuthenticated(url, body);
   }
 
-  public createUserLocation(userLocation: UserLocation) {
+  public createUserLocation(userLocation: Location) {
     const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/`;
     const body = {
       address1: userLocation.address1,
@@ -235,7 +235,7 @@ export class UsersService {
     return this.requestsService.putRequestAuthenticated(url, body);
   }
 
-  public updateUserLocation(userLocation: UserLocation) {
+  public updateUserLocation(userLocation: Location) {
     const url = `${this.backendUrl}/api/v1/users/${userLocation.userId}/locations/${userLocation.id}/`;
     const body = {
       address1: userLocation.address1,
@@ -410,7 +410,7 @@ export class UsersService {
       if (!location.is_primary) {
         continue;
       }
-      return new UserLocation(
+      return new Location(
         location.uuid,
         location.address1,
         location.address2,

@@ -1,6 +1,6 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import { APP_ROUTES, STAFF_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
-import {FormBuilder} from '@angular/forms';
+import {FormBuilder, Validators} from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
@@ -10,10 +10,12 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {Drive} from '../../../../../shared/models/drives/drive';
-import {DrivesService} from "../../../../../shared/services/drives/drives.service";
-import {tap} from "rxjs/operators";
-import {Category} from "../../../../../shared/models/categories/category";
-import {CalendarService} from "../../../../../shared/services/calendar-service";
+import {DrivesService} from '../../../../../shared/services/drives/drives.service';
+import {Category} from '../../../../../shared/models/categories/category';
+import {CalendarService} from '../../../../../shared/services/calendar-service';
+import {forkJoin} from 'rxjs';
+import {LocationsService} from "../../../../../shared/services/locations/locations.service";
+import {UserLocationComponent} from "../../../../../shared/components/register/components/user-location/user-location.component";
 
 @Component({
   selector: 'app-add-edit-drive',
@@ -26,10 +28,20 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   private driveStudentUser: User;
   private driveInstructorUser: User;
   categories: Category[] = [];
+  public startLocations = [];
+  public customStartLocation = false;
+  public customEndLocation = false;
+  public endLocations;
   private componentsToCreate = 0;
   private componentsCreated = 0;
   private componentsToUpdate = 0;
   private componentsUpdated = 0;
+
+  private customStartDriveLocationFormName = 'customStartDriveLocation';
+  private customEndDriveLocationFormName = 'customEndDriveLocation';
+
+  @ViewChild('customStartDriveLocationForm') private customStartDriveLocationForm: UserLocationComponent;
+  @ViewChild('customEndDriveLocationForm') private customEndDriveLocationForm: UserLocationComponent;
 
   public invalidCredentials = false;
   STAFF_PERMISSIONS = STAFF_PERMISSIONS;
@@ -41,6 +53,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     private alertService: AlertService,
     private usersService: UsersService,
     private drivesService: DrivesService,
+    private locationsService: LocationsService,
     private calendarService: CalendarService,
     private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
@@ -50,22 +63,56 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   }
 
   ngOnInit() {
-    const driveId = this.route.snapshot.paramMap.get('id');
-    if (!driveId) {
-      this.editedDrive = null;
-      this.driveStudentUser = null;
-      this.driveInstructorUser = null;
-      this.categories = null;
-    } else {
-      this.editedDrive = new Drive(null, null, null, null, null,
-        [], null, null, null, false, false);
-      this.initDrive(driveId).subscribe(driveResponse => {
-        this.editedDrive = this.drivesService.getDriveFromResponse(driveResponse);
-        this.initStudentById(this.editedDrive.studentId);
-        this.initInstructorById(this.editedDrive.instructorId);
+     forkJoin([
+        this.usersService.getUsersFromActiveOrganisationWithFilters('has_student_profile=true'),
+        this.locationsService.getActiveOrganisationPrimaryLocation()
+        ])
+      .subscribe(([studentUsersData, organisationLocationData]) => {
+        this.startLocations = [
+          { id: 'organisation-location', location: organisationLocationData, locationName: 'Adres ośrodka' },
+          { id: 'current-student-location', location: null, locationName: 'Adres kursanta' },
+          { id: 'previous-student-location', location: null, locationName: 'Adres poprzedniego kursanta' },
+          { id: 'other-location', location: null, locationName: 'Inny adres' },
+        ];
+        this.endLocations = [
+          this.startLocations.find(x => x.id === 'organisation-location'),
+          { id: 'current-student-location', location: null, locationName: 'Adres kursanta' },
+          { id: 'previous-student-location', location: null, locationName: 'Adres poprzedniego kursanta' },
+          { id: 'other-location', location: null, locationName: 'Inny adres' },
+        ];
+        this.startLocations = this.startLocations.map((i: any) => {
+          i.name = `${i.locationName} ${this.locationsService.getLocationAsString(i.location)}`; return i; });
+        this.endLocations = this.endLocations.map((i: any) => {
+          i.name = `${i.locationName} ${this.locationsService.getLocationAsString(i.location)}`; return i; });
+        const driveId = this.route.snapshot.paramMap.get('id');
+        if (!driveId) {
+          this.editedDrive = null;
+          this.driveStudentUser = null;
+          this.driveInstructorUser = null;
+          this.categories = null;
+        } else {
+          forkJoin([
+            this.drivesService.getDriveById(driveId),
+            this.drivesService.getCategoriesFromActiveOrganisation()
+            ]
+          ).subscribe(([driveData, categoriesData]) => {
+            this.editedDrive = this.drivesService.getDriveFromResponse(driveData);
+            this.categories = categoriesData;
+            forkJoin([
+              this.usersService.getUserByUserId(this.editedDrive.studentId),
+              this.usersService.getUserByUserId(this.editedDrive.instructorId),
+              this.usersService.getUserPrimaryLocationByUserId(this.editedDrive.studentId)
+            ]
+            ).subscribe(([studentData, instructorData, currentStudentLocationData]) => {
+              this.driveStudentUser = studentData;
+              this.driveInstructorUser = instructorData;
+              this.startLocations[1].location = currentStudentLocationData;
+              this.endLocations[1].location = currentStudentLocationData;
+              this.populateControls();
+            });
+          });
+        }
       });
-    }
-    this.initCategories();
     this.initForm();
   }
 
@@ -77,31 +124,6 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     return this.editedDrive;
   }
 
-  private initDrive(driveId) {
-    return this.drivesService.getDriveById(driveId).pipe(tap(data => {}));
-  }
-
-  initStudentById(studentId) {
-    return this.usersService.getUserByUserId(studentId).pipe(tap(data => {})).subscribe(userResponse => {
-            this.driveStudentUser = userResponse;
-            this.populateControls();
-          });
-  }
-
-  initInstructorById(instructorId) {
-    return this.usersService.getUserByUserId(instructorId).pipe(tap(data => {})).subscribe(userResponse => {
-            this.driveInstructorUser = userResponse;
-            this.populateControls();
-          });
-  }
-
-  initCategories() {
-    this.drivesService.getCategoriesFromActiveOrganisation().subscribe((categories) => {
-      this.categories = categories;
-      this.populateControls();
-    });
-  }
-
   protected initForm() {
     this.addForm = this.formBuilder.group({
       instructor: [''],
@@ -111,29 +133,34 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
       category: [''],
       isApproved: [false],
       isFinalized: [false],
+      startLocation: ['', Validators.required],
+      endLocation: ['', Validators.required],
     });
   }
 
   private populateControls() {
-    if (this.driveInstructorUser) {
       this.formControls['instructor'].setValue(this.driveInstructorUser.name + ' ' + this.driveInstructorUser.surname);
-      this.formControls['instructor'].disable();
-    }
-    if (this.driveStudentUser) {
       this.formControls['student'].setValue(this.driveStudentUser.name + ' ' + this.driveStudentUser.surname);
-      this.formControls['student'].disable();
-    }
-    if (this.editedDrive) {
       this.formControls['startDate'].setValue(this.calendarService.localDateToISOString(this.editedDrive.startDate));
       this.formControls['endDate'].setValue(this.calendarService.localDateToISOString(this.editedDrive.endDate));
       this.formControls['isApproved'].setValue(this.editedDrive.isApproved);
       this.formControls['isFinalized'].setValue(this.editedDrive.isFinalized);
-      if (this.categories) {
-        this.formControls['category'].setValue(this.drivesService.getCategoryName(this.editedDrive.categoryId,
+      this.formControls['category'].setValue(this.drivesService.getCategoryName(this.editedDrive.categoryId,
         this.categories).name);
+
+      this.formControls['instructor'].disable();
+      this.formControls['student'].disable();
       this.formControls['category'].disable();
-      }
-    }
+  }
+
+  public onStartLocationChange(location) {
+    const selectedLocation = this.formControls.startLocation.value;
+    this.customStartLocation = selectedLocation === 'other-location' ? true : false;
+  }
+
+  public onEndLocationChange(location) {
+    const selectedLocation = this.formControls.endLocation.value;
+    this.customEndLocation = selectedLocation === 'other-location' ? true : false;
   }
 
   private updateEditedInstance() {
@@ -147,6 +174,10 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
       this.editedDrive.categoryId,
       this.calendarService.ISOtoLocalDate(this.formControls['startDate'].value),
       this.calendarService.ISOtoLocalDate(this.formControls['endDate'].value),
+      this.customStartLocation ? this.customStartDriveLocationForm.getOrganisationLocation() :
+        this.startLocations.find(x => x.id === this.formControls.startLocation.value).location,
+      this.customEndLocation ? this.customEndDriveLocationForm.getOrganisationLocation() :
+        this.endLocations.find(x => x.id === this.formControls.endLocation.value).location,
       this.formControls['isApproved'].value,
       this.formControls['isFinalized'].value,
     );
@@ -157,7 +188,6 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   }
 
   private onError(error: HttpErrorResponse) {
-    console.log(error);
     this.loading = false;
     this.invalidCredentials = true;
     this.showErrorMessage(error.error);
@@ -230,7 +260,15 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     this.submit = true;
     this.addForm.markAllAsTouched();
 
-    if (this.addForm.invalid || !this.areDatesCorrect()) {
+    if (this.customStartLocation) {
+      this.customStartDriveLocationForm.preSubmit();
+    }
+    if (this.customEndLocation) {
+      this.customEndDriveLocationForm.preSubmit();
+    }
+    if (this.addForm.invalid || !this.areDatesCorrect() ||
+      (this.customStartLocation && !this.customStartDriveLocationForm.canSubmit()) ||
+      ( this.customEndLocation && !this.customEndDriveLocationForm.canSubmit())) {
       return;
     }
 

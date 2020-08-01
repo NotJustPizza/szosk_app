@@ -69,6 +69,87 @@
     >
     </app-validation>
   </div>
+  <div *ngIf="this.submit && !areDatesCorrect()" class="alert alert-danger validation-error">Data zakończenia musi
+      być późniejsza niż data rozpoczęcia. Czas trwania jazdy musi mieścić się w przedziale od
+      {{drivesService.minDriveDuration}} do {{drivesService.maxDriveDuration}} godzin.</div>
+    <div class="form-group">
+    <label>Adres rozpoczęcia</label>
+    <ng-select
+    formControlName="startLocation"
+    [items]="startLocations"
+    [multiple]="false"
+    bindLabel="name"
+    [selectableGroup]="true"
+    [selectableGroupAsModel]="false"
+    [closeOnSelect]="false"
+    notFoundText="Nie znaleziono"
+    bindValue="id"
+    [closeOnSelect]="true"
+    (change)="onStartLocationChange($event)"
+    >
+    <ng-template
+      ng-optgroup-tmp
+      let-item="item"
+      let-item$="item$"
+      let-index="index"
+      >
+      <input
+        id="item-{{ index }}"
+        type="checkbox"
+        formControlName="prodCode"
+        />
+      {{ item.name }}
+    </ng-template>
+    </ng-select>
+    <app-validation
+    [control]="formControls.startLocation"
+    [submit]="submit"
+    [requiredMessage]="'Adres rozpoczęcia jest wymagany'"
+    >
+    </app-validation>
+  </div>
+    <div *ngIf="customStartLocation">
+      <app-user-location [formName]='customStartDriveLocationFormName' #customStartDriveLocationForm></app-user-location>
+    </div>
+    <div class="form-group">
+    <label>Adres zakończenia</label>
+    <ng-select
+    formControlName="endLocation"
+    [items]="endLocations"
+    [multiple]="false"
+    bindLabel="name"
+    [selectableGroup]="true"
+    [selectableGroupAsModel]="false"
+    [closeOnSelect]="false"
+    notFoundText="Nie znaleziono"
+    bindValue="id"
+    [closeOnSelect]="true"
+    (change)="onEndLocationChange($event)"
+    >
+    <ng-template
+      ng-optgroup-tmp
+      let-item="item"
+      let-item$="item$"
+      let-index="index"
+      >
+      <input
+        id="item-{{ index }}"
+        type="checkbox"
+        formControlName="prodCode"
+        />
+      {{ item.name }}
+    </ng-template>
+    </ng-select>
+    <app-validation
+    [control]="formControls.endLocation"
+    [submit]="submit"
+    [requiredMessage]="'Adres zakończenia jest wymagany'"
+    >
+    </app-validation>
+  </div>
+    <div *ngIf="customEndLocation">
+      <app-user-location [formName]='customEndDriveLocationFormName' #customEndDriveLocationForm></app-user-location>
+    </div>
   <div class="form-group">
       <label>Zatwierdzona</label>
     <div class="custom-checkbox">
@@ -93,9 +174,6 @@
       </label>
   </div>
   </div>
-    <div *ngIf="this.submit && !areDatesCorrect()" class="alert alert-danger validation-error">Data zakończenia musi
-      być późniejsza niż data rozpoczęcia. Czas trwania jazdy musi mieścić się w przedziale od
-      {{drivesService.minDriveDuration}} do {{drivesService.maxDriveDuration}} godzin.</div>
   <div
     *ngIf="invalidCredentials && responseErrorMessage"
     class="alert alert-danger validation-error"
