@@ -30,10 +30,11 @@ import { PresenceComponent } from './components/students-groups/components/lectu
 import { AddEditLectureComponent } from './components/students-groups/components/lectures/components/add-edit-lecture/add-edit-lecture.component';
 import {EditProfileComponent} from './components/user-profile/components/edit-profile/edit-profile.component';
 import { AddEditVehicleComponent } from './components/vehicles/components/add-edit-vehicle/add-edit-vehicle.component';
-import {BillingsComponent} from "./components/billings/billings.component";
-import {MyBillingsComponent} from "./components/my-billings/my-billings.component";
-import {MyPaymentsComponent} from "./components/my-payments/my-payments.component";
-import {AddEditBillingComponent} from "./components/billings/components/add-edit-billing/add-edit-billing.component";
+import {BillingsComponent} from './components/billings/billings.component';
+import {MyBillingsComponent} from './components/my-billings/my-billings.component';
+import {MyPaymentsComponent} from './components/my-payments/my-payments.component';
+import {AddEditBillingComponent} from './components/billings/components/add-edit-billing/add-edit-billing.component';
+import {AddEditPaymentComponent} from './components/payments/add-edit-payment/add-edit-payment.component';
 
 @NgModule({
     imports: [
@@ -63,6 +64,7 @@ import {AddEditBillingComponent} from "./components/billings/components/add-edit
     AddEditBillingComponent,
     BillingsComponent,
     MyBillingsComponent,
+    AddEditPaymentComponent,
     PaymentsComponent,
     MyPaymentsComponent,
     VehiclesComponent,

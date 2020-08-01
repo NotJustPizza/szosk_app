@@ -1,10 +1,8 @@
-<div class="header bg-gradient-danger pb-8 pt-5 pt-md-8">
-  <div class="container-fluid">
-    <div class="header-body">
-      <button class="btn btn-primary" type="button">Dodaj płatność</button>
-    </div>
-  </div>
-</div>
+<app-page-header
+  [addBtnPermissions]="STAFF_PERMISSIONS"
+  [addBtnRedirectPath]="['/' + APP_ROUTES.addPayment]"
+  [addBtnText]="'Dodaj płatność'"
+></app-page-header>
 <div class="container-fluid mt--5">
   <div class="card shadow">
     <app-extended-table [title]="'Lista płatności'" [data]=paymentsTable></app-extended-table>

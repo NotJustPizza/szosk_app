@@ -1,0 +1,129 @@
+<app-page-header
+[addBtnRedirectPath]="['/' + APP_ROUTES.payments]"
+[addBtnText]="'Powrót'"
+></app-page-header>
+<app-add-page>
+  <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
+  <div class="form-group">
+    <label>Typ płatności</label>
+    <ng-select
+    formControlName="type"
+    [items]="paymentTypes"
+    [multiple]="false"
+    bindLabel="name"
+    [selectableGroup]="true"
+    [selectableGroupAsModel]="false"
+    [closeOnSelect]="false"
+    notFoundText="Nie znaleziono"
+    bindValue="id"
+    [closeOnSelect]="true"
+    >
+    <ng-template
+      ng-optgroup-tmp
+      let-item="item"
+      let-item$="item$"
+      let-index="index"
+      >
+      <input
+        id="item-{{ index }}"
+        type="checkbox"
+        formControlName="prodCode"
+        />
+      {{ item.name }}
+    </ng-template>
+    </ng-select>
+    <app-validation
+    [control]="formControls.type"
+    [submit]="submit"
+    [requiredMessage]="'Typ płatności jest wymagany'"
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+    <label>Kursant</label>
+    <ng-select
+    formControlName="student"
+    [items]="studentUsersSelect"
+    [multiple]="false"
+    bindLabel="fullName"
+    [selectableGroup]="true"
+    [selectableGroupAsModel]="false"
+    [closeOnSelect]="false"
+    notFoundText="Nie znaleziono"
+    bindValue="id"
+    [closeOnSelect]="true"
+    >
+    <ng-template
+      ng-optgroup-tmp
+      let-item="item"
+      let-item$="item$"
+      let-index="index"
+      >
+      <input
+        id="item-{{ index }}"
+        type="checkbox"
+        formControlName="prodCode"
+        />
+      {{ item.name }}
+    </ng-template>
+    </ng-select>
+    <app-validation
+    [control]="formControls.student"
+    [submit]="submit"
+    [requiredMessage]="'Kursant jest wymagany'"
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+      <label>Data płatności</label><br>
+    <input type="datetime-local" formControlName="date">
+    <app-validation
+    [control]="formControls.date"
+    [submit]="submit"
+    [requiredMessage]="'Data płatności jest wymagana'"
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
+    <label>Kwota (w zł)</label>
+    <input
+      formControlName="value"
+      class="form-control"
+      placeholder="Kwota (w zł)"
+      type="number"
+      />
+    <app-validation
+    [control]="formControls.value"
+    [submit]="submit"
+    [requiredMessage]="'Kwota jest wymagana'"
+    [minMessage]="
+    'Wartość powinna mieścić się w zakresie 0 - 32767'
+    "
+    [maxMessage]="
+    'Wartość powinna mieścić się w zakresie 0 - 32767'
+     "
+    >
+    </app-validation>
+  </div>
+  <div
+    *ngIf="invalidCredentials && responseErrorMessage"
+    class="alert alert-danger validation-error"
+    >
+    {{ responseErrorMessage }}
+  </div>
+  <div class="text-center">
+    <button
+    [disabled]="loading"
+    (click)="onSubmit()"
+    class="btn btn-primary my-4"
+    type="submit"
+    >
+    <span
+      *ngIf="loading"
+      class="spinner-border spinner-border-sm mr-1"
+      ></span>
+    Zapisz
+    </button>
+  </div>
+  </form>
+</app-add-page>

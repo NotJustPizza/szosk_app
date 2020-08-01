@@ -5,10 +5,10 @@ import {UsersService} from '../../../shared/services/users/users.service';
 import {Router} from '@angular/router';
 import {forkJoin} from 'rxjs';
 import {TableButton} from '../../../shared/models/table/table-button';
-import {APP_ROUTES} from '../../routes-config/routes-config';
 import {Payment} from '../../../shared/models/payments/payment';
 import {PaymentType} from '../../../shared/models/payments/payment-type';
 import {PaymentsService} from '../../../shared/services/payments/payments.service';
+import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
 
 @Component({
   selector: 'app-payments',
@@ -20,6 +20,9 @@ export class PaymentsComponent implements OnInit {
   payments: Payment[];
   paymentTypes: PaymentType[];
   paymentsTable: ExtendedTable;
+
+  STAFF_PERMISSIONS = STAFF_PERMISSIONS;
+  APP_ROUTES = APP_ROUTES;
 
   constructor(private paymentsService: PaymentsService, private usersService: UsersService, private router: Router) {
   }
