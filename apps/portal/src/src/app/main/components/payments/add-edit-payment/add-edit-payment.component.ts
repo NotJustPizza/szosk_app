@@ -82,10 +82,9 @@ export class AddEditPaymentComponent extends BaseAddPage implements OnInit {
     this.addForm = this.formBuilder.group({
       type: ['', Validators.required],
       student: ['', Validators.required],
-      date: ['', Validators.required],
+      date: [this.calendarService.localDateToISOString(new Date()), Validators.required],
       value: ['', [Validators.min(0), Validators.max(32767), Validators.required]],
     });
-    this.formControls['date'].disable();
   }
 
   private populateControls() {
