@@ -65,6 +65,10 @@ class ViewTestCase(BaseTestCase):
     def patch_request(cls, endpoint, data=None, **kwargs):
         return cls.create_client(**kwargs).patch(endpoint, data=data, format='json')
 
+    @classmethod
+    def put_request(cls, endpoint, data=None, **kwargs):
+        return cls.create_client(**kwargs).put(endpoint, data=data, format='json')
+
     def _request_with_object_asserts(
             self,
             function_name: str,
@@ -107,6 +111,9 @@ class ViewTestCase(BaseTestCase):
 
     def patch_request_with_object_asserts(self, *args, **kwargs):
         return self._request_with_object_asserts('patch_request', status.HTTP_200_OK, *args, **kwargs)
+
+    def put_request_with_object_asserts(self, *args, **kwargs):
+        return self._request_with_object_asserts('put_request', status.HTTP_200_OK, *args, **kwargs)
 
     @staticmethod
     def create_filters_query(filters):
