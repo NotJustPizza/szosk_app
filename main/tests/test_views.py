@@ -121,8 +121,7 @@ class UserViewSetTestCase(ViewSetTestCase):
         resp = self.get_request(f'/api/v1/users/{self.superuser.uuid}/', auth_user=self.superuser)
 
         self.assertStatusEqual(resp, status.HTTP_200_OK)
-        self.assertEqual(resp.data['uuid'], self.superuser.uuid)
-        self.assertEqual(resp.data['pesel'], self.superuser.pesel)
+        self.assertCompareDictWithObject(resp.data, self.superuser, {'uuid': 'uuid', 'pesel': 'pesel'})
 
     def test_list_users(self, filters=None, auth_user=None):
         if auth_user is None:

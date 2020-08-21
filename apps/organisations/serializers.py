@@ -43,14 +43,14 @@ class OrganisationSerializer(BaseModelSerializer):
         location.full_clean()
         location.save()
 
+        work_days = []
         for work_day_data in work_days_data:
-            work_day = OrganisationWorkDay.objects.create(**work_day_data, organisation=organisation)
-            work_day.full_clean()
-            work_day.save()
-            organisation.work_days.add(work_day)
+            work_days.append(OrganisationWorkDay(**work_day_data, organisation=organisation))
 
-        for category in categories:
-            organisation.categories.add(category)
+        OrganisationWorkDay.objects.bulk_create(work_days)
+        organisation.work_days.add(*work_days)
+
+        organisation.categories.add(*categories)
 
         return organisation
 
@@ -63,18 +63,17 @@ class OrganisationSerializer(BaseModelSerializer):
 
         Location.objects.filter(organisation=instance, is_primary=True).update(**location_data)
 
-        instance.work_days.clear()
+        instance.work_days.all().delete()
 
+        work_days = []
         for work_day_data in work_days_data:
-            work_day = OrganisationWorkDay.objects.create(**work_day_data, organisation=instance)
-            work_day.full_clean()
-            work_day.save()
-            instance.work_days.add(work_day)
+            work_days.append(OrganisationWorkDay(**work_day_data, organisation=instance))
 
-        instance.categories.clear()
+        OrganisationWorkDay.objects.bulk_create(work_days)
+        instance.work_days.add(*work_days)
 
-        for category in categories:
-            instance.categories.add(category)
+        instance.categories.all().delete()
+        instance.categories.add(categories)
 
         return instance
 

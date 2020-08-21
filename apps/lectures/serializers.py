@@ -17,10 +17,19 @@ class LectureSerializer(BaseModelSerializer):
         attendants = validated_data.pop('attendants')
         lecture = super().create(validated_data)
 
-        for attendant in attendants:
-            lecture.attendants.add(attendant)
+        lecture.attendants.add(*attendants)
 
         return lecture
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        attendants = validated_data.pop('attendants')
+        super().update(instance, validated_data)
+
+        instance.attendants.all().delete()
+        instance.attendants.add(*attendants)
+
+        return instance
 
     class Meta:
         model = Lecture

@@ -54,16 +54,21 @@ class DriveViewSetTestCase(ViewSetTestCase):
         self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(len(resp.data), 1)
         # TODO: Make each test remove tested property and check if there is no left at the end of test
-        self.assertEqual(resp.data[0]['uuid'], drive.uuid)
-        self.assertEqual(resp.data[0]['instructor'], drive.instructor.uuid)
-        self.assertEqual(resp.data[0]['organisation'], drive.organisation.uuid)
-        self.assertEqual(resp.data[0]['student'], drive.student.uuid)
-        self.assertEqual(resp.data[0]['vehicle'], drive.vehicle.uuid)
-        self.assertEqual(resp.data[0]['category'], drive.category.uuid)
+        self.assertCompareDictWithObject(
+            resp.data[0], drive,
+            {
+                'uuid': 'uuid',
+                'instructor': 'instructor.uuid',
+                'organisation': 'organisation.uuid',
+                'student': 'student.uuid',
+                'vehicle': 'vehicle.uuid',
+                'category': 'category.uuid',
+                'is_approved': 'is_approved',
+                'is_finalized': 'is_finalized'
+            }
+        )
         self.assertEqual(resp.data[0]['start_date'], drive.formatted_date('start_date'))
         self.assertEqual(resp.data[0]['end_date'], drive.formatted_date('end_date'))
-        self.assertEqual(resp.data[0]['is_approved'], drive.is_approved)
-        self.assertEqual(resp.data[0]['is_finalized'], drive.is_finalized)
         self.assertFalse(drive.is_finalized)
 
         return drive, resp
