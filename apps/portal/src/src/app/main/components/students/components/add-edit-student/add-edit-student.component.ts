@@ -15,7 +15,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
 import {UserLocationComponent} from '../../../../../shared/components/register/components/user-location/user-location.component';
-import {UserLocation} from '../../../../../shared/models/users/user-locations';
+import {Location} from '../../../../../shared/models/users/location';
 import {tap} from 'rxjs/operators';
 
 @Component({

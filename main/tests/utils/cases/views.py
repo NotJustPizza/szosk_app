@@ -17,6 +17,17 @@ class ViewTestCase(BaseTestCase):
         except AssertionError:
             raise AssertionError(f'Bad status code: {response.status_code} with data: {response.data}')
 
+    def assertCompareDictWithObject(self, dictionary, obj, mapping):
+        for dict_name, method_name in mapping.items():
+            obj_value = obj
+            for name in method_name.split('.'):
+                obj_value = getattr(obj_value, name)
+            dict_value = dictionary
+            for name in dict_name.split('.'):
+                dict_value = dict_value[name]
+
+            self.assertEqual(dict_value, obj_value)
+
     @classmethod
     def view_request(cls, view_cls, request, actions=None):
         if actions is not None:
@@ -53,6 +64,10 @@ class ViewTestCase(BaseTestCase):
     @classmethod
     def patch_request(cls, endpoint, data=None, **kwargs):
         return cls.create_client(**kwargs).patch(endpoint, data=data, format='json')
+
+    @classmethod
+    def put_request(cls, endpoint, data=None, **kwargs):
+        return cls.create_client(**kwargs).put(endpoint, data=data, format='json')
 
     def _request_with_object_asserts(
             self,
@@ -96,6 +111,9 @@ class ViewTestCase(BaseTestCase):
 
     def patch_request_with_object_asserts(self, *args, **kwargs):
         return self._request_with_object_asserts('patch_request', status.HTTP_200_OK, *args, **kwargs)
+
+    def put_request_with_object_asserts(self, *args, **kwargs):
+        return self._request_with_object_asserts('put_request', status.HTTP_200_OK, *args, **kwargs)
 
     @staticmethod
     def create_filters_query(filters):

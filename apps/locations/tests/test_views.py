@@ -52,13 +52,17 @@ class LocationViewSetsTestCase(ViewSetTestCase):
         resp = self.get_request(endpoint, auth_user=auth_user)
         self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(len(resp.data), 1)
-        self.assertEqual(resp.data[0]['uuid'], location.uuid)
-        self.assertEqual(resp.data[0]['address1'], location.address1)
-        self.assertEqual(resp.data[0]['address2'], location.address2)
-        self.assertEqual(resp.data[0]['zip_code'], location.zip_code)
-        self.assertEqual(resp.data[0]['voivodeship'], location.voivodeship)
-        self.assertEqual(resp.data[0]['city'], location.city)
-
+        self.assertCompareDictWithObject(
+            resp.data[0], location,
+            {
+                'uuid': 'uuid',
+                'address1': 'address1',
+                'address2': 'address2',
+                'zip_code': 'zip_code',
+                'voivodeship': 'voivodeship',
+                'city': 'city'
+            }
+        )
         return resp
 
     def test_list_organisation_locations(self, auth_user=None):

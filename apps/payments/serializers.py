@@ -44,5 +44,5 @@ class PaymentSerializer(BaseModelSerializer):
             'organisation',
             'student',
             'date',
-            'vale'
+            'value'
         ]

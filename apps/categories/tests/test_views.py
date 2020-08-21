@@ -30,8 +30,7 @@ class CategoryViewSetTestCase(ViewSetTestCase):
         resp = self.get_request(f'/api/v1/categories/{self.create_filters_query(filters)}', auth_user=auth_user)
         self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(len(resp.data), 1)
-        self.assertEqual(resp.data[0]['uuid'], self.category.uuid)
-        self.assertEqual(resp.data[0]['name'], self.category.name)
+        self.assertCompareDictWithObject(resp.data[0], self.category, {'uuid': 'uuid', 'name': 'name'})
 
         return resp
 

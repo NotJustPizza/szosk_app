@@ -1,4 +1,4 @@
-export class UserLocation {
+export class Location {
     id: string;
     address1: string;
     address2: string;

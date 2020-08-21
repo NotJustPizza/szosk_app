@@ -10,7 +10,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 import {AuthService} from '../../../../../auth/services/auth.service';
 import {UsersService} from '../../../../../shared/services/users/users.service';
-import {UserLocation} from '../../../../../shared/models/users/user-locations';
+import {Location} from '../../../../../shared/models/users/location';
 import {UserLocationComponent} from '../../../../../shared/components/register/components/user-location/user-location.component';
 @Component({
   selector: 'app-edit-profile',
@@ -26,7 +26,7 @@ export class EditProfileComponent implements OnInit, AfterContentChecked {
   public APP_ROUTES = APP_ROUTES;
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   private user: User;
-  private userLocation: UserLocation;
+  private userLocation: Location;
   private includeAddress = true;
   private locationFormName = 'userLocation';
   public responseErrorMessage = '';

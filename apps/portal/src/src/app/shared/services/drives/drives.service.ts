@@ -174,6 +174,9 @@ export class DrivesService {
         response.category,
         new Date(response.start_date),
         new Date(response.end_date),
+        // TODO
+        null,
+        null,
         response.is_approved,
         response.is_finalized
     );
@@ -223,6 +226,9 @@ export class DrivesService {
         null,
         startDate,
         endDate,
+        // TODO
+        null,
+        null,
         false,
         false
       );

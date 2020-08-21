@@ -2,7 +2,7 @@ import {Component, Input, OnInit} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {ValidateAddressCode} from '../../../validation/validators/addresscode-validator';
 import {UsersService} from '../../../../services/users/users.service';
-import {UserLocation} from '../../../../models/users/user-locations';
+import {Location} from '../../../../models/users/location';
 import {LocationModel} from '../../../../models/users/location-model';
 
 @Component({
@@ -40,7 +40,7 @@ export class UserLocationComponent implements OnInit {
     return this.locationForm.controls;
   }
 
-  public initLocation(userLocation: UserLocation) {
+  public initLocation(userLocation: Location) {
     this.formControls[`${this.formName}addressVoivodeship`].setValue(userLocation.voivodeship);
     this.formControls[`${this.formName}addressStreet`].setValue(userLocation.address1);
     this.formControls[`${this.formName}addressNumber`].setValue(userLocation.address2);
@@ -58,8 +58,23 @@ export class UserLocationComponent implements OnInit {
     );
   }
 
+  public getOrganisationLocation() {
+    return new Location(
+      null,
+      this.formControls[`${this.formName}addressStreet`].value,
+      this.formControls[`${this.formName}addressNumber`].value,
+      this.formControls[`${this.formName}addressCode`].value,
+      this.formControls[`${this.formName}addressVoivodeship`].value,
+      this.formControls[`${this.formName}addressCity`].value,
+      'PL',
+      true,
+      null,
+      null
+    );
+  }
+
   public getUserLocation(isPrimary: boolean, userId: string) {
-    return new UserLocation(
+    return new Location(
       null,
       this.formControls[`${this.formName}addressStreet`].value,
       this.formControls[`${this.formName}addressNumber`].value,

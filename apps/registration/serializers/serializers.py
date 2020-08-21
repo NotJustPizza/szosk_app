@@ -108,8 +108,7 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
         profile.full_clean()
         profile.save()
 
-        for category in categories:
-            profile.categories.add(category)
+        profile.categories.add(*categories)
 
         return user
 

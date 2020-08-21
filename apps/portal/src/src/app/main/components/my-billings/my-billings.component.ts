@@ -1,0 +1,65 @@
+import {Component, OnInit} from '@angular/core';
+import {ExtendedTable} from '../../../shared/models/table/extended-table';
+import {Router} from '@angular/router';
+import {BillingsService} from '../../../shared/services/billings/billings.service';
+import {forkJoin} from 'rxjs';
+import {TableButton} from '../../../shared/models/table/table-button';
+import {Billing} from '../../../shared/models/billings/billing';
+
+@Component({
+  selector: 'app-my-billings',
+  templateUrl: './my-billings.component.html',
+  styleUrls: ['./my-billings.component.scss']
+})
+export class MyBillingsComponent implements OnInit {
+  billings: Billing[];
+  billingsTable: ExtendedTable;
+
+  constructor(private billingsService: BillingsService, private router: Router) {}
+
+  ngOnInit() {
+    forkJoin([
+      this.billingsService.getActiveUserBillingsFromActiveOrganisation(),
+      ]
+    ).subscribe(([billingsData]) => {
+      this.billings = billingsData;
+      this.initTable();
+    });
+  }
+
+  initTable() {
+    const headers: string[] = [
+      'Nazwa',
+      'Kwota',
+      'Godziny jazd',
+      'Termin ważności',
+      'Zapłacone',
+      ''
+    ];
+    const filters: string[] = [
+      'Nazwa',
+      'Kwota',
+      'Godziny jazd',
+      'Termin ważności',
+      'Zapłacone',
+    ];
+    const rows: any[][] = [];
+    const elementButtons: TableButton[][] = [];
+    let rowIndex = 0;
+    for (const billing of this.billings) {
+      rows.push([]);
+      elementButtons.push([]);
+      rows[rowIndex].push(billing.name);
+      rows[rowIndex].push(billing.billing + ' PLN');
+      rows[rowIndex].push(billing.driveHours);
+      rows[rowIndex].push(billing.dueDate.toLocaleString());
+      if (billing.paid) {
+        rows[rowIndex].push(new TableButton('greenBadge', '', 'Tak', null));
+      } else {
+        rows[rowIndex].push(new TableButton('redBadge', '', 'Nie', null));
+      }
+      rowIndex = rowIndex + 1;
+    }
+    this.billingsTable = new ExtendedTable(headers, rows, filters, elementButtons);
+  }
+}

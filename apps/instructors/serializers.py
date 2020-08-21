@@ -18,8 +18,7 @@ class InstructorProfileSerializer(BaseModelSerializer):
         categories = validated_data.pop('categories')
         instructor = super().create(validated_data)
 
-        for category in categories:
-            instructor.categories.add(category)
+        instructor.categories.add(*categories)
 
         return instructor
 
@@ -28,10 +27,8 @@ class InstructorProfileSerializer(BaseModelSerializer):
         categories = validated_data.pop('categories')
         super().update(instance, validated_data)
 
-        instance.categories.clear()
-
-        for category in categories:
-            instance.categories.add(category)
+        instance.categories.all().delete()
+        instance.categories.add(*categories)
 
         return instance
 

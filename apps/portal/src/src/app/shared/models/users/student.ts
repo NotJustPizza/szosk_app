@@ -1,15 +1,15 @@
 import {StudentProfile} from './studentProfile';
 import {UserOrganisation} from './user-organisation-model';
 import {User} from './user-model';
-import {UserLocation} from './user-locations';
+import {Location} from './location';
 
 export class Student {
   user: User;
   profile: StudentProfile;
   userOrganisation: UserOrganisation;
-  location: UserLocation;
+  location: Location;
 
-  constructor(user: User, profile: StudentProfile, userOrganisation: UserOrganisation, location: UserLocation) {
+  constructor(user: User, profile: StudentProfile, userOrganisation: UserOrganisation, location: Location) {
     this.user = user;
     this.profile = profile;
     this.userOrganisation = userOrganisation;

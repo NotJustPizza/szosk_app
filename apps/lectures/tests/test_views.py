@@ -15,9 +15,9 @@ class LectureViewSetTestCase(ViewSetTestCase):
         self.organisation = self.create_organisation()
         self.group = self.create_lecture_group(organisation=self.organisation)
 
-    def test_create_lecture(self):
-        resp, lecture = self.post_request_with_object_asserts(
-            f'/api/v1/lectures/',
+    def _assert_request_helper(self, request_type, url):
+        resp, lecture = getattr(self, request_type + '_request_with_object_asserts')(
+            url,
             Lecture,
             data={
                 'name': self.fake.text(max_nb_chars=20),
@@ -34,6 +34,17 @@ class LectureViewSetTestCase(ViewSetTestCase):
             auth_user=self.superuser
         )
         self.assertEqual(resp.data['attendants'][0], lecture.attendants.first().uuid)
+
+    def test_create_lecture(self):
+        self._assert_request_helper('post', '/api/v1/lectures/')
+
+    def test_update_lecture(self):
+        lecture = self.create_lecture()
+        self._assert_request_helper('put', f'/api/v1/lectures/{lecture.uuid}/')
+
+    def test_update_partial_lecture(self):
+        lecture = self.create_lecture()
+        self._assert_request_helper('patch', f'/api/v1/lectures/{lecture.uuid}/')
 
     def test_list_lectures(self, filters=None, auth_user=None):
         # We always need at least on lecture
@@ -55,13 +66,18 @@ class LectureViewSetTestCase(ViewSetTestCase):
         self.assertStatusEqual(resp, status.HTTP_200_OK)
         self.assertEqual(len(resp.data), 1)
         # TODO: Make each test remove tested property and check if there is no left at the end of test
-        self.assertEqual(resp.data[0]['uuid'], lecture.uuid)
-        self.assertEqual(resp.data[0]['group'], lecture.group.uuid)
-        self.assertEqual(resp.data[0]['instructor'], lecture.instructor.uuid)
+        self.assertCompareDictWithObject(
+            resp.data[0], lecture,
+            {
+                'uuid': 'uuid',
+                'group': 'group.uuid',
+                'instructor': 'instructor.uuid',
+                'is_finalized': 'is_finalized',
+            }
+        )
         self.assertEqual(resp.data[0]['attendants'][0], self.student.uuid)
         self.assertEqual(resp.data[0]['start_date'], lecture.formatted_date('start_date'))
         self.assertEqual(resp.data[0]['end_date'], lecture.formatted_date('end_date'))
-        self.assertEqual(resp.data[0]['is_finalized'], lecture.is_finalized)
         self.assertFalse(lecture.is_finalized)
 
         return lecture, resp
