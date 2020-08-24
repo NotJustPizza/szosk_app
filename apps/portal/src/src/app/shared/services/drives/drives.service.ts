@@ -9,8 +9,8 @@ import {LectureGroup} from '../../models/drives/lecture.group';
 import {Employee} from '../../models/users/employee';
 import {WorkingHours} from '../../models/users/working-hours';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
-import {User} from "../../models/users/user-model";
 import {map} from "rxjs/operators";
+import {forkJoin} from "rxjs";
 
 @Injectable({
   providedIn: 'root',
@@ -111,6 +111,43 @@ export class DrivesService {
         return this.getDrivesFromResponse(drivesResponse);
       })
     );
+  }
+
+  public getStudentDrivesFromActiveOrganisation(studentId: string) {
+    const organisationId = this.usersService.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/drives?organisation=${organisationId}&student=${studentId}`;
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((drivesResponse) => {
+        return this.getDrivesFromResponse(drivesResponse);
+      })
+    );
+  }
+
+  public getEarliestDrivesForEachDriveCategory(drives: Drive[]) {
+    const currentDate = new Date();
+    const filteredDrives = drives.filter(d => !d.isFinalized && d.isApproved && d.startDate >= currentDate);
+    let categories: Category[];
+    const categoriesEarliestDrives = new Map<string, Drive>();
+    if (filteredDrives) {
+      forkJoin([
+        this.getCategoriesFromActiveOrganisation(),
+        ]
+      ).subscribe(([categoriesData]) => {
+        categories = categoriesData;
+        for (const drive of filteredDrives) {
+          const category = categories.find(c => c.id === drive.categoryId).name;
+          if (!categoriesEarliestDrives.has(category)) {
+            categoriesEarliestDrives.set(category, drive);
+          } else {
+            const setDrive = categoriesEarliestDrives.get(category);
+            if (setDrive.startDate > drive.startDate) {
+              categoriesEarliestDrives.set(category, drive);
+            }
+          }
+      }
+      });
+    }
+    return categoriesEarliestDrives;
   }
 
   public updateDrive(updatedDrive: Drive) {

@@ -24,6 +24,19 @@ export class CalendarService {
     return this.getPossibleDays().find(day => day.id === id).name;
   }
 
+  public timeLeftToDate(date: Date) {
+    const currentDate = new Date();
+    const msec = date.getTime() - currentDate.getTime();
+    const mins = Math.floor(msec / 60000);
+    const hrs = Math.floor(mins / 60);
+    const days = Math.floor(hrs / 24);
+    let timeLeftText = `${hrs % 24} godzin`;
+    if (days > 0) {
+      timeLeftText = `${days} dni i ${timeLeftText}`;
+    }
+    return timeLeftText;
+  }
+
   public timeToSeconds(time: string) {
     const timeSplitted = time.split(':');
     const timeHours = parseInt(timeSplitted[0], 10);
