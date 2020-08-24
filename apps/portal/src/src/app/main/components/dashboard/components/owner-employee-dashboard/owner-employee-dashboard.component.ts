@@ -4,7 +4,7 @@ import {OrganisationsService} from '../../../../../shared/services/organisations
 @Component({
   selector: 'app-owner-employee-dashboard',
   templateUrl: './owner-employee-dashboard.component.html',
-  styleUrls: ['./owner-employee-dashboard.scss']
+  styleUrls: ['./owner-employee-dashboard.component.scss']
 })
 export class OwnerEmployeeDashboardComponent implements OnInit {
 
