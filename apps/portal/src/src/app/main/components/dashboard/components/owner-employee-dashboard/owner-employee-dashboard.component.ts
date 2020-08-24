@@ -8,12 +8,12 @@ import {OrganisationsService} from '../../../../../shared/services/organisations
 })
 export class OwnerEmployeeDashboardComponent implements OnInit {
 
-  private users = 0;
+  private usersCount = 0;
   constructor(private organisationsService: OrganisationsService) { }
 
   ngOnInit() {
     this.organisationsService.getActiveOrganisationDetails().subscribe((organisation) => {
-      this.users = organisation.usersCount;
+      this.usersCount = organisation.usersCount;
     });
   }
 }

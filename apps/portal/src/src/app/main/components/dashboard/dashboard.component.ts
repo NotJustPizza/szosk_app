@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import {UsersService} from '../../../shared/services/users/users.service';
 import {AuthService} from '../../../auth/services/auth.service';
+import {Roles} from '../../../auth/models/user';
 
 @Component({
   selector: 'app-dashboard',
@@ -10,6 +11,7 @@ import {AuthService} from '../../../auth/services/auth.service';
 export class DashboardComponent implements OnInit {
 
   private name = '';
+  private roles = Roles;
   private role;
   constructor(private authService: AuthService, private usersService: UsersService) { }
 
