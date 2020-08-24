@@ -35,6 +35,9 @@ import {MyBillingsComponent} from './components/my-billings/my-billings.componen
 import {MyPaymentsComponent} from './components/my-payments/my-payments.component';
 import {AddEditBillingComponent} from './components/billings/components/add-edit-billing/add-edit-billing.component';
 import {AddEditPaymentComponent} from './components/payments/add-edit-payment/add-edit-payment.component';
+import {StudentDashboardComponent} from './components/dashboard/components/student-dashboard/student-dashboard.component';
+import {InstructorDashboardComponent} from "./components/dashboard/components/instructor-dashboard/instructor-dashboard.component";
+import {OwnerEmployeeDashboardComponent} from "./components/dashboard/components/owner-employee-dashboard/owner-employee-dashboard.component";
 
 @NgModule({
     imports: [
@@ -51,6 +54,9 @@ import {AddEditPaymentComponent} from './components/payments/add-edit-payment/ad
     ],
   declarations: [
     DashboardComponent,
+    StudentDashboardComponent,
+    InstructorDashboardComponent,
+    OwnerEmployeeDashboardComponent,
     UserProfileComponent,
     EditProfileComponent,
     ChangePasswordComponent,
