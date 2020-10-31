@@ -12,7 +12,8 @@ import { EmployeeRegisterModel } from '../models/employee-register-model';
 import { OwnerRegisterModel } from '../models/owner-register-model';
 import { StudentRegisterModel } from '../models/student-register-model';
 import { Organisation } from '../models/organisation';
-import {CalendarService} from '../../shared/services/calendar-service';
+import { CalendarService } from '../../shared/services/calendar-service';
+import { finalize } from 'rxjs/operators'
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -179,11 +180,12 @@ export class AuthService {
       .post<any>(`${this.backendUrl}/api/v1/actions/logout/`, {
         params: null,
       })
-      .subscribe((response) => {
+      .pipe(finalize(() => {
         localStorage.removeItem('currentUser');
         this.currentUser.next(null);
         this.router.navigate([`/${APP_ROUTES.login}`]);
-      });
+      }))
+      .subscribe();
   }
 
   public requestNewPasssword(emailOrPesel: string) {
