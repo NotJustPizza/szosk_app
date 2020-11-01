@@ -16,6 +16,8 @@ import {CalendarService} from '../../../../../shared/services/calendar-service';
 import {forkJoin} from 'rxjs';
 import {LocationsService} from "../../../../../shared/services/locations/locations.service";
 import {UserLocationComponent} from "../../../../../shared/components/register/components/user-location/user-location.component";
+import {VehiclesService} from "../../../../../shared/services/vehicles/vehicles.service";
+import {Vehicle} from "../../../../../shared/models/vehicles/vehicle";
 
 @Component({
   selector: 'app-add-edit-drive',
@@ -28,6 +30,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   private driveStudentUser: User;
   private driveInstructorUser: User;
   categories: Category[] = [];
+  vehicles: Vehicle[] = [];
   public startLocations = [];
   public customStartLocation = false;
   public customEndLocation = false;
@@ -54,6 +57,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
     private usersService: UsersService,
     private drivesService: DrivesService,
     private locationsService: LocationsService,
+    private vehiclesService: VehiclesService,
     private calendarService: CalendarService,
     private apiResponseHandlingService: ApiResponseHandlingService,
     private router: Router,
@@ -65,7 +69,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
   ngOnInit() {
      forkJoin([
         this.usersService.getUsersFromActiveOrganisationWithFilters('has_student_profile=true'),
-        this.locationsService.getActiveOrganisationPrimaryLocation()
+        this.locationsService.getActiveOrganisationPrimaryLocation(),
         ])
       .subscribe(([studentUsersData, organisationLocationData]) => {
         this.startLocations = [
@@ -98,16 +102,19 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
           ).subscribe(([driveData, categoriesData]) => {
             this.editedDrive = this.drivesService.getDriveFromResponse(driveData);
             this.categories = categoriesData;
+            this.vehicles = this.vehiclesService.getVehiclesFromActiveOrganisationByCategoryId(this.editedDrive.categoryId);
             forkJoin([
               this.usersService.getUserByUserId(this.editedDrive.studentId),
               this.usersService.getUserByUserId(this.editedDrive.instructorId),
-              this.usersService.getUserPrimaryLocationByUserId(this.editedDrive.studentId)
+              this.usersService.getUserPrimaryLocationByUserId(this.editedDrive.studentId),
+              // this.vehiclesService.getVehiclesFromActiveOrganisationByCategoryId(this.editedDrive.categoryId)
             ]
             ).subscribe(([studentData, instructorData, currentStudentLocationData]) => {
               this.driveStudentUser = studentData;
               this.driveInstructorUser = instructorData;
               this.startLocations[1].location = currentStudentLocationData;
               this.endLocations[1].location = currentStudentLocationData;
+              // this.vehicles = vehiclesData;
               this.populateControls();
             });
           });
@@ -131,6 +138,7 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
       startDate: [''],
       endDate: [''],
       category: [''],
+      vehicle: [''],
       isApproved: [false],
       isFinalized: [false],
       startLocation: ['', Validators.required],

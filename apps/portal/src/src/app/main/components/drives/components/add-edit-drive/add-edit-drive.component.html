@@ -50,6 +50,41 @@
     </app-validation>
   </div>
     <div class="form-group">
+    <label>Pojazd</label>
+    <ng-select
+    formControlName="vehicle"
+    [items]="vehicles"
+    [multiple]="false"
+    bindLabel="name"
+    [selectableGroup]="true"
+    [selectableGroupAsModel]="false"
+    [closeOnSelect]="false"
+    notFoundText="Nie znaleziono"
+    bindValue="id"
+    [closeOnSelect]="true"
+    >
+    <ng-template
+      ng-optgroup-tmp
+      let-item="item"
+      let-item$="item$"
+      let-index="index"
+      >
+      <input
+        id="item-{{ index }}"
+        type="checkbox"
+        formControlName="prodCode"
+        />
+      {{ item.name | uppercase }}
+    </ng-template>
+    </ng-select>
+    <app-validation
+    [control]="formControls.vehicle"
+    [submit]="submit"
+    [requiredMessage]="'Pojazd jest wymagany'"
+    >
+    </app-validation>
+  </div>
+    <div class="form-group">
       <label>Data rozpoczęcia</label><br>
     <input type="datetime-local" formControlName="startDate">
     <app-validation
