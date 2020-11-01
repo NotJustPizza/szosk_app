@@ -41,13 +41,15 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.staticfiles',
     'rest_framework',
-    'drf_yasg',
+    'drf_yasg2',
     'knox',
     'rules',
     'django_filters',
     'django_countries',
     'phonenumber_field',
     'field_permissions',
+    'getpaid',
+    'getpaid_payu',
     'apps.permissions',
     'apps.locations',
     'apps.organisations',
@@ -203,6 +205,22 @@ LOGGING = {
         }
     },
 }
+
+# Payment integration settings
+GETPAID_CURRENCY = "PLN"
+GETPAID_ORDER_MODEL = 'payments.Billing'
+GETPAID_PAYMENT_MODEL = 'payments.Payment'
+GETPAID_BACKENDS = ('getpaid.backends.payu',)
+GETPAID_BACKEND_SETTINGS = {
+    "getpaid_payu": {
+        # take these from your merchant panel:
+        "pos_id": env('PAYU_POS_ID'),
+        "second_key": env('PAYU_SECOND_KEY'),
+        "oauth_id": env('PAYU_OAUTH_ID'),
+        "oauth_secret": env('PAYU_OAUTH_SECRET'),
+    },
+}
+
 
 # Debug only query count indicator
 QUERYCOUNT = {

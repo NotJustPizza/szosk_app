@@ -3,6 +3,7 @@ from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import Permission
 from localflavor.pl.pl_voivodeships import VOIVODESHIP_CHOICES
+from apps.payments.models import Billing
 from apps.permissions.models import EmployeePermission
 from apps.categories.models import Category, OrganisationCategory, InstructorCategory
 from apps.organisations.models import Organisation, UserOrganisation
@@ -302,3 +303,20 @@ class BaseTestCase(DjangoTestCase):
         if organisation is None:
             organisation = cls.create_organisation()
         return cls._create_location(organisation=organisation)
+
+    @classmethod
+    def create_billing(cls, organisation=None, student=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        if student is None:
+            student = cls.create_student()
+
+        return cls._create_model_instance(
+            Billing,
+            name=cls.fake.text(max_nb_chars=100),
+            organisation=organisation,
+            student=student,
+            amount=cls.fake.pyint(0, 9999),
+            drive_hours=cls.fake.pyint(0, 999),
+            due_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE))
+        )

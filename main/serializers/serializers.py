@@ -30,10 +30,11 @@ class NewPasswordSerializer(serializers.Serializer):
 
 
 class ResetTokenSerializer(BaseNestedModelSerializer):
+    valid_by = serializers.ReadOnlyField()
+
     parent_lookup_kwargs = {
         'user_pk': 'user__id'
     }
-    valid_by = serializers.ReadOnlyField()
 
     class Meta:
         model = ResetToken

@@ -36,7 +36,7 @@ from apps.employees.views import EmployeeProfileViewSet
 from apps.instructors.views import InstructorProfileViewSet
 from apps.drives.views import DriveViewSet
 from apps.lectures.views import LectureViewSet
-from apps.payments.views import BillingViewSet, PaymentTypeViewSet, PaymentViewSet
+from apps.payments.views import BillingViewSet, BillingPaymentViewSet
 
 
 router = DefaultRouter()
@@ -44,9 +44,6 @@ router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'lecture-groups', LectureGroupViewSet, basename='group')
 router.register(r'lectures', LectureViewSet, basename='lecture')
 router.register(r'drives', DriveViewSet, basename='drive')
-router.register(r'billing', BillingViewSet, basename='billing')
-router.register(r'payment-type', PaymentTypeViewSet, basename='payment-type')
-router.register(r'payment', PaymentViewSet, basename='payment')
 router.register(r'profiles/employees', EmployeeProfileViewSet, basename='employee')
 router.register(r'profiles/instructors', InstructorProfileViewSet, basename='instructor')
 router.register(r'profiles/students', StudentProfileViewSet, basename='student')
@@ -61,9 +58,16 @@ users_router = NestedSimpleRouter(router, r'users', lookup='user')
 users_router.register(r'reset-tokens', UserResetTokenViewSet)
 users_router.register(r'locations', UserLocationViewSet)
 
+router.register(r'billing', BillingViewSet, basename='billing')
+billing_router = NestedSimpleRouter(router, r'billing', lookup='billing')
+billing_router.register(r'payment', BillingPaymentViewSet)
+
+from apps.payments.views import index as test_view
 
 urlpatterns = [
     path('', home_view),
+    path('test', test_view),
+    path('payments/', include('getpaid.urls')),
     path('api/v1/actions/login/', LoginView.as_view(), name='login'),
     path('api/v1/actions/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
@@ -73,6 +77,7 @@ urlpatterns = [
     path('api/v1/', include(router.urls)),
     path('api/v1/', include(organisations_router.urls)),
     path('api/v1/', include(users_router.urls)),
+    path('api/v1/', include(billing_router.urls)),
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui')
 ] + staticfiles_urlpatterns()
