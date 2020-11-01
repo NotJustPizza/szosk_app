@@ -1,43 +1,37 @@
+import stripe
+from django.core.validators import MinValueValidator
 from django.db import models
+from rules.contrib.models import RulesModel
 from apps.organisations.models import Organisation
 from apps.students.models import StudentProfile
 from apps.employees.models import EmployeeProfile
 from main.models import BaseModel
+from main.settings import STRIPE_API_KEY, STRIPE_CURRENCY
 
 
 class Billing(BaseModel):
-    name = models.CharField(max_length=255)
+    comment = models.CharField(max_length=255, blank=True, null=True)
     organisation = models.ForeignKey(Organisation, models.CASCADE)
     student = models.ForeignKey(StudentProfile, models.PROTECT)
-    billing = models.PositiveSmallIntegerField()
+    amount = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    currency = models.CharField(max_length=3, default=STRIPE_CURRENCY, editable=False)
     drive_hours = models.PositiveSmallIntegerField()
     due_date = models.DateTimeField()
+    payment_intent_id = models.CharField(max_length=255, unique=True)
 
-    class Meta:
-        ordering = ['name']
-        constraints = [
-            models.UniqueConstraint(
-                fields=['name', 'organisation', 'student'],
-                name='billing_unique'
+    # It could be done using signals, but this method is less troublesome, works well with serializers and tests
+    def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
+        if self._state.adding:
+            stripe.api_key = STRIPE_API_KEY
+
+            payment_intent = stripe.PaymentIntent.create(
+                amount=self.amount,
+                currency=STRIPE_CURRENCY,
+                receipt_email=self.student.user.email
             )
-        ]
+            self.payment_intent_id = payment_intent.stripe_id
 
-
-class PaymentType(BaseModel):
-    name = models.CharField(max_length=255, unique=True)
-    is_active = models.BooleanField(default=True)
+        super().save(force_insert, force_update, using, update_fields)
 
     class Meta:
-        ordering = ['name']
-        db_table = "payments_payment_type"
-
-
-class Payment(BaseModel):
-    type = models.ForeignKey(PaymentType, models.PROTECT)
-    organisation = models.ForeignKey(Organisation, models.CASCADE)
-    student = models.ForeignKey(StudentProfile, models.PROTECT)
-    date = models.DateTimeField(auto_now_add=True)
-    value = models.PositiveSmallIntegerField()
-
-    class Meta:
-        ordering = ['date']
+        ordering = ['due_date']

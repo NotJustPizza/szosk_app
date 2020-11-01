@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.staticfiles',
     'rest_framework',
-    'drf_yasg',
+    'drf_yasg2',
     'knox',
     'rules',
     'django_filters',
@@ -217,6 +217,9 @@ QUERYCOUNT = {
     # Disable authentication queries
     'IGNORE_SQL_PATTERNS': [r'knox_']
 }
+
+STRIPE_API_KEY = env('STRIPE_API_KEY')
+STRIPE_CURRENCY = 'PLN'
 
 # REST framework settings
 
