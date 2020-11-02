@@ -1,4 +1,5 @@
 import stripe
+import hashlib
 from django.core.validators import MinValueValidator
 from django.db import models
 from rules.contrib.models import RulesModel
@@ -27,7 +28,8 @@ class Billing(BaseModel):
             payment_intent = stripe.PaymentIntent.create(
                 amount=self.amount,
                 currency=STRIPE_CURRENCY,
-                receipt_email=self.student.user.email
+                receipt_email=self.student.user.email,
+                idempotency_key=hashlib.sha512(self.uuid.bytes).hexdigest()
             )
             self.payment_intent_id = payment_intent.stripe_id
 

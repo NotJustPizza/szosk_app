@@ -1,6 +1,6 @@
 from dateutil import tz
 import stripe
-from main.settings import TIME_ZONE, STRIPE_API_KEY
+from main.settings import TIME_ZONE
 from main.tests.utils.cases import ViewSetTestCase
 from ..models import Billing
 
@@ -26,14 +26,9 @@ class BillingViewSetTestCase(ViewSetTestCase):
             auth_user=self.superuser
         )
 
-
-class PaymentViewSetTestCase(ViewSetTestCase):
-    def setUp(self):
-        super().setUp()
-        self.superuser, _ = self.create_superuser()
+    def test_pay_billing(self):
         self.billing = self.create_billing()
-
-    def test_create_payment(self):
+        # This part is supposed to be handled by frontend
         payment_method = stripe.PaymentMethod.create(
             type='card',
             card={
@@ -43,14 +38,9 @@ class PaymentViewSetTestCase(ViewSetTestCase):
                 "cvc": "314",
             },
         )
+        stripe.PaymentIntent.confirm(
+            self.billing.payment_intent_id,
+            payment_method=payment_method.stripe_id
+        )
 
-#    def test_create_payment(self):
-#        self.post_request_with_object_asserts(
-#            f'/api/v1/billing/{self.billing.uuid}/payment/',
-#            Payment,
-#            data={
-#                'amount_required': self.fake.pyint(0, 9999),
-#                'backend': 'getpaid_payu'
-#            },
-#            auth_user=self.superuser
-#        )
+

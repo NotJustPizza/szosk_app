@@ -36,7 +36,7 @@ from apps.employees.views import EmployeeProfileViewSet
 from apps.instructors.views import InstructorProfileViewSet
 from apps.drives.views import DriveViewSet
 from apps.lectures.views import LectureViewSet
-from apps.payments.views import BillingViewSet#, BillingPaymentViewSet
+from apps.payments.views import BillingViewSet
 
 
 router = DefaultRouter()
@@ -59,8 +59,6 @@ users_router.register(r'reset-tokens', UserResetTokenViewSet)
 users_router.register(r'locations', UserLocationViewSet)
 
 router.register(r'billing', BillingViewSet, basename='billing')
-billing_router = NestedSimpleRouter(router, r'billing', lookup='billing')
-#billing_router.register(r'payment', BillingPaymentViewSet)
 
 urlpatterns = [
     path('', home_view),
@@ -73,7 +71,6 @@ urlpatterns = [
     path('api/v1/', include(router.urls)),
     path('api/v1/', include(organisations_router.urls)),
     path('api/v1/', include(users_router.urls)),
-    path('api/v1/', include(billing_router.urls)),
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui')
 ] + staticfiles_urlpatterns()
