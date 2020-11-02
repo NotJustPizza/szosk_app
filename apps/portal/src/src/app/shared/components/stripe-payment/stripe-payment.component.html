@@ -1,13 +1,24 @@
-<form (ngSubmit)="createStripeToken()" class="checkout">
-    <label for="card-info">Card Info</label>
-<div id="form-field">
-        <div id="card-info" #cardInfo></div>
-        <button id="submit-button" type="submit">
-            Pay ${{_totalAmount}}
-        </button>
-        <mat-error id="card-errors" role="alert" *ngIf="cardError">
-            <mat-icon style="color: #f44336">cancel</mat-icon>
-            &nbsp;{{ cardError }}
-        </mat-error>
-    </div>
-</form>
+<div class="modal-header">
+  <h5 class="modal-title">Płatność za {{billing.name}}</h5>
+  <button
+    type="button"
+    class="close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()">
+  <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <stripe-card
+    #stripeCard
+    (catch) = "onStripeError($event)"
+    [(invalid)] = "invalidError"
+    (cardMounted) = "cardReady = true"
+    (tokenChange) = "setStripeToken($event)"
+    (sourceChange) = "setStripeSource($event)"
+  ></stripe-card>
+  <div *ngIf="invalidError" style="color:red">{{ invalidError.message }}</div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-primary" type="button"  (click)="stripeCard.createToken()">Zapłać {{billing.billing}} PLN</button>
+</div>

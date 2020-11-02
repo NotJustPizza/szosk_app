@@ -1,4 +1,9 @@
-import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild} from '@angular/core';
+import {Component, EventEmitter, OnInit, Output} from '@angular/core';
+import {StripeSource, StripeToken} from 'stripe-angular';
+import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
+import {Billing} from '../../models/billings/billing';
+import {StripePaymentResult} from "../../models/payments/stripe-payment-result";
+import {PaymentsService} from "../../services/payments/payments.service";
 
 @Component({
   selector: 'app-stripe-payment',
@@ -6,62 +11,35 @@ import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, View
   styleUrls: ['./stripe-payment.component.css'],
 })
 
-export class StripePaymentComponent implements OnDestroy, AfterViewInit {
-  @ViewChild('cardInfo') cardInfo: ElementRef;
-  _totalAmount: number;
-  card: any;
-  cardHandler = this.onChange.bind(this);
-  cardError: string;
-  constructor(
-    private cd: ChangeDetectorRef,
-  ) {
-    this._totalAmount = 111;
-  }
-  ngOnDestroy() {
-    if (this.card) {
-      this.card.removeEventListener('change', this.cardHandler);
-      this.card.destroy();
-    }
+export class StripePaymentComponent implements OnInit {
+  invalidError;
+  cardReady = false;
+  billing: Billing;
+  @Output() result: EventEmitter<any> = new EventEmitter();
+
+  ngOnInit(): void {
   }
 
-  ngAfterViewInit() {
-    this.initiateCardElement();
+  constructor(private paymentsService: PaymentsService, public activeModal: NgbActiveModal) {
   }
 
-  initiateCardElement() {
-    const cardStyle = {};
-    this.card = elements.create('card', {
-      cardStyle
-    });
-    this.card.mount(this.cardInfo.nativeElement);
-    this.card.addEventListener('change', this.cardHandler);
+  onStripeInvalid(error: Error) {
+    console.log('Validation Error', error);
   }
 
-  onChange({error}) {
-    if (error) {
-      this.cardError = error.message;
-    } else {
-      this.cardError = null;
-    }
-    this.cd.detectChanges();
+  setStripeToken(token: StripeToken) {
+    const stripePaymentResult = new StripePaymentResult(token.id, token.card.id, token.card.object, this.billing.id);
+    this.paymentsService.createPaymentStripe(stripePaymentResult);
+    this.result.emit(true);
+    this.activeModal.close();
   }
 
-  async createStripeToken() {
-    const {token, error} = await stripe.createToken(this.card);
-    if (token) {
-      this.onSuccess(token);
-    } else {
-      this.onError(error);
-    }
+  setStripeSource(source: StripeSource) {
+    console.log('Stripe source', source);
   }
 
-  onSuccess(token) {
-    console.log({token});
+  onStripeError(error: Error) {
+    console.error('Stripe error', error);
   }
 
-  onError(error) {
-    if (error.message) {
-      this.cardError = error.message;
-    }
-  }
 }

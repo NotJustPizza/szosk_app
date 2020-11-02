@@ -28,18 +28,20 @@ import {UserRegisterComponent} from './components/register/components/user-regis
 import {NgSelectModule} from '@ng-select/ng-select';
 import {WorkingHoursComponent} from './components/register/components/working-hours/working-hours.component';
 import { StripePaymentComponent } from './components/stripe-payment/stripe-payment.component';
+import {StripeModule} from "stripe-angular";
 
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule,
-    NgbModule,
-    FormsModule,
-    ReactiveFormsModule,
-    RecaptchaFormsModule,
-    NgSelectModule,
-    RecaptchaModule.forRoot()
-  ],
+    imports: [
+        CommonModule,
+        RouterModule,
+        NgbModule,
+        FormsModule,
+        ReactiveFormsModule,
+        RecaptchaFormsModule,
+        NgSelectModule,
+        RecaptchaModule.forRoot(),
+        StripeModule
+    ],
   declarations: [
     FooterComponent,
     NavbarComponent,
