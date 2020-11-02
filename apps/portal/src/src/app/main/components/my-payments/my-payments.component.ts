@@ -6,6 +6,8 @@ import {TableButton} from '../../../shared/models/table/table-button';
 import {Payment} from '../../../shared/models/payments/payment';
 import {PaymentType} from '../../../shared/models/payments/payment-type';
 import {PaymentsService} from '../../../shared/services/payments/payments.service';
+import {StripePaymentComponent} from '../../../shared/components/stripe-payment/stripe-payment.component';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-my-payments',
@@ -17,7 +19,9 @@ export class MyPaymentsComponent implements OnInit {
   paymentTypes: PaymentType[];
   paymentsTable: ExtendedTable;
 
-  constructor(private paymentsService: PaymentsService, private router: Router) {}
+
+  constructor(private paymentsService: PaymentsService, private router: Router,
+    private modalService: NgbModal) {}
 
   ngOnInit() {
     forkJoin([
@@ -31,6 +35,12 @@ export class MyPaymentsComponent implements OnInit {
         payment.type = this.paymentTypes.find(x => x.id === payment.typeId);
       }
       this.initTable();
+    });
+  }
+
+  payStripe() {
+
+    const modalRef = this.modalService.open(StripePaymentComponent, {
     });
   }
 

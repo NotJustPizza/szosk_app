@@ -27,6 +27,7 @@ import {UserLocationComponent} from './components/register/components/user-locat
 import {UserRegisterComponent} from './components/register/components/user-register/user-register.component';
 import {NgSelectModule} from '@ng-select/ng-select';
 import {WorkingHoursComponent} from './components/register/components/working-hours/working-hours.component';
+import { StripePaymentComponent } from './components/stripe-payment/stripe-payment.component';
 
 @NgModule({
   imports: [
@@ -62,7 +63,8 @@ import {WorkingHoursComponent} from './components/register/components/working-ho
     StudentRegisterComponent,
     UserLocationComponent,
     UserRegisterComponent,
-    WorkingHoursComponent
+    WorkingHoursComponent,
+    StripePaymentComponent
   ],
   exports: [
     FooterComponent,
@@ -85,7 +87,8 @@ import {WorkingHoursComponent} from './components/register/components/working-ho
     StudentRegisterComponent,
     UserLocationComponent,
     UserRegisterComponent,
-    WorkingHoursComponent
+    WorkingHoursComponent,
+    StripePaymentComponent
   ]
 })
 export class SharedModule { }
