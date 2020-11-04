@@ -2,7 +2,7 @@ from rest_framework import serializers
 from main.serializers import BaseModelSerializer
 from apps.organisations.models import Organisation
 from apps.students.models import StudentProfile
-from .models import Billing, Payment, PaymentType
+from .models import Billing
 
 
 class BillingSerializer(BaseModelSerializer):
@@ -13,36 +13,10 @@ class BillingSerializer(BaseModelSerializer):
         model = Billing
         fields = [
             'uuid',
-            'name',
+            'comment',
             'organisation',
             'student',
-            'billing',
+            'amount',
             'drive_hours',
             'due_date'
-        ]
-
-
-class PaymentTypeSerializer(BaseModelSerializer):
-    class Meta:
-        model = PaymentType
-        fields = [
-            'uuid',
-            'name'
-        ]
-
-
-class PaymentSerializer(BaseModelSerializer):
-    type = serializers.PrimaryKeyRelatedField(queryset=PaymentType.objects.filter(is_active=True))
-    organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.filter(is_active=True))
-    student = serializers.PrimaryKeyRelatedField(queryset=StudentProfile.objects.all())
-
-    class Meta:
-        model = Payment
-        fields = [
-            'uuid',
-            'type',
-            'organisation',
-            'student',
-            'date',
-            'value'
         ]

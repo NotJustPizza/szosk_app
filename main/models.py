@@ -20,7 +20,7 @@ class BaseModel(FieldPermissionModelMixin, RulesModel):
         # Disable backward relationship
         related_name="+"
     )
-    created_at = models.DateTimeField(editable=False, auto_now_add=True)
+    created_on = models.DateTimeField(editable=False, auto_now_add=True)
 
     @property
     def uuid(self) -> UUID:
@@ -43,7 +43,6 @@ class User(AbstractBaseUser, ModelPermissionsMixin, BaseModel):
     password = models.CharField(max_length=255)
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
-
 
     field_permissions = {
         # We need to allow access for users registering via form
