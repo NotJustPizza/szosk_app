@@ -2,24 +2,28 @@ import {User} from '../users/user-model';
 
 export class Billing {
   id: string;
-  name: string;
+  comment: string;
   organisationId: string;
   studentId: string;
   student: User;
-  billing: number;
+  amount: number;
+  currency: string;
   driveHours: number;
   dueDate: Date;
+  intentId: string;
   paid: boolean;
 
-  constructor(id: string, name: string, organisationId: string, studentId: string, billing: number, driveHours: number,
-    dueDate: Date, paid: boolean) {
+  constructor(id: string, comment: string, organisationId: string, studentId: string, amount: number,
+              currency: string, driveHours: number, dueDate: Date, intentId: string, paid: boolean) {
     this.id = id;
-    this.name = name;
+    this.comment = comment;
     this.organisationId = organisationId;
     this.studentId = studentId;
-    this.billing = billing;
+    this.amount = amount;
+    this.currency = currency;
     this.driveHours = driveHours;
     this.dueDate = dueDate;
+    this.intentId = intentId;
     this.paid = paid;
   }
 }

@@ -1,4 +1,11 @@
+import stripe
 from django.db.models import Q
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+
+from main.settings import STRIPE_API_KEY
 from main.views import GuardedModelViewSet
 from apps.permissions.utils import create_allowed_organisations_subquery, create_owned_organisations_subquery
 from .models import Billing
@@ -26,3 +33,25 @@ class BillingViewSet(GuardedModelViewSet):
     def get_queryset(self):
         return get_queryset_helper(self, 'view_billing')
 
+
+class StripePayView(APIView):
+    http_method_names = ['post']
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        payment_intent_id = request.data.get('payment_intent_id')
+        payment_method_id = request.data.get('payment_method_id')
+        payment_method_data = {'type': 'card', 'card': {'token': payment_method_id}}
+        stripe.api_key = STRIPE_API_KEY
+
+        response = stripe.PaymentIntent.confirm(
+            payment_intent_id,
+            payment_method_data=payment_method_data
+        )
+
+        if response.status == 'succeeded':
+            billing = Billing.objects.get(payment_intent_id=payment_intent_id)
+            billing.paid = True
+            billing.save()
+
+        return Response(response)

@@ -4,10 +4,8 @@ import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
 import {RequestsService} from '../requests/requests.service';
 import {map} from "rxjs/operators";
-import {User} from "../../models/users/user-model";
 import {Billing} from "../../models/billings/billing";
 import {UsersService} from "../users/users.service";
-import {Drive} from "../../models/drives/drive";
 
 @Injectable({
   providedIn: 'root',
@@ -66,10 +64,10 @@ export class BillingsService {
     const organisationId = this.usersService.getActiveOrganisation();
     const url = `${this.backendUrl}/api/v1/billing/`;
     const body = {
-      name: billing.name,
+      comment: billing.comment,
       organisation: organisationId,
       student: billing.studentId,
-      billing: billing.billing,
+      amount: (billing.amount * 100).toFixed(0),
       drive_hours: billing.driveHours,
       due_date: billing.dueDate
     };
@@ -79,10 +77,10 @@ export class BillingsService {
   public updateBilling(updatedBilling: Billing) {
     const url = `${this.backendUrl}/api/v1/billing/${updatedBilling.id}/`;
     const body = {
-      name: updatedBilling.name,
+      comment: updatedBilling.comment,
       organisation: updatedBilling.organisationId,
       student: updatedBilling.studentId,
-      billing: updatedBilling.billing,
+      amount: (updatedBilling.amount * 100).toFixed(0),
       drive_hours: updatedBilling.driveHours,
       due_date: updatedBilling.dueDate
     };
@@ -92,14 +90,15 @@ export class BillingsService {
   public getBillingFromResponse(response) {
     return new Billing(
       response.uuid,
-      response.name,
+      response.comment,
       response.organisation,
       response.student,
-      response.billing,
+      Number((response.amount / 100).toFixed(2)),
+      response.currency,
       response.drive_hours,
       new Date(response.due_date),
-      // TODO when API updated
-      false
+      response.payment_intent_id,
+      response.paid,
     );
   }
 }

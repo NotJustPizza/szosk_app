@@ -2,16 +2,15 @@ import {Component, EventEmitter, OnInit, Output} from '@angular/core';
 import {StripeSource, StripeToken} from 'stripe-angular';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {Billing} from '../../models/billings/billing';
-import {StripePaymentResult} from "../../models/payments/stripe-payment-result";
-import {PaymentsService} from "../../services/payments/payments.service";
+import {PaymentsService} from '../../services/payments/payments.service';
 
 @Component({
   selector: 'app-stripe-payment',
   templateUrl: './stripe-payment.component.html',
   styleUrls: ['./stripe-payment.component.css'],
 })
-
 export class StripePaymentComponent implements OnInit {
+  buttonsDisabled = false;
   invalidError;
   cardReady = false;
   billing: Billing;
@@ -28,10 +27,15 @@ export class StripePaymentComponent implements OnInit {
   }
 
   setStripeToken(token: StripeToken) {
-    const stripePaymentResult = new StripePaymentResult(token.id, token.card.id, token.card.object, this.billing.id);
-    this.paymentsService.createPaymentStripe(stripePaymentResult);
-    this.result.emit(true);
-    this.activeModal.close();
+    this.buttonsDisabled = true;
+    this.paymentsService.createPaymentStripe(this.billing.intentId, token.id).subscribe(x => {
+      this.result.emit(true);
+      this.activeModal.close();
+    }, error => {
+      this.buttonsDisabled = false;
+      this.result.emit(false);
+      this.activeModal.close();
+    });
   }
 
   setStripeSource(source: StripeSource) {
@@ -41,5 +45,4 @@ export class StripePaymentComponent implements OnInit {
   onStripeError(error: Error) {
     console.error('Stripe error', error);
   }
-
 }

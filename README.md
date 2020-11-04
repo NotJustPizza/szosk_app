@@ -63,3 +63,14 @@
    python manage.py collectstatic
    ```
 
+### Stripe integration
+1. Open `szosk_system/apps/portal/src/src/app/app.module.ts`.
+2. Replace test key with your publishable key:
+   ```
+   StripeModule.forRoot('your_publishable_key')
+   ```
+3. Open`szosk_system/main/.env`.
+4. Paste your secret key in line after STRIPE_API_KEY:
+   ```
+   STRIPE_API_KEY=your_secret_key
+   ```

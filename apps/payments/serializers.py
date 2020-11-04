@@ -8,6 +8,8 @@ from .models import Billing
 class BillingSerializer(BaseModelSerializer):
     organisation = serializers.PrimaryKeyRelatedField(queryset=Organisation.objects.filter(is_active=True))
     student = serializers.PrimaryKeyRelatedField(queryset=StudentProfile.objects.all())
+    currency = serializers.CharField(read_only=True)
+    payment_intent_id = serializers.CharField(read_only=True)
 
     class Meta:
         model = Billing
@@ -17,6 +19,9 @@ class BillingSerializer(BaseModelSerializer):
             'organisation',
             'student',
             'amount',
+            'currency',
             'drive_hours',
-            'due_date'
+            'due_date',
+            'payment_intent_id',
+            'paid'
         ]

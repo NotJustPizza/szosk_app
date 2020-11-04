@@ -54,8 +54,8 @@ export class MyBillingsComponent implements OnInit {
     for (const billing of this.billings) {
       rows.push([]);
       elementButtons.push([]);
-      rows[rowIndex].push(billing.name);
-      rows[rowIndex].push(billing.billing + ' PLN');
+      rows[rowIndex].push(billing.comment);
+      rows[rowIndex].push(billing.amount + ' ' + billing.currency);
       rows[rowIndex].push(billing.driveHours);
       rows[rowIndex].push(billing.dueDate.toLocaleString());
       if (billing.paid) {

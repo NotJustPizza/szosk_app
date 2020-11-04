@@ -19,6 +19,7 @@ class Billing(BaseModel):
     drive_hours = models.PositiveSmallIntegerField()
     due_date = models.DateTimeField()
     payment_intent_id = models.CharField(max_length=255, unique=True)
+    paid = models.BooleanField(default=False)
 
     # It could be done using signals, but this method is less troublesome, works well with serializers and tests
     def save(self, force_insert=False, force_update=False, using=None, update_fields=None):

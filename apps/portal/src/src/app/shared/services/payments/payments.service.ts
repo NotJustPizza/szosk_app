@@ -7,7 +7,6 @@ import {map} from 'rxjs/operators';
 import {UsersService} from '../users/users.service';
 import {Payment} from '../../models/payments/payment';
 import {PaymentType} from '../../models/payments/payment-type';
-import {StripePaymentResult} from "../../models/payments/stripe-payment-result";
 
 @Injectable({
   providedIn: 'root',
@@ -131,16 +130,12 @@ export class PaymentsService {
     );
   }
 
-  public createPaymentStripe(stripePaymentResult: StripePaymentResult) {
-    const url = `${this.backendUrl}/api/v1/stripe-payment/`;
+  public createPaymentStripe(intentId, paymentMethodId) {
+    const url = `${this.backendUrl}/api/v1/stripe-pay/`;
     const body = {
-      id: stripePaymentResult.id,
-      card_id: stripePaymentResult.cardId,
-      type: stripePaymentResult.type,
-      billing_id: stripePaymentResult.billingId
+      payment_intent_id: intentId,
+      payment_method_id: paymentMethodId,
     };
-    console.log(body);
-    // TODO when endpoint is finished
-    // return this.requestsService.postRequestAuthenticated(url, body);
+    return this.requestsService.postRequestAuthenticated(url, body);
   }
 }
