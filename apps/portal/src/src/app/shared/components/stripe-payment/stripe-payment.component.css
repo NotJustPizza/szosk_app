@@ -1,3 +1,30 @@
 .modal-body {
   text-align: center;
 }
+
+.spinner {
+  display: inline-block;
+  width: 100px;
+  height: 100px;
+}
+
+.spinner:after {
+  content: " ";
+  display: block;
+  width: 100px;
+  height: 100px;
+  margin: 10px;
+  border-radius: 50%;
+  border: 7px solid #5e72e4;
+  border-color: #5e72e4 transparent #5e72e4 transparent;
+  animation: spinner 1.3s linear infinite;
+}
+
+@keyframes spinner {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}

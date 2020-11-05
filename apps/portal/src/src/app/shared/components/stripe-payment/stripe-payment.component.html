@@ -17,8 +17,10 @@
     (cardMounted) = "cardReady = true"
     (tokenChange) = "setStripeToken($event)"
     (sourceChange) = "setStripeSource($event)"
+    [hidden]="buttonsDisabled"
   ></stripe-card>
   <div *ngIf="invalidError" style="color:red">{{ invalidError.message }}</div>
+  <div class="spinner" [hidden]="!buttonsDisabled"></div>
 </div>
 <div class="modal-footer">
   <button class="btn btn-primary" type="button" (click)="stripeCard.createToken()"
