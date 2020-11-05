@@ -69,7 +69,8 @@ export class BillingsService {
       student: billing.studentId,
       amount: (billing.amount * 100).toFixed(0),
       drive_hours: billing.driveHours,
-      due_date: billing.dueDate
+      due_date: billing.dueDate,
+      paid: billing.paid
     };
     return this.requestsService.postRequestAuthenticated(url, body);
   }
@@ -82,7 +83,8 @@ export class BillingsService {
       student: updatedBilling.studentId,
       amount: (updatedBilling.amount * 100).toFixed(0),
       drive_hours: updatedBilling.driveHours,
-      due_date: updatedBilling.dueDate
+      due_date: updatedBilling.dueDate,
+      paid: updatedBilling.paid
     };
     return this.requestsService.putRequestAuthenticated(url, body);
   }

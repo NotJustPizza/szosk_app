@@ -12,7 +12,7 @@ import {UsersService} from '../../../../../shared/services/users/users.service';
 import {Billing} from '../../../../../shared/models/billings/billing';
 import {BillingsService} from '../../../../../shared/services/billings/billings.service';
 import {forkJoin} from 'rxjs';
-import {CalendarService} from "../../../../../shared/services/calendar-service";
+import {CalendarService} from '../../../../../shared/services/calendar-service';
 
 @Component({
   selector: 'app-add-edit-billing',
@@ -81,6 +81,7 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
       amount: ['', [Validators.min(2), Validators.max(100000), Validators.required]],
       driveHours: ['', [Validators.min(1), Validators.required]],
       dueDate: ['', Validators.required],
+      paid: ['', Validators.required],
     });
   }
 
@@ -91,6 +92,7 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
     this.formControls['amount'].setValue(this.editedBilling.amount);
     this.formControls['driveHours'].setValue(this.editedBilling.driveHours);
     this.formControls['dueDate'].setValue(this.calendarService.localDateToISOString(this.editedBilling.dueDate));
+    this.formControls['paid'].setValue(this.editedBilling.paid);
   }
 
   private updateEditedInstance() {
@@ -104,7 +106,7 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
       this.formControls['driveHours'].value,
       this.calendarService.ISOtoLocalDate(this.formControls['dueDate'].value),
       this.editedBilling.intentId,
-      this.editedBilling.paid
+      this.formControls['paid'].value,
     );
   }
 
@@ -139,7 +141,7 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
       this.formControls['driveHours'].value,
       this.calendarService.ISOtoLocalDate(this.formControls['dueDate'].value),
       null,
-      false
+      this.formControls['paid'].value,
     );
       this.billingsService.createBillingForActiveOrganisation(billing).subscribe(billingCreateResponse => {
         this.onCreateSuccess();
