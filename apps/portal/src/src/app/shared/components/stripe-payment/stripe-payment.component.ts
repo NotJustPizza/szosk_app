@@ -32,9 +32,8 @@ export class StripePaymentComponent implements OnInit {
       this.result.emit(true);
       this.activeModal.close();
     }, error => {
+      this.invalidError = { message: error.error };
       this.buttonsDisabled = false;
-      this.result.emit(false);
-      this.activeModal.close();
     });
   }
 
@@ -43,6 +42,6 @@ export class StripePaymentComponent implements OnInit {
   }
 
   onStripeError(error: Error) {
-    console.error('Stripe error', error);
+      this.invalidError = { message: error.message };
   }
 }

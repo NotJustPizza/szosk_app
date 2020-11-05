@@ -1,9 +1,11 @@
+import requests
 import stripe
 from django.db.models import Q
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
+from stripe.error import CardError
 
 from main.settings import STRIPE_API_KEY
 from main.views import GuardedModelViewSet
@@ -44,14 +46,18 @@ class StripePayView(APIView):
         payment_method_data = {'type': 'card', 'card': {'token': payment_method_id}}
         stripe.api_key = STRIPE_API_KEY
 
-        response = stripe.PaymentIntent.confirm(
-            payment_intent_id,
-            payment_method_data=payment_method_data
-        )
+        try:
+            response = stripe.PaymentIntent.confirm(
+                payment_intent_id,
+                payment_method_data=payment_method_data
+            )
 
-        if response.status == 'succeeded':
-            billing = Billing.objects.get(payment_intent_id=payment_intent_id)
-            billing.paid = True
-            billing.save()
+            if response.status == 'succeeded':
+                billing = Billing.objects.get(payment_intent_id=payment_intent_id)
+                billing.paid = True
+                billing.save()
 
-        return Response(response)
+            return Response(response)
+
+        except CardError as error:
+            return Response(error.user_message, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
