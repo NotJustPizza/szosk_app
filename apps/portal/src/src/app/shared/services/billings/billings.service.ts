@@ -3,9 +3,9 @@ import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
 import {RequestsService} from '../requests/requests.service';
-import {map} from "rxjs/operators";
-import {Billing} from "../../models/billings/billing";
-import {UsersService} from "../users/users.service";
+import {map} from 'rxjs/operators';
+import {Billing} from '../../models/billings/billing';
+import {UsersService} from '../users/users.service';
 
 @Injectable({
   providedIn: 'root',

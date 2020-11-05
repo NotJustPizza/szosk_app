@@ -81,7 +81,7 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
       amount: ['', [Validators.min(2), Validators.max(100000), Validators.required]],
       driveHours: ['', [Validators.min(1), Validators.required]],
       dueDate: ['', Validators.required],
-      paid: ['', Validators.required],
+      paid: false,
     });
   }
 
