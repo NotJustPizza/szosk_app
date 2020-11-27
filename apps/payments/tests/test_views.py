@@ -42,5 +42,3 @@ class BillingViewSetTestCase(ViewSetTestCase):
             self.billing.payment_intent_id,
             payment_method=payment_method.stripe_id
         )
-
-

@@ -30,7 +30,8 @@ class Billing(BaseModel):
                 amount=self.amount,
                 currency=STRIPE_CURRENCY,
                 receipt_email=self.student.user.email,
-                idempotency_key=hashlib.sha512(self.uuid.bytes).hexdigest()
+                idempotency_key=hashlib.sha512(self.uuid.bytes).hexdigest(),
+                metadata={'student': self.student.id, 'organisation': self.organisation.id}
             )
             self.payment_intent_id = payment_intent.stripe_id
 

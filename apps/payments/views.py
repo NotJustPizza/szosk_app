@@ -61,3 +61,29 @@ class StripePayView(APIView):
 
         except CardError as error:
             return Response(error.user_message, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class StripePaymentsListView(APIView):
+    http_method_names = ['get']
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        stripe.api_key = STRIPE_API_KEY
+        charges = []
+        params = self.request.query_params
+
+        for charge in stripe.Charge.list(limit=100).auto_paging_iter():
+            if params is None:
+                charges.append(charge)
+            else:
+                metadata = charge.metadata
+                if metadata:
+                    matches = True
+                    for param in params:
+                        if getattr(metadata, param) != params[param]:
+                            matches = False
+                            break
+                    if matches:
+                        charges.append(charge)
+
+        return Response(charges)

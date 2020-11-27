@@ -36,7 +36,7 @@ from apps.employees.views import EmployeeProfileViewSet
 from apps.instructors.views import InstructorProfileViewSet
 from apps.drives.views import DriveViewSet
 from apps.lectures.views import LectureViewSet
-from apps.payments.views import BillingViewSet, StripePayView
+from apps.payments.views import BillingViewSet, StripePayView, StripePaymentsListView
 
 router = DefaultRouter()
 router.register(r'categories', CategoryViewSet, basename='category')
@@ -67,6 +67,7 @@ urlpatterns = [
     path('api/v1/actions/password/reset/', ResetPasswordView.as_view(), name='reset-password'),
     path('api/v1/actions/password/new/<uuid:token>', NewPasswordView.as_view(), name='reset-password'),
     path('api/v1/stripe-pay/', StripePayView.as_view(), name='stripe'),
+    path('api/v1/stripe-payments/', StripePaymentsListView.as_view(), name='stripe-payments'),
     path('api/v1/actions/', include(registers_urlpatterns)),
     path('api/v1/', include(router.urls)),
     path('api/v1/', include(organisations_router.urls)),

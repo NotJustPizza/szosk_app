@@ -315,6 +315,7 @@ class BaseTestCase(DjangoTestCase):
 
         return cls._create_model_instance(
             Billing,
+            comment='Billing ' + str(cls.fake.pyint(0, 9999)),
             organisation=organisation,
             student=student,
             amount=cls.fake.pyint(0, 9999),

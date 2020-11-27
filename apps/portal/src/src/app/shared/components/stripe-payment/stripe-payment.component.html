@@ -19,6 +19,7 @@
     (sourceChange) = "setStripeSource($event)"
     [hidden]="buttonsDisabled"
   ></stripe-card>
+  <div class="stripe-logo"></div>
   <div *ngIf="invalidError" style="color:red">{{ invalidError.message }}</div>
   <div class="spinner" [hidden]="!buttonsDisabled"></div>
 </div>

@@ -35,17 +35,19 @@ export class MyBillingsComponent implements OnInit {
   initTable() {
     const headers: string[] = [
       'Nazwa',
+      'Numer rachunku',
       'Kwota',
       'Godziny jazd',
-      'Termin ważności',
+      'Termin płatności',
       'Zapłacone',
       ''
     ];
     const filters: string[] = [
       'Nazwa',
+      'Numer rachunku',
       'Kwota',
       'Godziny jazd',
-      'Termin ważności',
+      'Termin płatności',
       'Zapłacone',
     ];
     const rows: any[][] = [];
@@ -55,6 +57,7 @@ export class MyBillingsComponent implements OnInit {
       rows.push([]);
       elementButtons.push([]);
       rows[rowIndex].push(billing.comment);
+      rows[rowIndex].push(billing.intentId);
       rows[rowIndex].push(billing.amount + ' ' + billing.currency);
       rows[rowIndex].push(billing.driveHours);
       rows[rowIndex].push(billing.dueDate.toLocaleString());

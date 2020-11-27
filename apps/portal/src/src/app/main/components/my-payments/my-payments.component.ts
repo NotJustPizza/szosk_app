@@ -3,9 +3,8 @@ import {ExtendedTable} from '../../../shared/models/table/extended-table';
 import {Router} from '@angular/router';
 import {forkJoin} from 'rxjs';
 import {TableButton} from '../../../shared/models/table/table-button';
-import {Payment} from '../../../shared/models/payments/payment';
-import {PaymentType} from '../../../shared/models/payments/payment-type';
 import {PaymentsService} from '../../../shared/services/payments/payments.service';
+import {StripePayment} from '../../../shared/models/payments/stripe-payment';
 
 @Component({
   selector: 'app-my-payments',
@@ -13,8 +12,7 @@ import {PaymentsService} from '../../../shared/services/payments/payments.servic
   styleUrls: ['./my-payments.component.scss']
 })
 export class MyPaymentsComponent implements OnInit {
-  payments: Payment[];
-  paymentTypes: PaymentType[];
+  payments: StripePayment[];
   paymentsTable: ExtendedTable;
 
 
@@ -22,29 +20,26 @@ export class MyPaymentsComponent implements OnInit {
 
   ngOnInit() {
     forkJoin([
-      this.paymentsService.getPaymentTypes(),
-      this.paymentsService.getActiveUserPaymentsFromActiveOrganisation(),
+      this.paymentsService.getActiveUserStripePaymentsFromActiveOrganisation(),
       ]
-    ).subscribe(([paymentTypesData, paymentsData]) => {
-      this.paymentTypes = paymentTypesData;
+    ).subscribe(([paymentsData]) => {
       this.payments = paymentsData;
-      for (const payment of this.payments) {
-        payment.type = this.paymentTypes.find(x => x.id === payment.typeId);
-      }
       this.initTable();
     });
   }
 
   initTable() {
     const headers: string[] = [
-      'Typ płatności',
-      'Data',
+      'Numer rachunku',
+      'Metoda płatności',
+      'Data płatności',
       'Kwota',
+      'Status',
       ''
     ];
     const filters: string[] = [
-      'Typ płatności',
-      'Data',
+      'Numer rachunku',
+      'Data płatności',
       'Kwota',
     ];
     const rows: any[][] = [];
@@ -53,9 +48,15 @@ export class MyPaymentsComponent implements OnInit {
     for (const payment of this.payments) {
       rows.push([]);
       elementButtons.push([]);
-      rows[rowIndex].push(payment.type.name);
+      rows[rowIndex].push(payment.paymentIntent);
+      rows[rowIndex].push(payment.paymentMethod === 'card' ? 'Karta' : 'Gotówka');
       rows[rowIndex].push(payment.date.toLocaleString());
-      rows[rowIndex].push(payment.value + ' PLN');
+      rows[rowIndex].push(payment.amount + ' ' + payment.currency);
+      if (payment.paid) {
+        rows[rowIndex].push(new TableButton('greenBadge', '', 'Zapłacono', null));
+      } else {
+        rows[rowIndex].push(new TableButton('redBadge', '', 'Niezapłacono', null));
+      }
       rowIndex = rowIndex + 1;
     }
     this.paymentsTable = new ExtendedTable(headers, rows, filters, elementButtons);

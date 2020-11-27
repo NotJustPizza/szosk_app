@@ -9,6 +9,7 @@ import {Payment} from '../../../shared/models/payments/payment';
 import {PaymentType} from '../../../shared/models/payments/payment-type';
 import {PaymentsService} from '../../../shared/services/payments/payments.service';
 import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config';
+import {StripePayment} from "../../../shared/models/payments/stripe-payment";
 
 @Component({
   selector: 'app-payments',
@@ -17,8 +18,7 @@ import { APP_ROUTES, STAFF_PERMISSIONS } from '../../routes-config/routes-config
 })
 export class PaymentsComponent implements OnInit {
   studentUsers: User[];
-  payments: Payment[];
-  paymentTypes: PaymentType[];
+  payments: StripePayment[];
   paymentsTable: ExtendedTable;
 
   STAFF_PERMISSIONS = STAFF_PERMISSIONS;
@@ -30,15 +30,12 @@ export class PaymentsComponent implements OnInit {
   ngOnInit() {
     forkJoin([
         this.usersService.getUsersFromActiveOrganisation(),
-        this.paymentsService.getPaymentTypes(),
-        this.paymentsService.getPaymentsFromActiveOrganisation(),
+        this.paymentsService.getStripePaymentsFromActiveOrganisationWithFilters(),
       ]
-    ).subscribe(([usersData, paymentTypesData, paymentsData]) => {
+    ).subscribe(([usersData, paymentsData]) => {
       this.studentUsers = usersData;
-      this.paymentTypes = paymentTypesData;
       this.payments = paymentsData;
       for (const payment of this.payments) {
-        payment.type = this.paymentTypes.find(x => x.id === payment.typeId);
         payment.student = this.studentUsers.find(x => x.id === payment.studentId);
       }
       this.initTable();
@@ -47,17 +44,21 @@ export class PaymentsComponent implements OnInit {
 
   initTable() {
     const headers: string[] = [
-      'Typ płatności',
+      'Numer rachunku',
+      'Metoda płatności',
       'Kursant',
-      'Data',
+      'Data płatności',
       'Kwota',
-      'Akcje',
+      'Status',
+      '',
     ];
     const filters: string[] = [
-      'Typ płatności',
+      'Numer rachunku',
+      'Data płatności',
       'Kursant',
-      'Data',
-      'Kwota'
+      'Data płatności',
+      'Kwota',
+      'Status'
     ];
     const rows: any[][] = [];
     const elementButtons: TableButton[][] = [];
@@ -65,11 +66,16 @@ export class PaymentsComponent implements OnInit {
     for (const payment of this.payments) {
       rows.push([]);
       elementButtons.push([]);
-      rows[rowIndex].push(payment.type.name);
+      rows[rowIndex].push(payment.paymentIntent);
+      rows[rowIndex].push(payment.paymentMethod === 'card' ? 'Karta' : 'Gotówka');
       rows[rowIndex].push(payment.student.name + ' ' + payment.student.surname);
       rows[rowIndex].push(payment.date.toLocaleString());
-      rows[rowIndex].push(payment.value + ' PLN');
-      elementButtons[rowIndex].push(new TableButton('edit', payment.id, '', this.paymentEdit.bind(this)));
+      rows[rowIndex].push(payment.amount + ' ' + payment.currency);
+      if (payment.paid) {
+        rows[rowIndex].push(new TableButton('greenBadge', '', 'Zapłacono', null));
+      } else {
+        rows[rowIndex].push(new TableButton('redBadge', '', 'Niezapłacono', null));
+      }
       rowIndex = rowIndex + 1;
     }
     this.paymentsTable = new ExtendedTable(headers, rows, filters, elementButtons);

@@ -7,6 +7,7 @@ import {map} from 'rxjs/operators';
 import {UsersService} from '../users/users.service';
 import {Payment} from '../../models/payments/payment';
 import {PaymentType} from '../../models/payments/payment-type';
+import {StripePayment} from "../../models/payments/stripe-payment";
 
 @Injectable({
   providedIn: 'root',
@@ -69,6 +70,21 @@ export class PaymentsService {
         return this.getPaymentTypeFromResponse(paymentTypeResponse);
       })
     );
+  }
+
+  public getStripePaymentsFromActiveOrganisationWithFilters(filters: string = '') {
+    const organisationId = this.authService.getCurrentOrganisation().uuid;
+    const url = `${this.backendUrl}/api/v1/stripe-payments/?organisation=${organisationId}`.concat('&', filters);
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((payments) => {
+        return this.getStripePaymentsFromResponse(payments);
+      })
+    );
+  }
+
+  public getActiveUserStripePaymentsFromActiveOrganisation() {
+    const userId = this.usersService.getActiveUser().value.id;
+    return this.getStripePaymentsFromActiveOrganisationWithFilters(`student=${userId}`);
   }
 
   public createPaymentForActiveOrganisation(payment: Payment) {
@@ -138,4 +154,28 @@ export class PaymentsService {
     };
     return this.requestsService.postRequestAuthenticated(url, body);
   }
+
+  public getStripePaymentResponse(response) {
+    return new StripePayment(
+      response.id,
+      response.paid,
+      Number((response.amount / 100).toFixed(2)),
+      response.currency.toUpperCase(),
+      new Date(response.created * 1000),
+      response.receipt_email,
+      response.payment_method_details.type,
+      response.payment_intent,
+      response.metadata.student
+    );
+  }
+
+  public getStripePaymentsFromResponse(response) {
+    const payments: StripePayment[] = [];
+      for (const payment of response) {
+        payments.push(this.getStripePaymentResponse(payment));
+      }
+      return payments;
+  }
 }
+
+
