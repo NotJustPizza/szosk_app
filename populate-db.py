@@ -73,7 +73,7 @@ for i in range(instructors):
 
 # Create OP with student, employee and instructor profiles
 op_user, _ = v.create_superuser()
-v.create_user_organisation(user=op_user, organisation=first_organisation, is_owner=False)
+v.create_user_organisation(user=op_user, organisation=first_organisation, is_owner=True)
 student = v.create_student(user=op_user)
 for lecture_group in LectureGroup.objects.all():
     v.create_student_lecture_group(student=student, group=lecture_group)
