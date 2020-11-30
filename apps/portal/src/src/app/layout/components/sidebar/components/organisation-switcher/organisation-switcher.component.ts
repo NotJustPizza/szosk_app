@@ -42,6 +42,7 @@ export class OrganisationSwitcherComponent implements OnInit {
   public changeOrganisation(organisation: Organisation) {
     this.authService.saveOrganisation(organisation);
     this.currentOrganisation = organisation;
+    this.authService.initializeActiveUserRoles();
   }
 
   public showNotOwnedOrganisationsModal() {
