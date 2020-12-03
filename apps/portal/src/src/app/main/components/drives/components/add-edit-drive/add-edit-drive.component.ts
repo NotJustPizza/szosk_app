@@ -70,14 +70,10 @@ export class AddEditDriveComponent extends BaseAddPage implements OnInit {
       .subscribe(([studentUsersData, organisationLocationData]) => {
         this.startLocations = [
           { id: 'organisation-location', location: organisationLocationData, locationName: 'Adres ośrodka' },
-          { id: 'current-student-location', location: null, locationName: 'Adres kursanta' },
-          { id: 'previous-student-location', location: null, locationName: 'Adres poprzedniego kursanta' },
           { id: 'other-location', location: null, locationName: 'Inny adres' },
         ];
         this.endLocations = [
           this.startLocations.find(x => x.id === 'organisation-location'),
-          { id: 'current-student-location', location: null, locationName: 'Adres kursanta' },
-          { id: 'previous-student-location', location: null, locationName: 'Adres poprzedniego kursanta' },
           { id: 'other-location', location: null, locationName: 'Inny adres' },
         ];
         this.startLocations = this.startLocations.map((i: any) => {

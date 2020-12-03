@@ -1,8 +1,17 @@
+import requests
+import stripe
 from django.db.models import Q
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+from stripe.error import CardError
+
+from main.settings import STRIPE_API_KEY
 from main.views import GuardedModelViewSet
 from apps.permissions.utils import create_allowed_organisations_subquery, create_owned_organisations_subquery
-from .models import Billing, PaymentType, Payment
-from .serializers import BillingSerializer, PaymentTypeSerializer, PaymentSerializer
+from .models import Billing
+from .serializers import BillingSerializer
 
 
 def get_queryset_helper(obj, perm_codename):
@@ -27,23 +36,54 @@ class BillingViewSet(GuardedModelViewSet):
         return get_queryset_helper(self, 'view_billing')
 
 
-class PaymentTypeViewSet(GuardedModelViewSet):
-    model = PaymentType
-    queryset = PaymentType.objects.none()
-    serializer_class = PaymentTypeSerializer
+class StripePayView(APIView):
+    http_method_names = ['post']
+    permission_classes = [IsAuthenticated]
 
-    def get_queryset(self):
-        if self.request.user.is_superuser:
-            return self.model.objects.all()
-        else:
-            return self.model.objects.filter(is_active=True)
+    def post(self, request):
+        payment_intent_id = request.data.get('payment_intent_id')
+        payment_method_id = request.data.get('payment_method_id')
+        payment_method_data = {'type': 'card', 'card': {'token': payment_method_id}}
+        stripe.api_key = STRIPE_API_KEY
+
+        try:
+            response = stripe.PaymentIntent.confirm(
+                payment_intent_id,
+                payment_method_data=payment_method_data
+            )
+
+            if response.status == 'succeeded':
+                billing = Billing.objects.get(payment_intent_id=payment_intent_id)
+                billing.paid = True
+                billing.save()
+
+            return Response(response)
+
+        except CardError as error:
+            return Response(error.user_message, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-class PaymentViewSet(GuardedModelViewSet):
-    model = Payment
-    queryset = Payment.objects.none()
-    serializer_class = PaymentSerializer
-    filterset_fields = ('type', 'organisation', 'student')
+class StripePaymentsListView(APIView):
+    http_method_names = ['get']
+    permission_classes = [IsAuthenticated]
 
-    def get_queryset(self):
-        return get_queryset_helper(self, 'view_payment')
+    def get(self, request):
+        stripe.api_key = STRIPE_API_KEY
+        charges = []
+        params = self.request.query_params
+
+        for charge in stripe.Charge.list(limit=100).auto_paging_iter():
+            if params is None:
+                charges.append(charge)
+            else:
+                metadata = charge.metadata
+                if metadata:
+                    matches = True
+                    for param in params:
+                        if getattr(metadata, param) != params[param]:
+                            matches = False
+                            break
+                    if matches:
+                        charges.append(charge)
+
+        return Response(charges)

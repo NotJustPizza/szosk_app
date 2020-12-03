@@ -60,20 +60,20 @@
     <div class="form-group">
     <label>Kwota (w zł)</label>
     <input
-      formControlName="billing"
+      formControlName="amount"
       class="form-control"
       placeholder="Kwota (w zł)"
       type="number"
       />
     <app-validation
-    [control]="formControls.billing"
+    [control]="formControls.amount"
     [submit]="submit"
     [requiredMessage]="'Kwota jest wymagana'"
     [minMessage]="
-    'Wartość powinna mieścić się w zakresie 0 - 32767'
+    'Wartość powinna mieścić się w zakresie 2 - 100000'
     "
     [maxMessage]="
-    'Wartość powinna mieścić się w zakresie 0 - 32767'
+    'Wartość powinna mieścić się w zakresie 2 - 100000'
      "
     >
     </app-validation>
@@ -105,6 +105,21 @@
     [requiredMessage]="'Termin płatności jest wymagany'"
     >
     </app-validation>
+  </div>
+    <div class="form-group">
+    <div class="custom-control custom-checkbox">
+      <input
+      formControlName="paid"
+      id="paid"
+      class="custom-control-input"
+      type="checkbox"
+      />
+      <label
+        class="custom-control-label"
+        for="paid"
+        >Zapłacono</label
+        >
+    </div>
   </div>
   <div
     *ngIf="invalidCredentials && responseErrorMessage"

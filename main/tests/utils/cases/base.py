@@ -3,6 +3,7 @@ from django.test import TestCase as DjangoTestCase
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import Permission
 from localflavor.pl.pl_voivodeships import VOIVODESHIP_CHOICES
+from apps.payments.models import Billing
 from apps.permissions.models import EmployeePermission
 from apps.categories.models import Category, OrganisationCategory, InstructorCategory
 from apps.organisations.models import Organisation, UserOrganisation
@@ -24,13 +25,15 @@ class BaseTestCase(DjangoTestCase):
 
     @classmethod
     def _create_model_instance(cls, model_cls, **data):
+        exclude_fields = data.pop('_unvalidated_fields', None)
+
         instance = model_cls(
             **data,
             # Disabled, as we generate it programmatically
             created_by=None
         )
 
-        instance.full_clean()
+        instance.full_clean(exclude=exclude_fields)
         instance.save()
 
         return instance
@@ -302,3 +305,21 @@ class BaseTestCase(DjangoTestCase):
         if organisation is None:
             organisation = cls.create_organisation()
         return cls._create_location(organisation=organisation)
+
+    @classmethod
+    def create_billing(cls, organisation=None, student=None):
+        if organisation is None:
+            organisation = cls.create_organisation()
+        if student is None:
+            student = cls.create_student()
+
+        return cls._create_model_instance(
+            Billing,
+            comment='Billing ' + str(cls.fake.pyint(0, 9999)),
+            organisation=organisation,
+            student=student,
+            amount=cls.fake.pyint(0, 9999),
+            drive_hours=cls.fake.pyint(0, 999),
+            due_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
+            _unvalidated_fields=['payment_intent_id']
+        )

@@ -1,18 +1,19 @@
-import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject } from 'rxjs';
-import { User, Roles } from '../models/user';
-import { HttpClient, HttpResponse } from '@angular/common/http';
-import { map } from 'rxjs/operators';
-import { CookieService } from 'ngx-cookie-service';
-import { Router } from '@angular/router';
-import { SESSION_COOKIE_NAME } from 'src/app/config';
-import { APP_ROUTES } from 'src/app/main/routes-config/routes-config';
-import { PlatformLocation } from '@angular/common';
-import { EmployeeRegisterModel } from '../models/employee-register-model';
-import { OwnerRegisterModel } from '../models/owner-register-model';
-import { StudentRegisterModel } from '../models/student-register-model';
-import { Organisation } from '../models/organisation';
+import {Injectable} from '@angular/core';
+import {BehaviorSubject, forkJoin} from 'rxjs';
+import {Roles, User} from '../models/user';
+import {HttpClient} from '@angular/common/http';
+import {map} from 'rxjs/operators';
+import {CookieService} from 'ngx-cookie-service';
+import {Router} from '@angular/router';
+import {SESSION_COOKIE_NAME} from 'src/app/config';
+import {APP_ROUTES} from 'src/app/main/routes-config/routes-config';
+import {PlatformLocation} from '@angular/common';
+import {EmployeeRegisterModel} from '../models/employee-register-model';
+import {OwnerRegisterModel} from '../models/owner-register-model';
+import {StudentRegisterModel} from '../models/student-register-model';
+import {Organisation} from '../models/organisation';
 import {CalendarService} from '../../shared/services/calendar-service';
+import {OrganisationService} from './organisation.service';
 
 const CURRENT_USER = 'currentUser';
 @Injectable()
@@ -25,7 +26,8 @@ export class AuthService {
     private cookieService: CookieService,
     private router: Router,
     private calendarService: CalendarService,
-    private location: PlatformLocation
+    private location: PlatformLocation,
+    private organisationService: OrganisationService,
   ) {
      this.backendUrl = (this.location as any).location.origin;
      this.currentUser = new BehaviorSubject<User>(this.getCurrentUser());
@@ -116,7 +118,62 @@ export class AuthService {
       .post(`${this.backendUrl}/api/v1/actions/registers/${employeeType}`, params, options);
   }
 
-  public login(username, password, organisation) {
+  public activeUserHasProfile(profileName: string) {
+    const user = this.currentUser.getValue();
+    const options = { headers: {'Authorization': 'Token ' + user.token} };
+    const url = `${this.backendUrl}/api/v1/profiles/${profileName}?user=${user.id}&
+                organisation=${this.getCurrentOrganisation().uuid}`;
+    return this.http.get<any>(url, options).pipe(
+      map((response) => {
+      if (response.length === 1) {
+        return true;
+      }
+      return false;
+      })
+    );
+  }
+
+  public isActiveUserOrganisationDirector() {
+    const user = this.currentUser.getValue();
+    const options = { headers: {'Authorization': 'Token ' + user.token } };
+    const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${this.getCurrentOrganisation().uuid}&
+                user=${user.id}`;
+    return this.http.get<any>(url, options).pipe(
+      map((response) => {
+        return response[0].is_owner;
+      })
+    );
+  }
+
+  public initializeActiveUserRoles() {
+    forkJoin([
+      this.activeUserHasProfile('students'),
+      this.activeUserHasProfile('employees'),
+      this.activeUserHasProfile('instructors'),
+      this.isActiveUserOrganisationDirector()
+      ]
+    ).subscribe(([student, employee, instructor, director]) => {
+    const roles: Roles[] = [];
+      if (student) {
+        roles.push(Roles.Student);
+      }
+      if (employee) {
+        roles.push(Roles.Employee);
+      }
+      if (instructor) {
+        roles.push(Roles.Instructor);
+      }
+      if (director) {
+        roles.push(Roles.Director);
+      }
+      const user = this.currentUser.getValue();
+      user.roles = roles;
+      this.saveUser(user);
+      this.router.navigate([`/${APP_ROUTES.dashboard}`]);
+    });
+  }
+
+  public login(username, password) {
     const options = { headers: { 'Content-Type': 'application/json' } };
     const params = {
       username: username,
@@ -132,13 +189,19 @@ export class AuthService {
             new Date(user.expiry),
             user.token,
             username,
-            user.roles ?? [Roles.Student]
+            []
           );
-          this.saveOrganisation(organisation);
-
-          this.saveUser(currentUser);
-          this.cookieService.set(SESSION_COOKIE_NAME, 'true');
-          return user;
+          forkJoin([
+            this.organisationService.getUserOrganisations(user.user)
+            ]
+          ).subscribe(([organisations]) => {
+            const organisation = organisations[0];
+            this.saveUser(currentUser);
+            this.saveOrganisation(organisation);
+            this.initializeActiveUserRoles();
+            this.cookieService.set(SESSION_COOKIE_NAME, 'true');
+            return user;
+          });
         })
       );
   }

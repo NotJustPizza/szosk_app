@@ -12,7 +12,7 @@ import {UsersService} from '../../../../../shared/services/users/users.service';
 import {Billing} from '../../../../../shared/models/billings/billing';
 import {BillingsService} from '../../../../../shared/services/billings/billings.service';
 import {forkJoin} from 'rxjs';
-import {CalendarService} from "../../../../../shared/services/calendar-service";
+import {CalendarService} from '../../../../../shared/services/calendar-service';
 
 @Component({
   selector: 'app-add-edit-billing',
@@ -76,21 +76,23 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
 
   protected initForm() {
     this.addForm = this.formBuilder.group({
-      name: ['', [Validators.minLength(2), Validators.required]],
+      name: ['', [Validators.minLength(2)]],
       student: ['', Validators.required],
-      billing: ['', [Validators.min(0), Validators.max(32767), Validators.required]],
+      amount: ['', [Validators.min(2), Validators.max(100000), Validators.required]],
       driveHours: ['', [Validators.min(1), Validators.required]],
       dueDate: ['', Validators.required],
+      paid: false,
     });
   }
 
   private populateControls() {
-    this.formControls['name'].setValue(this.editedBilling.name);
+    this.formControls['name'].setValue(this.editedBilling.comment);
     this.formControls['student'].setValue(this.editedBilling.studentId);
     this.formControls['student'].disable();
-    this.formControls['billing'].setValue(this.editedBilling.billing);
+    this.formControls['amount'].setValue(this.editedBilling.amount);
     this.formControls['driveHours'].setValue(this.editedBilling.driveHours);
     this.formControls['dueDate'].setValue(this.calendarService.localDateToISOString(this.editedBilling.dueDate));
+    this.formControls['paid'].setValue(this.editedBilling.paid);
   }
 
   private updateEditedInstance() {
@@ -99,10 +101,12 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
       this.formControls['name'].value,
       this.editedBilling.organisationId,
       this.editedBilling.studentId,
-      this.formControls['billing'].value,
+      this.formControls['amount'].value,
+      this.editedBilling.currency,
       this.formControls['driveHours'].value,
       this.calendarService.ISOtoLocalDate(this.formControls['dueDate'].value),
-      this.editedBilling.paid
+      this.editedBilling.intentId,
+      this.formControls['paid'].value,
     );
   }
 
@@ -132,10 +136,12 @@ export class AddEditBillingComponent extends BaseAddPage implements OnInit {
       this.formControls['name'].value,
       null,
       this.formControls['student'].value,
-      this.formControls['billing'].value,
+      this.formControls['amount'].value,
+      'PLN',
       this.formControls['driveHours'].value,
       this.calendarService.ISOtoLocalDate(this.formControls['dueDate'].value),
-      false
+      null,
+      this.formControls['paid'].value,
     );
       this.billingsService.createBillingForActiveOrganisation(billing).subscribe(billingCreateResponse => {
         this.onCreateSuccess();

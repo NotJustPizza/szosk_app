@@ -50,19 +50,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  private getOrganisation() {
-    const organisation = this.authService.getCurrentOrganisation();
-    if(organisation) {
-      return organisation;
-    }
-
-    if(this.organisations.length) {
-      return this.organisations[0];
-    }
-
-    return null;
-  }
-
   onSubmit() {
     this.submit = true;
 
@@ -70,14 +57,12 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.invalid) {
       return;
     }
-    const organisation = this.getOrganisation();
     this.loading = true;
     this.invalidCredentials = false;
     this.authService
-      .login(this.formControls.pesel.value, this.formControls.password.value, organisation)
+      .login(this.formControls.pesel.value, this.formControls.password.value)
       .subscribe(
         (data) => {
-          this.router.navigate([this.returnUrl]);
         },
         (error) => {
           this.loading = false;

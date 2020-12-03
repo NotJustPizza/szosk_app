@@ -1,23 +1,13 @@
-from abc import ABCMeta
-from django.db.models import Q, QuerySet
 from rest_framework import status
-from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import View, APIView
 from knox.views import LoginView as KnoxLoginView
-from drf_yasg.utils import swagger_auto_schema
-from apps.permissions.utils import create_allowed_organisations_subquery, create_owned_organisations_subquery
-from apps.permissions.mixins import PermissionViewSetMixin
-from apps.students.models import StudentProfile
-from apps.employees.models import EmployeeProfile
-from apps.instructors.models import InstructorProfile
-from . import serializers
-from .filters import UserFilter
-from .utils import swagger_fake_view_queryset_guard
-from .auth import custom_login
-from .models import User, ResetToken
+from drf_yasg2.utils import swagger_auto_schema
+from .. import serializers
+from ..auth import custom_login
+from ..models import User, ResetToken
 
 
 class LoginView(KnoxLoginView):
@@ -139,64 +129,3 @@ class NewPasswordView(APIView):
             {'error': 'Unable to set new password. Try different one.'},
             status.HTTP_400_BAD_REQUEST
         )
-
-
-class GuardedModelViewSet(PermissionViewSetMixin, ModelViewSet, metaclass=ABCMeta):
-    # Disabled trace and options
-    http_method_names = ['get', 'head', 'post', 'put', 'patch', 'delete']
-    # Initial values for profiles
-    student = None
-    employee = None
-    instructor = None
-
-    def initial(self, *args, **kwargs):
-        super().initial(*args, **kwargs)
-
-        # Skip if user is anonymous as he will not have any profiles
-        if self.request.user.is_anonymous:
-            return
-
-        try:
-            self.student = self.request.user.student
-        except StudentProfile.DoesNotExist:
-            pass
-
-        try:
-            self.employee = self.request.user.employee
-            try:
-                self.instructor = self.request.user.employee.instructor
-            except InstructorProfile.DoesNotExist:
-                pass
-        except EmployeeProfile.DoesNotExist:
-            pass
-
-
-class UserViewSet(GuardedModelViewSet):
-    model = User
-    queryset = User.objects.none()
-    serializer_class = serializers.UserSerializer
-    filter_class = UserFilter
-
-    @swagger_fake_view_queryset_guard
-    def get_queryset(self) -> QuerySet:
-        if self.request.user.is_superuser:
-            queryset = self.model.objects.all()
-        else:
-            queryset = self.model.objects.filter(
-                Q(id=self.request.user.uuid)
-                | Q(organisation__in=create_allowed_organisations_subquery(self.employee, 'view_user'))
-                | Q(organisation__in=create_owned_organisations_subquery(self.request.user))
-            )
-
-        return queryset.select_related('student', 'employee') \
-                       .prefetch_related('reset_tokens')
-
-
-class UserResetTokenViewSet(GuardedModelViewSet):
-    model = ResetToken
-    queryset = ResetToken.objects.none()
-    serializer_class = serializers.ResetTokenSerializer
-
-    @swagger_fake_view_queryset_guard
-    def get_queryset(self) -> QuerySet:
-        return self.model.objects.filter(user=self.kwargs['user_pk'])

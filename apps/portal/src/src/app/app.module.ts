@@ -13,6 +13,7 @@ import { TokenInterceptor } from './auth/helpers/token.interceptor';
 import { CookieService } from 'ngx-cookie-service';
 import { BrowserModule } from '@angular/platform-browser';
 import { AuthModule } from './auth/auth.module';
+import {StripeModule} from 'stripe-angular';
 
 @NgModule({
   imports: [
@@ -26,7 +27,8 @@ import { AuthModule } from './auth/auth.module';
     LayoutModule,
     ReactiveFormsModule,
     RouterModule,
-    AuthModule
+    AuthModule,
+    StripeModule.forRoot('pk_test_TYooMQauvdEDq54NiTphI7jx')
   ],
   declarations: [
     AppComponent

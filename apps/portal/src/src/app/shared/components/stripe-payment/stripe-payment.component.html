@@ -1,0 +1,29 @@
+<div class="modal-header">
+  <h5 class="modal-title">Płatność za {{billing.comment}}</h5>
+  <button
+    type="button"
+    class="close"
+    aria-label="Close"
+    [disabled]="buttonsDisabled"
+    (click)="activeModal.dismiss()">
+  <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <stripe-card
+    #stripeCard
+    (catch) = "onStripeError($event)"
+    [(invalid)] = "invalidError"
+    (cardMounted) = "cardReady = true"
+    (tokenChange) = "setStripeToken($event)"
+    (sourceChange) = "setStripeSource($event)"
+    [hidden]="buttonsDisabled"
+  ></stripe-card>
+  <div class="stripe-logo"></div>
+  <div *ngIf="invalidError" style="color:red">{{ invalidError.message }}</div>
+  <div class="spinner" [hidden]="!buttonsDisabled"></div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-primary" type="button" (click)="stripeCard.createToken()"
+    [disabled]="buttonsDisabled">Zapłać {{billing.amount}} {{billing.currency}}</button>
+</div>
