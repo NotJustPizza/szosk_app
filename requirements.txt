@@ -1,33 +1,33 @@
-pip==20.2.4
+pip==20.3.1
 lazy-import==0.2.2
 gunicorn==20.0.4
-uvicorn==0.12.2
-requests==2.24.0
+uvicorn==0.12.3
+requests==2.25.0
 python-dateutil==2.8.1
 rules==2.2
 holidays==0.10.3
 # Compatible with django-stubs 1.6.0
 mypy==0.790
 coverage==5.3
-Faker==4.14.0
+Faker==5.0.0
 faker-e164==0.1.0
-faker-vehicle==0.1.3
-phonenumbers==8.12.12
+faker-vehicle==0.2.0
+phonenumbers==8.12.13
 testfixtures==6.15.0
-stripe==2.55.0
-Django==3.1.3
+stripe==2.55.1
+Django==3.1.4
 django-querycount==0.7.0
 django-filter==2.4.0
 django-environ==0.4.5
 django-stubs==1.7.0
 django-countries==6.1.3
 django-phonenumber-field==5.0.0
-django-currentuser==0.5.1
-djangorestframework==3.12.1
+django-currentuser==0.5.2
+djangorestframework==3.12.2
 djangorestframework-filters==1.0.0.dev0
 djangorestframework-stubs==1.3.0
 django-rest-knox==4.1.0
-drf-nested-routers==0.92.1
+drf-nested-routers==0.92.5
 # drf-yasg seems to be abandoned, moved to fork
 # It has important update for compability with newest drf
 # https://github.com/axnsan12/drf-yasg/issues/641
