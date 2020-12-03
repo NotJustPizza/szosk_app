@@ -23,6 +23,7 @@ django-stubs==1.7.0
 django-countries==6.1.3
 django-phonenumber-field==5.0.0
 django-currentuser==0.5.2
+django-localflavor==2.1.0
 djangorestframework==3.12.2
 djangorestframework-filters==1.0.0.dev0
 djangorestframework-stubs==1.3.0
@@ -33,6 +34,5 @@ drf-nested-routers==0.92.5
 # https://github.com/axnsan12/drf-yasg/issues/641
 drf-yasg2==1.19.4
 drf-yasg-stubs==0.1.2
-localflavor==1.8
 # Direct source files
 git+git://github.com/notjustpizza/django-field-permissions@master#egg=field_permissions
