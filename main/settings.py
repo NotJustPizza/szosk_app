@@ -162,19 +162,15 @@ CACHES = {
     }
 }
 
-# Settings for CEPIK integration
-CEPIK = {
-    'request': {
-        'url': 'https://api.cepik.gov.pl',
-        'timeout': 5
-    },
-    'cache': {
-        'timeouts': {
-            'voivodeship': timedelta(hours=2).seconds,
-            'car': timedelta(minutes=5).seconds
-        }
-    }
-}
+# Mailing
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = env('EMAIL_HOST', 'localhost')
+EMAIL_PORT = env('EMAIL_PORT', 587)
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', 'admin')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
+EMAIL_ADMIN_FROM = env('EMAIL_ADMIN_FROM')
+EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
+EMAIL_USE_SSL = env.bool('EMAIL_USE_SSL', default=False)
 
 
 # Logger
