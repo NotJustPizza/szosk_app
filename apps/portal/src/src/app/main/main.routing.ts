@@ -23,6 +23,7 @@ import {MyBillingsComponent} from './components/my-billings/my-billings.componen
 import {MyPaymentsComponent} from './components/my-payments/my-payments.component';
 import {AddEditBillingComponent} from './components/billings/components/add-edit-billing/add-edit-billing.component';
 import {AddEditPaymentComponent} from './components/payments/add-edit-payment/add-edit-payment.component';
+import { MessagesComponent } from './components/messages/messages.component';
 
 export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.dashboard}`,    component: DashboardComponent },
@@ -36,6 +37,7 @@ export const MainRoutes: Routes = [
   { path: `${APP_ROUTES.addEmployee}`,   component: AddEditEmployeeComponent },
   { path: `${APP_ROUTES.editEmployee}/:id`,   component: AddEditEmployeeComponent },
   { path: APP_ROUTES.vehicles,     component: VehiclesComponent },
+  { path: `${APP_ROUTES.messages}`,   component: MessagesComponent },
   { path: APP_ROUTES.addVehicle,     component: AddEditVehicleComponent },
   { path: `${APP_ROUTES.editVehicle}/:id`,     component: AddEditVehicleComponent },
   { path: APP_ROUTES.drives,       component: DrivesComponent },

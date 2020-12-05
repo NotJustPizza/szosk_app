@@ -86,5 +86,10 @@ export class NavigationService {
       icon: 'fa fa-book text-orange',
       path: `/${APP_ROUTES.studentsGroups}`,
     },
+    {
+      title: 'Wiadomości',
+      icon: 'fa fa-car text-purple',
+      path: `/${APP_ROUTES.messages}`,
+    },
   ];
 }

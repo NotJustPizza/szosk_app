@@ -35,6 +35,9 @@ import {MyBillingsComponent} from './components/my-billings/my-billings.componen
 import {MyPaymentsComponent} from './components/my-payments/my-payments.component';
 import {AddEditBillingComponent} from './components/billings/components/add-edit-billing/add-edit-billing.component';
 import {AddEditPaymentComponent} from './components/payments/add-edit-payment/add-edit-payment.component';
+import { MessagesComponent } from './components/messages/messages.component';
+import { CreateNewMessageComponent } from './components/messages/components/create-new-message/create-new-message.component';
+import { MessageConversationComponent } from './components/messages/components/message-conversation/message-conversation.component';
 
 @NgModule({
     imports: [
@@ -68,6 +71,7 @@ import {AddEditPaymentComponent} from './components/payments/add-edit-payment/ad
     PaymentsComponent,
     MyPaymentsComponent,
     VehiclesComponent,
+    MessagesComponent,
     AddEditVehicleComponent,
     DriveListComponent,
     DriveRequestPreviewComponent,
@@ -75,7 +79,9 @@ import {AddEditPaymentComponent} from './components/payments/add-edit-payment/ad
     StudentsGroupsComponent,
     AddEditGroupComponent,
     PresenceComponent,
-    AddEditLectureComponent
+    AddEditLectureComponent,
+    CreateNewMessageComponent,
+    MessageConversationComponent
   ],
 })
 export class MainModule { }
