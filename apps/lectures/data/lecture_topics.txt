@@ -1,3 +1,161 @@
-A|Test abc
-B|Test2 def
-C|Test3 ghi
+A|Budowa, obsługa i eksploatacja motocykla
+A|Ogólne zasady poruszania się motocyklem po drodze: zachowanie ostrożności i właściwej postawy w stosunku do innych uczestników ruchu drogowego
+A|Zasady zachowania bezpiecznych odległości między pojazdami
+A|Środki wpływające na percepcję i szybkość reakcji (alkohol, narkotyki, leki), wpływ zmęczenia i stanu emocjonalnego na zachowanie motocyklisty
+A|Ocena warunków na drodze - warunki atmosferyczne, widoczność, nawierzchnia, bezpieczna jazda motocyklem w różnych warunkach
+A|Bezpieczne przewożenie pasażera i /lub bagażu na motocyklu
+A|Środki ochronne dla motocyklisty - kask, rękawice, obuwie, ubiór
+A|Widoczność kierowców motocykli przez innych użytkowników drogi
+A|Znaki drogowe
+A|Ruszanie, włączanie się do ruchu, zatrzymanie, postój
+A|Manewry (wyprzedzanie, omijanie, wymijanie, zmiana pasa ruchu)
+A|Miejsca niebezpieczne dla motocyklistów - przejazdy kolejowe, tory tramwajowe na drodze, studzienki
+A|Skrzyżowania, ronda, ruch kierowany
+A|Używanie świateł pojazdu
+A|Dokumentacja pojazdu, kontrola drogowa
+A|Udzielanie pierwszej pomocy
+A|Zasady postępowania w razie uczestniczenia w wypadku lub kolizji drogowej
+A|Błędy najczęściej popełniane przez motocyklistów
+A|Przygotowanie do egzaminu teoretycznego
+A|Budowa i obsługa motocykla
+A|Przygotowanie do jazdy
+A|Ruszanie, zatrzymanie, utrzymywanie równowagi na motocyklu
+A|Zmiana biegów
+A|Doskonalenie umiejętności prowadzenia motocykla (przy użyciu jednej ręki, na stojąco, na nierównym podłożu, etc.)
+A|Skręcanie, slalom, kółka, ósemki, hamowanie awaryjne
+A|Jazda w terenie (off-road)
+A|Doskonalenie umiejętności utrzymywania równowagi (jazda bez trzymania, ciasny slalom, przeszkody na drodze)
+A|Jazda w ruchu ulicznym
+A|Jazda sportowa
+A|Plac manewrowy - przygotowanie do egzaminu
+A|Trasa egzaminacyjna - przygotowanie do egzaminu
+A|Egzamin wewnętrzny
+B|Budowa, obsługa i eksploatacja samochodu osobowego
+B|Ogólne zasady poruszania się samochodem po drodze: zachowanie ostrożności i właściwej postawy w stosunku do innych uczestników ruchu drogowego
+B|Zasady zachowania bezpiecznych odległości między pojazdami
+B|Środki wpływające na percepcję i szybkość reakcji (alkohol, narkotyki, leki), wpływ zmęczenia i stanu emocjonalnego na zachowanie kierowcy
+B|Ocena warunków na drodze - warunki atmosferyczne, widoczność, nawierzchnia, bezpieczna jazda samochodem w różnych warunkach
+B|Bezpieczne przewożenie pasażerów dorosłych i dzieci
+B|Znaki drogowe
+B|Ruszanie, włączanie się do ruchu, zatrzymanie, postój
+B|Manewry (wyprzedzanie, omijanie, wymijanie, zmiana pasa ruchu)
+B|Skrzyżowania, ronda, ruch kierowany
+B|Używanie świateł pojazdu
+B|Dokumentacja pojazdu, kontrola drogowa
+B|Udzielanie pierwszej pomocy
+B|Zasady postępowania w razie uczestniczenia w wypadku lub kolizji drogowej
+B|Błędy najczęściej popełniane przez kierowców
+B|Przygotowanie do egzaminu teoretycznego
+B|Budowa i obsługa samochodu
+B|Przygotowanie do jazdy, ruszanie, zatrzymanie, zmiana biegów
+B|Zmiana kierunku jazdy, cofanie
+B|Obsługa świateł
+B|Plac manewrowy - ćwiczenie umiejętności manewrowania pojazdem
+B|Jazda w terenie (dostosowanie prędkości do warunków na drodze, hamowanie awaryjne, bieg 5 i 6)
+B|Jazda w ruchu ulicznym (pasy ruchu, skrzyżowania, ronda, obserwowanie i przewidywanie działań innych uczestników ruchu)
+B|Manewry w ruchu ulicznym (wyprzedzanie, omijanie, wymijanie, parkowanie)
+B|Jazda sportowa (wychodzenie z poślizgu, ostre wchodzenie w zakręty)
+B|Jazda z nawigacją
+B|Stacja benzynowa (tankowanie benzyny, oleju napędowego, gazu)
+B|Stacja kontroli pojazdów
+B|Czynności kontrolne na drodze
+B|Awaria na drodze (diagnostyka, zmiana koła, uzupełnienie płynów eksploatacyjnych)
+B|Plac manewrowy - przygotowanie do egzaminu
+B|Trasy egzaminacyjne - przygotowanie do egzaminu
+B|Egzamin wewnętrzny
+BE|Zasady i ograniczenia dotyczące uprawnień wynikających z posiadania prawa jazdy kategorii B oraz prawa jazdy kategorii B+E
+BE|Pojazd samochodowy z przyczepą - zasady poruszania się po drodze
+BE|Przewożenie towarów - załadunek, rozmieszczenie, mocowanie ładunku
+BE|Ruszanie, włączanie się do ruchu, zatrzymanie, postój
+BE|Manewrowanie pojazdem z przyczepą
+BE|Hamowanie awaryjne
+BE|Szczególne znaki, ograniczenia i nakazy dotyczące pojazdów z przyczepą
+BE|okumentacja pojazdu i przyczepy, kontrola drogowa
+BE|Błędy najczęściej popełniane podczas jazdy z przyczepą
+BE|Przygotowanie przyczepy do jazdy
+BE|Sprzęganie i rozprzęganie pojazdu z przyczepą
+BE|Obsługa świateł
+BE|Manewrowanie pojazdem z przyczepą
+BE|Plac manewrowy - ćwiczenie umiejętności manewrowania pojazdem
+BE|Jazda w terenie (dostosowanie prędkości do warunków na drodze, hamowanie awaryjne, zachowanie bezpiecznych odległości)
+BE|Jazda w ruchu ulicznym, manewrowanie, parkowanie
+BE|Czynności kontrolne na drodze
+BE|Plac manewrowy - przygotowanie do egzaminu
+BE|Trasy egzaminacyjne - przygotowanie do egzaminu
+BE|Egzamin wewnętrzny
+C|Budowa, obsługa i eksploatacja samochodu ciężarowego
+C|Zasady poruszania się po drodze samochodem ciężarowym: zachowanie ostrożności i właściwej postawy w stosunku do innych uczestników ruchu drogowego, zasady zachowania bezpiecznych odległości między pojazdami
+C|Środki wpływające na percepcję i szybkość reakcji (alkohol, narkotyki, leki), wpływ zmęczenia i stanu emocjonalnego na zachowanie kierowcy
+C|Ocena warunków na drodze - warunki atmosferyczne, widoczność, nawierzchnia, bezpieczna jazda samochodem w różnych warunkach
+C|Przewożenie towarów - załadunek, rozmieszczenie, mocowanie ładunku
+C|Manewrowanie sam.ciężarowym w ruchu miejskim
+C|Szczególne znaki, ograniczenia i nakazy dotyczące samochodów ciężarowych
+C|Planowanie trasy przejazdu
+C|Czas pracy kierowcy, karta kierowcy, tachograf
+C|Dokumentacja pojazdu, kontrola drogowa
+C|Ekonomia jazdy
+C|Błędy najczęściej popełniane przez kierowców samochodów ciężarowych
+C|Przygotowanie do egzaminu teoretycznego
+C|Przygotowanie samochodu ciężarowego do jazdy
+C|Mocowanie i zabezpieczenie ładunku
+C|Ruszanie, obsługa biegów, hamowanie
+C|Manewrowanie samochodem ciężarowym
+C|Plac manewrowy - ćwiczenie umiejętności manewrowania pojazdem
+C|Jazda w terenie (dostosowanie prędkości do warunków na drodze, hamowanie awaryjne, zachowanie bezpiecznych odległości)
+C|Jazda w ruchu ulicznym, manewrowanie, parkowanie
+C|Czynności kontrolne na drodze
+C|Plac manewrowy - przygotowanie do egzaminu
+C|Trasy egzaminacyjne - przygotowanie do egzaminu
+C|Egzamin wewnętrzny
+CE|Obsługa i eksploatacja samochodu ciężarowego z przyczepą lub naczepą
+CE|Zasady poruszania się po drodze samochodem ciężarowym o dopuszczalnej masie całkowitej powyżej 7,5 t: zachowanie ostrożności i właściwej postawy w stosunku do innych uczestników ruchu drogowego, zasady zachowania bezpiecznych odległości między pojazdami
+CE|Środki wpływające na percepcję i szybkość reakcji (alkohol, narkotyki, leki), wpływ zmęczenia i stanu emocjonalnego na zachowanie kierowcy
+CE|Ocena warunków na drodze - warunki atmosferyczne, widoczność, nawierzchnia, bezpieczna jazda samochodem w różnych warunkach
+CE|Przewożenie towarów - załadunek, rozmieszczenie, mocowanie ładunku
+CE|Manewrowanie samochodem z naczepą lub przyczepą ciężarowym w ruchu miejskim
+CE|Szczególne znaki, ograniczenia i nakazy dotyczące samochodów ciężarowych
+CE|Planowanie trasy przejazdu
+CE|Czas pracy kierowcy, karta kierowcy, tachograf
+CE|Dokumentacja pojazdu, kontrola drogowa
+CE|Transport na trasach międzynarodowych - dokumentacja, trasy, czas pracy
+CE|Ekonomia jazdy
+CE|Błędy najczęściej popełniane przez kierowców samochodów ciężarowych
+CE|Przygotowanie do egzaminu teoretycznego
+CE|Przygotowanie samochodu ciężarowego do jazdy
+CE|Sprzęganie i rozprzęganie przyczepy
+CE|Mocowanie i zabezpieczenie ładunku
+CE|Ruszanie, obsługa biegów, hamowanie
+CE|Manewrowanie samochodem ciężarowym
+CE|Plac manewrowy - ćwiczenie umiejętności manewrowania pojazdem
+CE|Jazda w terenie (dostosowanie prędkości do warunków na drodze, hamowanie awaryjne, zachowanie bezpiecznych odległości)
+CE|Jazda w ruchu ulicznym, manewrowanie, parkowanie
+CE|Czynności kontrolne na drodze
+CE|Plac manewrowy - przygotowanie do egzaminu
+CE|Trasy egzaminacyjne - przygotowanie do egzaminu
+CE|Egzamin wewnętrzny
+D|Budowa, obsługa i eksploatacja autobusu
+D|Zasady poruszania się po drodze autobusem: zachowanie ostrożności i właściwej postawy w stosunku do innych uczestników ruchu drogowego, zasady zachowania bezpiecznych odległości między pojazdami
+D|Środki wpływające na percepcję i szybkość reakcji (alkohol, narkotyki, leki), wpływ zmęczenia i stanu emocjonalnego na zachowanie kierowcy
+D|Ocena warunków na drodze - warunki atmosferyczne, widoczność, nawierzchnia, bezpieczna jazda autobusem w różnych warunkach
+D|Transport osób na trasach krajowych i międzynarodowych
+D|anewrowanie autobusem w ruchu miejskim
+D|zczególne znaki, ograniczenia i nakazy dotyczące autobusów
+D|Planowanie trasy przejazdu
+D|Czas pracy kierowcy, karta kierowcy, tachograf
+D|Dokumentacja pojazdu, kontrola drogowa
+D|Ekonomia jazdy
+D|Błędy najczęściej popełniane przez kierowców autobusów
+D|Przygotowanie do egzaminu teoretycznego
+D|Przygotowanie autobusu do jazdy - czynności kontrolne
+D|Ruszanie, obsługa biegów, bezpieczne hamowanie
+D|Manewrowanie autobusem
+D|Cofanie
+D|Plac manewrowy - ćwiczenie umiejętności manewrowania pojazdem
+D|Jazda w terenie (dostosowanie prędkości do warunków na drodze, hamowanie awaryjne, zachowanie bezpiecznych odległości)
+D|Jazda w ruchu miejskim, manewrowanie, zatrzymanie, parkowanie
+D|Manewrowanie autobusem przegubowym - plac manewrowy
+D|Kierowanie autobusem przegubowym w ruchu ulicznym
+D|Czynności kontrolne na drodze
+D|Plac manewrowy - przygotowanie do egzaminu
+D|Trasy egzaminacyjne - przygotowanie do egzaminu
+D|Egzamin wewnętrzny

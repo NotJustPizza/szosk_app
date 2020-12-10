@@ -27,7 +27,7 @@ class LectureAttendance(BaseModel):
 
 
 class LectureTopic(BaseModel):
-    name = models.CharField(max_length=255, unique=True)
+    name = models.CharField(max_length=255)
     category = models.ForeignKey(Category, models.PROTECT)
     is_active = models.BooleanField(default=True)
 
