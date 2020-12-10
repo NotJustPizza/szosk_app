@@ -1,8 +1,10 @@
 from dateutil import tz
 from rest_framework import status
+
+from apps.lectures.utils import populate_lecture_topics
 from main.settings import TIME_ZONE
 from main.tests.utils.cases import ViewSetTestCase
-from apps.lectures.models import Lecture, LectureAttendance
+from apps.lectures.models import Lecture, LectureAttendance, LectureTopic
 
 
 # TODO: Add Trailers to tests
@@ -97,3 +99,32 @@ class LectureViewSetTestCase(ViewSetTestCase):
 
     def test_list_lectures_as_student(self):
         self.test_list_lectures(auth_user=self.student.user)
+
+
+class LectureTopicViewSetTestCase(ViewSetTestCase):
+    def setUp(self):
+        super().setUp()
+        self.superuser, _ = self.create_superuser()
+        self.category = self.create_category()
+
+    def test_create_lecture_topic(self):
+        self.post_request_with_object_asserts(
+            f'/api/v1/lecture-topics/',
+            LectureTopic,
+            data={
+                'name': self.fake.text(max_nb_chars=20),
+                'category': self.category.uuid
+            },
+            auth_user=self.superuser
+        )
+
+    def test_list_lecture_topics(self):
+        resp = self.get_request(f'/api/v1/lecture-topics/', auth_user=self.superuser)
+        self.assertEqual(len(resp.data), 0)
+
+        # Populate topics from file
+        populate_lecture_topics()
+
+        resp = self.get_request(f'/api/v1/lecture-topics/', auth_user=self.superuser)
+        self.assertStatusEqual(resp, status.HTTP_200_OK)
+        self.assertGreater(len(resp.data), 0)

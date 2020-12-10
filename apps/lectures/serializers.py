@@ -1,10 +1,11 @@
-from django.db import transaction
+from django.db import transaction, models
 from rest_framework import serializers
 from main.serializers import BaseModelSerializer
 from apps.groups.models import LectureGroup
 from apps.students.models import StudentProfile
 from apps.instructors.models import InstructorProfile
-from .models import Lecture
+from .models import Lecture, LectureTopic
+from ..categories.models import Category
 
 
 class LectureSerializer(BaseModelSerializer):
@@ -42,4 +43,17 @@ class LectureSerializer(BaseModelSerializer):
             'start_date',
             'end_date',
             'is_finalized'
+        ]
+
+
+class LectureTopicSerializer(BaseModelSerializer):
+    name = models.CharField(max_length=4, unique=True)
+    category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all())
+
+    class Meta:
+        model = LectureTopic
+        fields = [
+            'uuid',
+            'name',
+            'category',
         ]

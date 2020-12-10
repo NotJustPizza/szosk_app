@@ -13,6 +13,7 @@ from apps.groups.models import LectureGroup
 from apps.categories.models import Category
 from apps.organisations.models import Organisation
 from apps.students.models import StudentProfile
+from apps.lectures.utils import populate_lecture_topics
 
 students = 4
 instructors = 3
@@ -25,6 +26,9 @@ categories_per_organisation = 8
 categories_per_instructor = 2
 
 v = ViewSetTestCase()
+
+# Populate lecture topics from file
+populate_lecture_topics()
 
 for i in range(global_categories):
     v.create_category()

@@ -26,6 +26,12 @@ class LectureAttendance(BaseModel):
         db_table = "lectures_lecture_attendance"
 
 
+class LectureTopic(BaseModel):
+    name = models.CharField(max_length=255, unique=True)
+    category = models.ForeignKey(Category, models.PROTECT)
+    is_active = models.BooleanField(default=True)
+
+
 class PrivateLecture(BaseModel):
     name = models.CharField(max_length=255, unique=True)
     organisation = models.ForeignKey(Organisation, models.CASCADE)

@@ -1,5 +1,5 @@
 from rest_framework_filters import FilterSet, filters
-from .models import Lecture
+from .models import Lecture, LectureTopic
 
 
 class LectureFilter(FilterSet):
@@ -12,3 +12,12 @@ class LectureFilter(FilterSet):
             'instructor': ['exact', 'in'],
             'attendants': ['exact', 'in']
         }
+
+
+class LectureTopicFilter(FilterSet):
+
+    class Meta:
+        model = LectureTopic
+        fields = (
+            'category',
+        )
