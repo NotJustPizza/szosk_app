@@ -136,8 +136,7 @@ export class AuthService {
   public isActiveUserOrganisationDirector() {
     const user = this.currentUser.getValue();
     const options = { headers: {'Authorization': 'Token ' + user.token } };
-    const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${this.getCurrentOrganisation().uuid}&
-                user=${user.id}`;
+    const url = `${this.backendUrl}/api/v1/user-organisations/?organisation=${this.getCurrentOrganisation().uuid}&user=${user.id}`;
     return this.http.get<any>(url, options).pipe(
       map((response) => {
         return response[0].is_owner;
