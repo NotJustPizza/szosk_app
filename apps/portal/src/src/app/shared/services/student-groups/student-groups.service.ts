@@ -4,6 +4,7 @@ import {PlatformLocation} from '@angular/common';
 import {RequestsService} from '../requests/requests.service';
 import {LectureGroup} from "../../models/student-groups/lecture-group";
 import {UsersService} from "../users/users.service";
+import {map} from "rxjs/operators";
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +25,26 @@ export class StudentGroupsService {
     const userId = this.usersService.getActiveUser().value.id;
     const url = `${this.backendUrl}/api/v1/lecture-groups?organisation=${organisationId}&student=${userId}`;
     return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getLectureGroupsFromActiveOrganisation() {
+    const organisationId = this.usersService.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/lecture-groups?organisation=${organisationId}`;
+    return this.requestsService.getRequestAuthenticated(url).pipe(
+      map((response) => {
+        return this.getLectureGroupsFromResponse(response);
+      })
+    );
+  }
+
+  public joinLectureGroup(lectureGroupId) {
+    const organisationId = this.usersService.getActiveOrganisation();
+    const url = `${this.backendUrl}/api/v1/join-lecture-group/`;
+    const body = {
+      lecture_group_id: lectureGroupId,
+      organisation_id: organisationId,
+    };
+    return this.requestsService.postRequestAuthenticated(url, body);
   }
 
   public getLectureGroupsFromResponse(response) {

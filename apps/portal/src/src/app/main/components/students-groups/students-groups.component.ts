@@ -17,6 +17,7 @@ import { Group } from './models/group';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PreviewComponent } from './components/preview/preview.component';
 import { Router } from '@angular/router';
+import {StudentGroupsService} from "../../../shared/services/student-groups/student-groups.service";
 
 @Component({
   selector: 'app-students-groups',
@@ -37,6 +38,7 @@ export class StudentsGroupsComponent implements OnInit {
 
   constructor(
     private groupService: GroupsService,
+    private studentGroupsService: StudentGroupsService,
     private studentsService: StudentsService,
     private alertService: AlertService,
     private authService: AuthService,
