@@ -46,11 +46,11 @@ export class NavigationService {
       icon: 'ni-single-02 text-indigo',
       path: `/${APP_ROUTES.employees}`,
     },
-    {
-      title: 'Pojazdy',
-      icon: 'fa fa-car text-purple',
-      path: `/${APP_ROUTES.vehicles}`,
-    },
+    // {
+    //   title: 'Pojazdy',
+    //   icon: 'fa fa-car text-purple',
+    //   path: `/${APP_ROUTES.vehicles}`,
+    // },
     {
       title: 'Jazdy',
       icon: 'fa fa-road text-gray',
