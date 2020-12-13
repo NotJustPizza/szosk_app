@@ -3,6 +3,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
 import { Group, PAYMENT_TYPES, CONDUCTING_WAYS } from '../../models/group';
+import {OrganisationsService} from "../../../../../shared/services/organisations/organisations.service";
 
 @Component({
   selector: 'app-preview',
@@ -12,13 +13,17 @@ import { Group, PAYMENT_TYPES, CONDUCTING_WAYS } from '../../models/group';
 export class PreviewComponent implements OnInit {
   @Input() group: Group;
   public choosenPaymentType: string;
-  PAYMENT_TYPES = PAYMENT_TYPES;
-  CONDUCTING_WAYS = CONDUCTING_WAYS;
+  amountToPay;
 
-  constructor(public activeModal: NgbActiveModal, private alertService: AlertService) {}
+  constructor(public activeModal: NgbActiveModal,
+              private alertService: AlertService,
+              private organisationsService: OrganisationsService) {}
 
   ngOnInit() {
     this.choosenPaymentType = this.group.paymentTypes[0];
+    this.organisationsService.getActiveOrganisationDetails().subscribe(details => {
+      this.amountToPay = details.defaultBilling;
+    })
   }
 
   public buy() {

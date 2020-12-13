@@ -13,9 +13,10 @@ import {DrivesService} from '../../../../../shared/services/drives/drives.servic
 import {tap} from 'rxjs/operators';
 import {Category} from '../../../../../shared/models/categories/category';
 import {Drive} from '../../../../../shared/models/drives/drive';
-import {LectureGroup} from '../../../../../shared/models/drives/lecture.group';
+import {LectureGroup} from '../../../../../shared/models/student-groups/lecture-group';
 import {UserOrganisation} from '../../../../../shared/models/users/user-organisation-model';
 import {FullCalendarComponent} from '@fullcalendar/angular';
+import {StudentGroupsService} from '../../../../../shared/services/student-groups/student-groups.service';
 
 @Component({
   selector: 'app-drive-list',
@@ -40,6 +41,7 @@ export class DriveListComponent implements OnInit {
 
   constructor(
     private drivesService: DrivesService,
+    private studentGroupsService: StudentGroupsService,
     private authService: AuthService,
     private usersService: UsersService,
     private alertService: AlertService,
@@ -64,7 +66,7 @@ export class DriveListComponent implements OnInit {
       this.initInstructorsUserOrganisations();
       this.initStudentUserOrganisation();
       this.initStudentLectureGroups().subscribe(groups => {
-        this.studentLectureGroups = this.drivesService.getLectureGroupsFromResponse(groups);
+        this.studentLectureGroups = this.studentGroupsService.getLectureGroupsFromResponse(groups);
         this.studentCategories = this.drivesService.getStudentCategoriesFromGroups(this.studentLectureGroups);
         this.instructors = this.drivesService.getInstructorsWithCategories(this.instructors, this.studentCategories);
         this.onLoaded();
@@ -100,7 +102,7 @@ export class DriveListComponent implements OnInit {
   }
 
   initStudentLectureGroups() {
-    return this.drivesService.getActiveUserLectureGroupsFromActiveOrganisation().pipe(tap(data => {}));
+    return this.studentGroupsService.getActiveUserLectureGroupsFromActiveOrganisation().pipe(tap(data => {}));
   }
 
   initInstructors() {

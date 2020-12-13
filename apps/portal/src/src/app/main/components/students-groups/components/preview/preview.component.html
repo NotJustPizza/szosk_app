@@ -12,28 +12,9 @@
 <div class="modal-body">
   <p>Kurs kategorii: {{ group.category }}</p>
   <p>Instruktor: {{ group.instructor }}</p>
-  <p>Terminy spotkań: {{ group.meetingDates }}</p>
-  <p>Sposób prowadzenia zajęć:
-    <span *ngFor="let way of group.conductingWays; let i=index"><span *ngIf="i == 1">, </span>{{CONDUCTING_WAYS[way]}}</span>
-  </p>
   <hr />
-  <h5>Metoda płatności</h5>
-  <div
-    *ngFor="let paymentType of group.paymentTypes; let i = index"
-    class="custom-control custom-radio mb-3"
-  >
-    <input
-      [(ngModel)]="choosenPaymentType"
-      value="{{ paymentType }}"
-      class="custom-control-input"
-      id="{{ 'paymentType' + i }}"
-      type="radio"
-    />
-    <label class="custom-control-label" for="{{ 'paymentType' + i }}">{{
-      PAYMENT_TYPES[paymentType]
-    }}</label>
-  </div>
-  <p>Kwota: {{ group.paymentAmount }}</p>
+  <h5>Do zapłaty</h5>
+  <p>{{ amountToPay }} PLN</p>
 </div>
 <div class="modal-footer">
   <button
