@@ -37,7 +37,7 @@
                             padding-left: 7%;
                           "
                         >
-                          Nazwa
+                          Nazwa grupy (kategoria)
                         </th>
                       </tr>
                     </thead>
@@ -54,9 +54,9 @@
                     data-toggle="collapse"
                     [attr.data-target]="'#groupCollapse' + i"
                   >
-                    <h2 class="mb-0 col-sm-8">
+                    <h2 class="mb-0 col-sm-7">
                       <button class="btn btn-link" type="button">
-                        {{ group.name }}
+                        {{ group.name }} (<span>{{ categoriesService.getCategoryName(group.categoryId, categories) }}</span>)
                       </button>
                     </h2>
                     <div class="col-sm-4 padding-top-10">
@@ -79,19 +79,19 @@
                         placement="top"
                         ngbTooltip="Usuń"
                       ></i>
-                      <button
-                        (click)="openModal(group, $event)"
+                      <button *ngIf="currentUser.canSee(STUDENT_PERMISSIONS) && canJoinGroup(group.id)"
+                        (click)="joinGroup(group.id)"
                         class="btn btn-primary btn-sm"
                         data-toggle="modal"
                       >
                         Zapisz się
                       </button>
-                        <button *ngIf="currentUser.canSee(STAFF_PERMISSIONS)" (click)="manageStudentGroups(group.students)" class="btn btn-primary btn-sm">
+                        <button *ngIf="currentUser.canSee(STAFF_PERMISSIONS)" (click)="manageStudentGroups(group.studentIds)" class="btn btn-primary btn-sm">
                           Zarządzaj zajęciami
                         </button>
                     </div>
                   </div>
-                  <div
+                  <div *ngIf="currentUser.canSee(STAFF_PERMISSIONS) || isGroupMember(group.id)"
                     id="{{ 'groupCollapse' + i }}"
                     [className]="collapseGroups ? 'collapse show' : 'collapse'"
                   >
@@ -100,11 +100,12 @@
                         <div class="col-sm-8">
                           Kursanci:
                           <ng-select
-                            (change)="onChangeStudents(group)"
-                            [(ngModel)]="group.students"
-                            [items]="allStudents"
+                            disabled
+                            [(ngModel)]="group.studentIds"
+                            [items]="studentUsersSelect"
                             [multiple]="true"
-                            bindLabel="name"
+                            bindLabel="fullName"
+                            bindValue="id"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
                             [closeOnSelect]="false"
@@ -119,7 +120,7 @@
                                 [className]="item.color ? 'colorStudent' : ''"
                               >
                                 <span class="ng-value-label">{{
-                                  item.name
+                                  item.fullName
                                 }}</span>
                                 <span
                                   class="ng-value-icon right"

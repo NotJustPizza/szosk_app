@@ -47,6 +47,7 @@ export class RouteConfig {
   roles: Roles[];
 }
 
+export const STUDENT_PERMISSIONS = [Roles.Student];
 export const STAFF_PERMISSIONS = [Roles.Director, Roles.Employee, Roles.Instructor];
 export const ANY_ROLE_PERMISSIONS = [Roles.Director, Roles.Employee, Roles.Instructor, Roles.Student];
 
