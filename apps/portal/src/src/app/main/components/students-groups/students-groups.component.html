@@ -72,6 +72,7 @@
                           ngbTooltip="Edytuj"
                         ></i>
                       </a>
+                      <!--
                       <i
                         *ngIf="currentUser.canSee(STAFF_PERMISSIONS)"
                         (click)="deleteGroup(group.id, $event)"
@@ -79,6 +80,7 @@
                         placement="top"
                         ngbTooltip="Usuń"
                       ></i>
+                      -->
                       <button *ngIf="currentUser.canSee(STUDENT_PERMISSIONS) && canJoinGroup(group.id)"
                         (click)="joinGroup(group.id)"
                         class="btn btn-primary btn-sm"
@@ -86,6 +88,7 @@
                       >
                         Zapisz się
                       </button>
+                      <h4 *ngIf="currentUser.canSee(STUDENT_PERMISSIONS) && hasPendingJoinGroupBilling(group.id)">Dokończ płatność, aby dołączyć</h4>
                         <button *ngIf="currentUser.canSee(STAFF_PERMISSIONS)" (click)="manageStudentGroups(group.studentIds)" class="btn btn-primary btn-sm">
                           Zarządzaj zajęciami
                         </button>

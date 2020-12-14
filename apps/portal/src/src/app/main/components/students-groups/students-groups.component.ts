@@ -70,7 +70,6 @@ export class StudentsGroupsComponent implements OnInit {
       this.studentUsersSelect = students.map((i: any) => { i.fullName = i.name + ' ' + i.surname; return i; });
     });
 
-
     this.studentGroupsService.getLectureGroupsFromActiveOrganisation().subscribe(groups => {
       this.groups = groups;
     });
@@ -193,7 +192,7 @@ export class StudentsGroupsComponent implements OnInit {
   }
 
   private hasPendingJoinGroupBilling(groupId) {
-    return this.activeUserBillings.some(b => b.comment.includes(groupId));
+    return this.activeUserBillings.some(b => b.comment.includes(groupId) && b.paid === false);
   }
 
   private canJoinGroup(groupId) {

@@ -4,13 +4,16 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { autoCloseOptions } from 'src/app/shared/models/alert/alert-options';
-import { StudentsService } from '../../services/students.service';
-import { GroupsService } from '../../services/groups.service';
-import { AddGroup } from '../../models/add-group';
-import { NgSelectStudent } from '../../models/ng-select-student';
 import { BaseAddPage } from 'src/app/shared/components/add-page/base-add-page';
-import { StudentsGroupModel } from '../../models/students-group-model';
-import { Student } from '../../models/student';
+import {UsersService} from '../../../../../shared/services/users/users.service';
+import {Category} from '../../../../../shared/models/categories/category';
+import {LectureGroup} from '../../../../../shared/models/student-groups/lecture-group';
+import {StudentsService} from '../../../students/services/students.services';
+import {StudentGroupsService} from '../../../../../shared/services/student-groups/student-groups.service';
+import {User} from '../../../../../shared/models/users/user-model';
+import {CategoriesService} from '../../../../../shared/services/categories/categories.service';
+import {DrivesService} from '../../../../../shared/services/drives/drives.service';
+import {ApiResponseHandlingService} from "../../../../../shared/services/api-response-handling.service";
 
 @Component({
   selector: 'app-add-edit-group',
@@ -18,8 +21,10 @@ import { Student } from '../../models/student';
   styleUrls: ['add-edit-group.component.scss']
 })
 export class AddEditGroupComponent extends BaseAddPage implements OnInit {
-  public students: NgSelectStudent[];
-  public editedGroup: StudentsGroupModel;
+  public allStudents: User[] = [];
+  public categories: Category[] = [];
+  private studentUsersSelect;
+  public editedGroup: LectureGroup;
 
   paymentTypes: Array<any> = [
     { name: 'Zaliczka i raty', value: 'prepayments-installments', checked: false },
@@ -32,27 +37,43 @@ export class AddEditGroupComponent extends BaseAddPage implements OnInit {
     { name: 'Na miejscu', value: 'on-site', checked: false },
   ];
 
+  public responseErrorMessage = '';
   constructor(
     private formBuilder: FormBuilder,
     private alertService: AlertService,
     private router: Router,
-    private groupsService: GroupsService,
+    private groupsService: StudentGroupsService,
+    private usersService: UsersService,
     private studentsService: StudentsService,
+    private categoriesService: CategoriesService,
+    private drivesService: DrivesService,
+    private apiResponseHandlingService: ApiResponseHandlingService,
     private route: ActivatedRoute
   ) { super(); }
 
   ngOnInit() {
-    this.students = this.studentsService.getAll().map(x => new NgSelectStudent(x));
-    this.initForm();
-    const groupId = +this.route.snapshot.paramMap.get('id');
-    if(groupId) {
-      this.editedGroup = new StudentsGroupModel(this.groupsService.getById(groupId));
+    this.drivesService.getCategoriesFromActiveOrganisation().subscribe((categories) => {
+      this.categories = categories;
+    });
+
+     this.studentsService.getStudents().subscribe(students => {
+      this.allStudents = students;
+      this.studentUsersSelect = students.map((i: any) => { i.fullName = i.name + ' ' + i.surname; return i; });
+    });
+
+    const groupId = this.route.snapshot.paramMap.get('id');
+    if (groupId) {
+      this.groupsService.getLectureGroupById(groupId).subscribe(group => {
+        this.editedGroup = group;
+        this.populateControls();
+      });
     }
+
     this.initForm();
 
     if (this.isEditPage()) {
-      this.initCheckboxValues(this.paymentTypes, this.editedGroup.paymentTypes);
-      this.initCheckboxValues(this.conductingWays, this.editedGroup.conductingWays);
+      // this.initCheckboxValues(this.paymentTypes, this.editedGroup.paymentTypes);
+      // this.initCheckboxValues(this.conductingWays, this.editedGroup.conductingWays);
     }
   }
 
@@ -71,27 +92,32 @@ export class AddEditGroupComponent extends BaseAddPage implements OnInit {
 
   protected initForm() {
     const name = this.editedGroup?.name || '';
-    const students = this.editedGroup?.students || [];
-    const category = this.editedGroup?.category || '';
-    const instructor = this.editedGroup?.instructor || '';
-    const availability =
-      this.editedGroup?.availability === false ? false : true;
-    const conductingWays = this.editedGroup?.conductingWays || [];
-    const meetingDates = this.editedGroup?.meetingDates || '';
-    const paymentAmount = this.editedGroup?.paymentAmount || '';
-    const paymentTypes = this.editedGroup?.paymentTypes || [];
+    const students = this.editedGroup?.studentIds || [];
+    const category = this.editedGroup?.categoryId || '';
+    // const instructor = this.editedGroup?.instructor || '';
+    // const availability = this.editedGroup?.availability === false ? false : true;
+    // const conductingWays = this.editedGroup?.conductingWays || [];
+    // const meetingDates = this.editedGroup?.meetingDates || '';
+    // const paymentAmount = this.editedGroup?.paymentAmount || '';
+    // const paymentTypes = this.editedGroup?.paymentTypes || [];
 
     this.addForm = this.formBuilder.group({
       name: [name, [Validators.required, Validators.minLength(3)]],
       students: [students],
       category: [category, [Validators.required]],
-      instructor: [instructor, Validators.required],
-      availability: [availability],
-      conductingWays: this.formBuilder.array(conductingWays, [Validators.required]),
-      meetingDates: [meetingDates, Validators.required],
-      paymentAmount: [paymentAmount, Validators.required],
-      paymentTypes: this.formBuilder.array(paymentTypes, [Validators.required]),
+      // instructor: [instructor, Validators.required],
+      // availability: [availability],
+      // conductingWays: this.formBuilder.array(conductingWays, [Validators.required]),
+      // meetingDates: [meetingDates, Validators.required],
+      // paymentAmount: [paymentAmount, Validators.required],
+      // paymentTypes: this.formBuilder.array(paymentTypes, [Validators.required]),
     });
+  }
+
+  private populateControls() {
+    this.formControls.name.setValue(this.editedGroup.name);
+    this.formControls.students.setValue(this.editedGroup.studentIds);
+    this.formControls.category.setValue(this.editedGroup.categoryId);
   }
 
   public onCheckboxChange(e, control, controlName) {
@@ -108,47 +134,35 @@ export class AddEditGroupComponent extends BaseAddPage implements OnInit {
   public onSubmit() {
     if (!this.isValidForm()) { return; }
     let result: boolean;
-    const students = this.getStudentsToSave();
-    const group: AddGroup = {
-      name: this.formControls.name.value,
-      students: students.map(x => x.id),
-      conductingWays: this.formControls.conductingWays.value,
-      availability: this.formControls.availability.value,
-      category: this.formControls.category.value,
-      instructor: this.formControls.instructor.value,
-      meetingDates: this.formControls.meetingDates.value,
-      paymentAmount: this.formControls.paymentAmount.value,
-      paymentTypes: this.formControls.paymentTypes.value,
-    };
+    const group = new LectureGroup(this.editedGroup?.id,
+      this.formControls.name.value,
+      this.editedGroup?.organisationId,
+      this.formControls.category.value,
+      this.formControls.students.value,
+      true);
     this.loading = true;
 
     if (this.isEditPage()) {
-      const editedGroup = {
-        id: this.editedGroup.id,
-        ...group,
-        students: students,
-      };
-      result = this.groupsService.edit(editedGroup);
+      this.groupsService.updateLectureGroup(group).subscribe(results => {
+        this.alertService.success('Zapisano grupę', autoCloseOptions);
+        this.router.navigate(['/' + APP_ROUTES.studentsGroups]);
+      }, error => {
+        console.log(error);
+        this.responseErrorMessage = 'Istnieje grupa o tej nazwie i kategorii';
+        this.loading = false;
+      });
     } else {
-      result = this.groupsService.add(group);
-    }
-
-    if (result) {
-      this.alertService.success('Zapisano grupę', autoCloseOptions);
-      this.router.navigate(['/' + APP_ROUTES.studentsGroups]);
-    } else {
-      this.alertService.error('Nie udało się zapisać', autoCloseOptions);
-      this.loading = false;
+      this.groupsService.createLectureGroupForActiveOrganisation(group).subscribe(results => {
+        this.alertService.success('Zapisano grupę', autoCloseOptions);
+        this.router.navigate(['/' + APP_ROUTES.studentsGroups]);
+      }, error => {
+        this.responseErrorMessage = 'Istnieje grupa o tej nazwie i kategorii';
+        this.loading = false;
+      });
     }
   }
 
   getStudentsToSave() {
-    const students: Student[] = [];
-    for(const student of this.formControls.students.value) {
-      const firstAndLastName = student.name.split(' ');
-      students.push(new Student(student.id, firstAndLastName[0], firstAndLastName[1]));
-    }
-
-    return students;
+    return this.formControls.students.value;
    }
 }
