@@ -70,9 +70,6 @@ export class StudentsGroupsComponent implements OnInit {
       this.studentUsersSelect = students.map((i: any) => { i.fullName = i.name + ' ' + i.surname; return i; });
     });
 
-    // this.studentGroupsService.joinLectureGroup('ae86e1b7-d3d3-409b-910c-b9b6e93fda01').subscribe((r) => {
-    //   console.log(r);
-    // });
 
     this.studentGroupsService.getLectureGroupsFromActiveOrganisation().subscribe(groups => {
       this.groups = groups;
@@ -171,8 +168,10 @@ export class StudentsGroupsComponent implements OnInit {
   }
 
   public joinGroup(groupId) {
-    this.alertService.info(' Aby zapisać się na kurs dokonaj płatności w zakładce Moje rachunki', autoCloseOptions);
-    this.router.navigate(['/' + APP_ROUTES.myBillings]);
+    this.studentGroupsService.joinLectureGroup('ae86e1b7-d3d3-409b-910c-b9b6e93fda01').subscribe((r) => {
+      this.alertService.info(' Aby zapisać się na kurs dokonaj płatności w zakładce Moje rachunki', autoCloseOptions);
+      this.router.navigate(['/' + APP_ROUTES.myBillings]);
+    });
   }
 
   public deleteGroup(id: number, e) {
