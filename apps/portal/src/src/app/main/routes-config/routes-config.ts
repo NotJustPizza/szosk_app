@@ -179,7 +179,7 @@ export const ROUTES_PERMISSIONS = [
   },
   {
     route: APP_ROUTES.studentsGroups,
-    name: 'Grupy kursantów',
+    name: 'Kursy',
     roles: ANY_ROLE_PERMISSIONS
   },
   {

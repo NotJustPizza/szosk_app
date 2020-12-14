@@ -82,7 +82,7 @@ export class NavigationService {
       path: `/${APP_ROUTES.myPayments}`,
     },
     {
-      title: 'Grupy kursantów',
+      title: 'Kursy',
       icon: 'fa fa-book text-orange',
       path: `/${APP_ROUTES.studentsGroups}`,
     },
