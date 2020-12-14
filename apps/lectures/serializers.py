@@ -24,7 +24,7 @@ class LectureSerializer(BaseModelSerializer):
         attendants = validated_data.pop('attendants')
         super().update(instance, validated_data)
 
-        instance.attendants.all().delete()
+        instance.attendants.remove(*instance.attendants.all())
         instance.attendants.add(*attendants)
 
         return instance

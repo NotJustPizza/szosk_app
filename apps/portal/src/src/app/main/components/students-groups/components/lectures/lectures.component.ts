@@ -9,6 +9,10 @@ import { User } from '../../../../../auth/models/user';
 import { AuthService } from '../../../../../auth/services/auth.service';
 import {LecturesService} from "../../../../../shared/services/lectures/lectures.service";
 import {Lecture} from "../../../../../shared/models/lectures/lecture";
+import {StudentGroupsService} from "../../../../../shared/services/student-groups/student-groups.service";
+import {LectureGroup} from "../../../../../shared/models/student-groups/lecture-group";
+import {StudentsService} from "../../../students/services/students.services";
+import {User as Student} from "../../../../../shared/models/users/user-model";
 
 @Component({
   selector: 'app-lectures',
@@ -19,13 +23,17 @@ export class LecturesComponent implements OnInit {
   public lecturesTable: Table;
   public showPresenceTab = false;
   public APP_ROUTES = APP_ROUTES;
-  public lectureIdForPresence: number;
+  public lectureForPresence: Lecture;
   public STAFF_PERMISSIONS = STAFF_PERMISSIONS;
   private currentUser: User;
   private lectures: Lecture[] = [];
   private groupId;
+  private group: LectureGroup;
+  public groupStudents = [];
 
   constructor(private lectureService: LecturesService,
+              private studentsService: StudentsService,
+              private studentGroupsService: StudentGroupsService,
               private router: Router,
               private authService: AuthService,
               private route: ActivatedRoute) { }
@@ -33,9 +41,21 @@ export class LecturesComponent implements OnInit {
   ngOnInit() {
     this.groupId = this.route.snapshot.paramMap.get('groupId');
     this.currentUser = this.authService.currentUser.value;
+
+    this.studentGroupsService.getLectureGroupById(this.groupId).subscribe(group => {
+      this.group = group;
+       this.studentsService.getStudents().subscribe(students => {
+         for (const student of students) {
+           if (group.studentIds.some(i => i === student.id)) {
+             this.groupStudents.push({id: student.id, fullName: student.name + ' ' + student.surname});
+           }
+         }
+      });
+    });
+
     this.lectureService.getLectures(this.groupId).subscribe(lectures => {
       this.lectures = lectures;
-    this.initTable();
+      this.initTable();
     });
   }
 
@@ -73,14 +93,15 @@ export class LecturesComponent implements OnInit {
 
   public showPresence(lectureId, event) {
     this.showPresenceTab = !this.showPresenceTab;
+    const lecture = this.lectures.find(l => l.id === lectureId);
 
-    if(lectureId != this.lectureIdForPresence && !this.showPresenceTab) {
-      this.lectureIdForPresence = lectureId;
+    if (lecture !== this.lectureForPresence && !this.showPresenceTab) {
+      this.lectureForPresence = lecture;
       setTimeout( () => { this.showPresenceTab = true; }, 100 );
       return;
     }
 
-    this.lectureIdForPresence = lectureId;
+    this.lectureForPresence = lecture;
     return;
   }
 

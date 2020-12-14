@@ -15,7 +15,7 @@
     </div>
 
     <div *ngIf="showPresenceTab" class="col-sm-3">
-      <app-presence [lectureId]="lectureIdForPresence"></app-presence>
+      <app-presence [groupStudents]="groupStudents" [lecture]="lectureForPresence"></app-presence>
     </div>
   </div>
 </div>

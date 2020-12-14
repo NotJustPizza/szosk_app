@@ -3,12 +3,12 @@ export class Lecture {
   name: string;
   groupId: string;
   instructorId: string;
-  attendantIds: number;
+  attendantIds: string[];
   startDate: Date;
   endDate: Date;
   isFinalized: boolean;
 
-  constructor(id: string, name: string, groupId: string, instructorId: string, attendantIds: number, startDate: Date,
+  constructor(id: string, name: string, groupId: string, instructorId: string, attendantIds: string[], startDate: Date,
               endDate: Date, isFinalized: boolean) {
     this.id = id;
     this.name = name;
