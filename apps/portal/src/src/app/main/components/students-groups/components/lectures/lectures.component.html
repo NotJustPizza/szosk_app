@@ -1,5 +1,5 @@
 <app-page-header
-  [addBtnRedirectPath]="['/' + APP_ROUTES.addLecture]"
+  [addBtnRedirectPath]="getAddLecturePath()"
   [addBtnText]="'Dodaj zajęcia'"
   [addBtnPermissions]="STAFF_PERMISSIONS"
 ></app-page-header>

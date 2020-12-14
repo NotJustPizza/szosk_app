@@ -13,7 +13,7 @@ import {StudentGroupsService} from '../../../../../shared/services/student-group
 import {User} from '../../../../../shared/models/users/user-model';
 import {CategoriesService} from '../../../../../shared/services/categories/categories.service';
 import {DrivesService} from '../../../../../shared/services/drives/drives.service';
-import {ApiResponseHandlingService} from "../../../../../shared/services/api-response-handling.service";
+import {ApiResponseHandlingService} from '../../../../../shared/services/api-response-handling.service';
 
 @Component({
   selector: 'app-add-edit-group',
@@ -147,7 +147,6 @@ export class AddEditGroupComponent extends BaseAddPage implements OnInit {
         this.alertService.success('Zapisano grupę', autoCloseOptions);
         this.router.navigate(['/' + APP_ROUTES.studentsGroups]);
       }, error => {
-        console.log(error);
         this.responseErrorMessage = 'Istnieje grupa o tej nazwie i kategorii';
         this.loading = false;
       });

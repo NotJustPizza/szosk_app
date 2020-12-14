@@ -41,8 +41,8 @@ export class StudentGroupsService {
   public getLectureGroupById(lectureGroupId: string) {
     const url = `${this.backendUrl}/api/v1/lecture-groups/${lectureGroupId}/`;
     return this.requestsService.getRequestAuthenticated(url).pipe(
-      map((billingsResponse) => {
-        return this.getLectureGroupFromResponse(billingsResponse);
+      map((response) => {
+        return this.getLectureGroupFromResponse(response);
       })
     );
   }

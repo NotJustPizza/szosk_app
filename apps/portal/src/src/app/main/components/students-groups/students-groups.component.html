@@ -89,7 +89,7 @@
                         Zapisz się
                       </button>
                       <h4 *ngIf="currentUser.canSee(STUDENT_PERMISSIONS) && hasPendingJoinGroupBilling(group.id)">Dokończ płatność, aby dołączyć</h4>
-                        <button *ngIf="currentUser.canSee(STAFF_PERMISSIONS)" (click)="manageStudentGroups(group.studentIds)" class="btn btn-primary btn-sm">
+                        <button *ngIf="currentUser.canSee(STAFF_PERMISSIONS)" (click)="manageGroup(group.id)" class="btn btn-primary btn-sm">
                           Zarządzaj zajęciami
                         </button>
                     </div>

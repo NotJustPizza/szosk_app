@@ -8,7 +8,6 @@ import { AlertService } from '../../../shared/services/alert.service';
 import { autoCloseOptions } from '../../../shared/models/alert/alert-options';
 
 import { cloneDeep } from 'lodash';
-import { GroupsService } from './services/groups.service';
 import { NgSelectStudent } from './models/ng-select-student';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { Group } from './models/group';
@@ -17,14 +16,14 @@ import { PreviewComponent } from './components/preview/preview.component';
 import { Router } from '@angular/router';
 import {StudentGroupsService} from '../../../shared/services/student-groups/student-groups.service';
 import {LectureGroup} from '../../../shared/models/student-groups/lecture-group';
-import {StudentsService} from "../students/services/students.services";
-import {User as Student} from "../../../shared/models/users/user-model";
-import {UsersService} from "../../../shared/services/users/users.service";
-import {User} from "../../../auth/models/user";
-import {BillingsService} from "../../../shared/services/billings/billings.service";
-import {Billing} from "../../../shared/models/billings/billing";
-import {CategoriesService} from "../../../shared/services/categories/categories.service";
-import {Category} from "../../../shared/models/categories/category";
+import {StudentsService} from '../students/services/students.services';
+import {User as Student} from '../../../shared/models/users/user-model';
+import {UsersService} from '../../../shared/services/users/users.service';
+import {User} from '../../../auth/models/user';
+import {BillingsService} from '../../../shared/services/billings/billings.service';
+import {Billing} from '../../../shared/models/billings/billing';
+import {CategoriesService} from '../../../shared/services/categories/categories.service';
+import {Category} from '../../../shared/models/categories/category';
 
 @Component({
   selector: 'app-students-groups',
@@ -48,7 +47,6 @@ export class StudentsGroupsComponent implements OnInit {
   public filterNullResult = false;
 
   constructor(
-    private groupService: GroupsService,
     private studentGroupsService: StudentGroupsService,
     private usersService: UsersService,
     private studentsService: StudentsService,
@@ -91,8 +89,8 @@ export class StudentsGroupsComponent implements OnInit {
   }
 
   public saveGroupStudents(group: LectureGroup) {
-    //this.groupService.edit(group.mapToStudentsGroup());
-    //group.isEdited = false;
+    // this.groupService.edit(group.mapToStudentsGroup());
+    // group.isEdited = false;
     const copy = this.groupsCopy.find((x) => x.id === group.id);
     copy.studentIds = group.studentIds;
     this.alertService.success('Zapisano kursantów', autoCloseOptions);
@@ -102,9 +100,9 @@ export class StudentsGroupsComponent implements OnInit {
     const oldStudents =
       this.groupsCopy.find((x) => x.id === group.id).studentIds || [];
     if (this.areStudentsEdited(oldStudents, group.studentIds)) {
-      //group.isEdited = false;
+      // group.isEdited = false;
     } else {
-      //group.isEdited = true;
+      // group.isEdited = true;
     }
   }
 
@@ -116,17 +114,17 @@ export class StudentsGroupsComponent implements OnInit {
       this.collapseGroups = false;
       this.filterNullResult = false;
 
-      //for (const student of this.allStudents) {
+      // for (const student of this.allStudents) {
       //  student.color = false;
-      //}
+      // }
       return;
     }
 
     const filteredStudents = this.allStudents.filter((x) =>
       x.name.toLowerCase().includes(searchValue)
     );
-    //this.addColor(filteredStudents);
-    //this.refreshGroups(filteredStudents);
+    // this.addColor(filteredStudents);
+    // this.refreshGroups(filteredStudents);
   }
 
   private refreshGroups(filteredStudents: NgSelectStudent[]) {
@@ -135,9 +133,9 @@ export class StudentsGroupsComponent implements OnInit {
   }
 
   private addColor(filteredStudents: NgSelectStudent[]) {
-    //for (const student of this.allStudents) {
+    // for (const student of this.allStudents) {
     //  student.color = filteredStudents.includes(student);
-    //}
+    // }
   }
 
   private areStudentsEdited(oldStudents, newStudents) {
@@ -176,15 +174,14 @@ export class StudentsGroupsComponent implements OnInit {
   public deleteGroup(id: number, e) {
     e.stopPropagation();
     e.preventDefault();
-    this.groupService.delete(id);
+    // this.groupService.delete(id);
     this.alertService.success('Usunięto kurs', autoCloseOptions);
-    //this.groups = this.groups.filter(x => x.id !== id);
-    //this.groupsCopy = this.groupsCopy.filter(x => x.id !== id);
+    // this.groups = this.groups.filter(x => x.id !== id);
+    // this.groupsCopy = this.groupsCopy.filter(x => x.id !== id);
   }
 
-  public manageStudentGroups(students: NgSelectStudent[]) {
-    //this.studentsService.saveLectureStudents(students);
-    this.router.navigate(['/' + APP_ROUTES.lectures]);
+  public manageGroup(groupId) {
+    this.router.navigate(['/' + APP_ROUTES.lectures + `/${groupId}`]);
   }
 
   private isGroupMember(groupId) {

@@ -15,10 +15,7 @@ class LectureSerializer(BaseModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
-        attendants = validated_data.pop('attendants')
         lecture = super().create(validated_data)
-
-        lecture.attendants.add(*attendants)
 
         return lecture
 
