@@ -57,7 +57,7 @@ export class NavigationService {
       path: `/${APP_ROUTES.drives}`,
     },
     {
-      title: 'Zapis na jazdy',
+      title: 'Zapisy na jazdy',
       icon: 'fa fa-road text-gray',
       path: `/${APP_ROUTES.addingDrives}`,
     },
