@@ -12,8 +12,9 @@ import {APP_ROUTES} from '../../../../../../routes-config/routes-config';
 import {ApiResponseHandlingService} from '../../../../../../../shared/services/api-response-handling.service';
 import {CalendarService} from '../../../../../../../shared/services/calendar-service';
 import {UsersService} from '../../../../../../../shared/services/users/users.service';
-import {User} from '../../../../../../../auth/models/user';
-import {LectureTopic} from "../../../../../../../shared/models/lectures/lecture-topic";
+import {User as AuthUser} from '../../../../../../../auth/models/user';
+import {LectureTopic} from '../../../../../../../shared/models/lectures/lecture-topic';
+import {DrivesService} from '../../../../../../../shared/services/drives/drives.service';
 
 @Component({
   selector: 'app-add-edit-lecture',
@@ -28,10 +29,11 @@ export class AddEditLectureComponent extends BaseAddPage implements OnInit {
   ];
 
   private groupId;
-  private currentUser: User;
+  private currentUser: AuthUser;
   private group: LectureGroup;
   private lectureTopics: LectureTopic[];
   private editedLecture: Lecture;
+  private allInstructorsSelect;
 
   public responseErrorMessage = '';
   constructor(
@@ -42,6 +44,7 @@ export class AddEditLectureComponent extends BaseAddPage implements OnInit {
     private groupsService: StudentGroupsService,
     private lectureService: LecturesService,
     private calendarService: CalendarService,
+    private drivesService: DrivesService,
     private usersService: UsersService,
     private apiResponseHandlingService: ApiResponseHandlingService,
   ) { super(); }
@@ -49,6 +52,15 @@ export class AddEditLectureComponent extends BaseAddPage implements OnInit {
   ngOnInit() {
     this.usersService.getActiveUser().subscribe((user) => {
       this.currentUser = user;
+    });
+
+    this.drivesService.getInstructors().subscribe(instructors => {
+      this.allInstructorsSelect = instructors.map((i: any) => { i.fullName = i.name + ' ' + i.surname; return i; });
+      const instructorProfileId = instructors.find(i => i.id === this.currentUser.id).id;
+
+      if (!this.formControls.instructor.value && instructorProfileId) {
+        this.formControls.instructor.setValue(instructorProfileId);
+      }
     });
 
     const lectureId = this.route.snapshot.paramMap.get('id');
@@ -96,8 +108,9 @@ export class AddEditLectureComponent extends BaseAddPage implements OnInit {
 
     this.addForm = this.formBuilder.group({
       name: [name, [Validators.required, Validators.minLength(3)]],
-      startDate: [startDate, [Validators.required]],
+      startDate: [startDate, Validators.required],
       endDate: [endDate, Validators.required],
+      instructor: ['', Validators.required],
       isFinalized: [false],
     });
   }
@@ -112,6 +125,7 @@ export class AddEditLectureComponent extends BaseAddPage implements OnInit {
     this.formControls.name.setValue(this.editedLecture.name);
     this.formControls.startDate.setValue(this.calendarService.localDateToISOString(this.editedLecture.startDate));
     this.formControls.endDate.setValue(this.calendarService.localDateToISOString(this.editedLecture.endDate));
+    this.formControls.instructor.setValue(this.editedLecture.instructorId);
     this.formControls.isFinalized.setValue(this.editedLecture.isFinalized);
   }
 
@@ -120,7 +134,7 @@ export class AddEditLectureComponent extends BaseAddPage implements OnInit {
     const lecture = new Lecture(this.editedLecture?.id,
       this.formControls.name.value,
       this.editedLecture?.groupId || this.groupId,
-      this.currentUser.id,
+      this.formControls.instructor.value,
       this.editedLecture?.attendantIds,
       this.calendarService.ISOtoLocalDate(this.formControls['startDate'].value),
       this.calendarService.ISOtoLocalDate(this.formControls['endDate'].value),

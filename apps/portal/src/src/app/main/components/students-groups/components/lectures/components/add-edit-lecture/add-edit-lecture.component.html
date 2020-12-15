@@ -64,6 +64,42 @@
   <div *ngIf="this.submit && !areDatesCorrect()" class="alert alert-danger validation-error">Data zakończenia musi
       być późniejsza niż data rozpoczęcia.</div>
 
+    <div class="form-group">
+      <label>Instruktor</label>
+      <ng-select
+      formControlName="instructor"
+      [items]="allInstructorsSelect"
+      [multiple]="false"
+      bindLabel="fullName"
+      [selectableGroup]="true"
+      [selectableGroupAsModel]="false"
+      [closeOnSelect]="false"
+      notFoundText="Nie znaleziono"
+      bindValue="id"
+      [closeOnSelect]="true"
+      >
+      <ng-template
+        ng-optgroup-tmp
+        let-item="item"
+        let-item$="item$"
+        let-index="index"
+        >
+        <input
+          id="item-{{ uuid }}"
+          type="checkbox"
+          formControlName="prodCode"
+          />
+        {{ item.name | uppercase }}
+      </ng-template>
+      </ng-select>
+    </div>
+      <app-validation
+        [control]="formControls.instructor"
+        [submit]="submit"
+        [requiredMessage]="'Instruktor jest wymagany'"
+      >
+      </app-validation>
+
 
     <div class="form-group">
     <div class="custom-control custom-checkbox">
