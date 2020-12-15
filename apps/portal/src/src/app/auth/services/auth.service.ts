@@ -167,6 +167,7 @@ export class AuthService {
       }
       const user = this.currentUser.getValue();
       user.roles = roles;
+      user.temporaryRole = roles[roles.length - 1];
       this.saveUser(user);
       this.router.navigate([`/${APP_ROUTES.dashboard}`]);
     });
