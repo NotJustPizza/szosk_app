@@ -6,7 +6,7 @@ def get_lecture_topics_tuples():
     file_path = 'apps/lectures/data/lecture_topics.txt'
     lecture_topics_tuples = []
 
-    with open(file_path) as fp:
+    with open(file_path, encoding='utf8') as fp:
         for _, line in enumerate(fp):
             line_split = line.split('|', maxsplit=1)
 
