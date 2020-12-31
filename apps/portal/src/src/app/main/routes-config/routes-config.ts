@@ -21,7 +21,7 @@ export enum APP_ROUTES {
   drives = 'jazdy',
   addDrive = 'jazdy/dodaj',
   editDrive = 'jazdy/edycja',
-  addingDrives = 'dodawanieJazd',
+  addingDrives = 'zapisyNaJazdy',
   payments = 'platnosci',
   addPayment = 'platnosci/dodaj',
   editPayment = 'platnosci/edycja',
@@ -31,8 +31,8 @@ export enum APP_ROUTES {
   myPayments = 'mojePlatnosci',
   myBillings = 'mojeRachunki',
   lectures = 'zajecia',
-  addLecture = 'zajecia/dodaj',
-  editLecture = 'zajecia/edytuj',
+  addLecture = 'zajeciaDodaj',
+  editLecture = 'zajeciaEdytuj',
   userProfile = 'profilUzytkownika',
   editProfile = 'edycjaProfilUzytkownika',
   changePassword= 'zmienHaslo',
@@ -47,6 +47,7 @@ export class RouteConfig {
   roles: Roles[];
 }
 
+export const STUDENT_PERMISSIONS = [Roles.Student];
 export const STAFF_PERMISSIONS = [Roles.Director, Roles.Employee, Roles.Instructor];
 export const ANY_ROLE_PERMISSIONS = [Roles.Director, Roles.Employee, Roles.Instructor, Roles.Student];
 
@@ -113,7 +114,7 @@ export const ROUTES_PERMISSIONS = [
   },
   {
     route: APP_ROUTES.addingDrives,
-    name: 'Zapis na jazdy',
+    name: 'Zapisy na jazdy',
     roles: [Roles.Student]
   },
   {
@@ -178,7 +179,7 @@ export const ROUTES_PERMISSIONS = [
   },
   {
     route: APP_ROUTES.studentsGroups,
-    name: 'Grupy kursantów',
+    name: 'Kursy',
     roles: ANY_ROLE_PERMISSIONS
   },
   {

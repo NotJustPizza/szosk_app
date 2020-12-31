@@ -3,6 +3,7 @@ import {HttpClient } from '@angular/common/http';
 import {PlatformLocation} from '@angular/common';
 import {AuthService} from '../../../auth/services/auth.service';
 import {RequestsService} from '../requests/requests.service';
+import {Category} from "../../models/categories/category";
 
 @Injectable({
   providedIn: 'root',
@@ -54,5 +55,9 @@ export class CategoriesService {
     const organisationId = this.authService.getCurrentOrganisation().uuid;
     const url = `${this.backendUrl}/api/v1/categories/?organisation=${organisationId}`;
     return this.requestsService.getRequestAuthenticated(url);
+  }
+
+  public getCategoryName(categoryId: string, categories: Category[]) {
+    return categories.find(x => x.id === categoryId).name;
   }
 }

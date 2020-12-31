@@ -6,74 +6,123 @@
 <app-add-page>
   <form role="form" [formGroup]="addForm" (ngSubmit)="onSubmit()">
     <div class="form-group">
-      <label>Nazwa</label>
-      <input
-        formControlName="name"
-        class="form-control"
-        placeholder="Nazwa"
-      />
+      <label>Tytuł</label>
+      <ng-select
+      formControlName="name"
+      [items]="lectureTopics"
+      [multiple]="false"
+      bindLabel="name"
+      [selectableGroup]="true"
+      [selectableGroupAsModel]="false"
+      [closeOnSelect]="false"
+      notFoundText="Nie znaleziono"
+      bindValue="name"
+      [closeOnSelect]="true"
+      >
+      <ng-template
+        ng-optgroup-tmp
+        let-item="item"
+        let-item$="item$"
+        let-index="index"
+        >
+        <input
+          id="item-{{ uuid }}"
+          type="checkbox"
+          formControlName="prodCode"
+          />
+        {{ item.name | uppercase }}
+      </ng-template>
+      </ng-select>
+    </div>
       <app-validation
         [control]="formControls.name"
         [submit]="submit"
         [requiredMessage]="'Nazwa jest wymagana'"
-        [minLengthMessage]="'Nazwa musi się składać z przynajmniej trzech liter'"
       >
       </app-validation>
-    </div>
+
+       <div class="form-group">
+      <label>Data rozpoczęcia</label><br>
+    <input type="datetime-local" formControlName="startDate">
+    <app-validation
+    [control]="formControls.startDate"
+    [submit]="submit"
+    [requiredMessage]="'Data rozpoczęcia jest wymagana'"
+    >
+    </app-validation>
+  </div>
+ <div class="form-group">
+      <label>Data zakończenia</label><br>
+    <input type="datetime-local" formControlName="endDate">
+    <app-validation
+    [control]="formControls.endDate"
+    [submit]="submit"
+    [requiredMessage]="'Data zakończenia jest wymagana'"
+    >
+    </app-validation>
+  </div>
+  <div *ngIf="this.submit && !areDatesCorrect()" class="alert alert-danger validation-error">Data zakończenia musi
+      być późniejsza niż data rozpoczęcia.</div>
 
     <div class="form-group">
-      <label>Stan</label>
-      <select formControlName="state" class="form-control">
-        <option *ngFor="let state of states">{{state}}</option>
-    </select>
-
+      <label>Instruktor</label>
+      <ng-select
+      formControlName="instructor"
+      [items]="allInstructorsSelect"
+      [multiple]="false"
+      bindLabel="fullName"
+      [selectableGroup]="true"
+      [selectableGroupAsModel]="false"
+      [closeOnSelect]="false"
+      notFoundText="Nie znaleziono"
+      bindValue="id"
+      [closeOnSelect]="true"
+      >
+      <ng-template
+        ng-optgroup-tmp
+        let-item="item"
+        let-item$="item$"
+        let-index="index"
+        >
+        <input
+          id="item-{{ uuid }}"
+          type="checkbox"
+          formControlName="prodCode"
+          />
+        {{ item.name | uppercase }}
+      </ng-template>
+      </ng-select>
+    </div>
       <app-validation
-        [control]="formControls.state"
+        [control]="formControls.instructor"
         [submit]="submit"
-        [requiredMessage]="'Stan jest wymagany'"
+        [requiredMessage]="'Instruktor jest wymagany'"
       >
       </app-validation>
-    </div>
+
 
     <div class="form-group">
-      <label>Data rozpoczęcia</label>
+    <div class="custom-control custom-checkbox">
       <input
-        formControlName="startDate"
-        class="form-control"
-        placeholder="Data rozpoczęcia"
+      formControlName="isFinalized"
+      id="isFinalized"
+      class="custom-control-input"
+      type="checkbox"
       />
-      <app-validation
-        [control]="formControls.startDate"
-        [submit]="submit"
-        [requiredMessage]="'Data rozpoczęcia jest wymagana'"
-      >
-      </app-validation>
+      <label
+        class="custom-control-label"
+        for="isFinalized"
+        >Zrealizowano</label
+        >
     </div>
+  </div>
 
-    <div class="form-group">
-      <label>Data zakończenia</label>
-      <input
-        formControlName="endDate"
-        class="form-control"
-        placeholder="Data zakończenia"
-      />
-      <app-validation
-        [control]="formControls.endDate"
-        [submit]="submit"
-        [requiredMessage]="'Data zakończenia jest wymagana'"
-      >
-      </app-validation>
-    </div>
-
-    <div class="form-group">
-      <label>Notatka</label>
-      <textarea
-        formControlName="note"
-        class="form-control"
-        placeholder="Notatka"
-      ></textarea>
-    </div>
-
+  <div
+    *ngIf="responseErrorMessage"
+    class="alert alert-danger validation-error"
+    >
+    {{ responseErrorMessage }}
+  </div>
     <div class="text-center" style="padding-top:10px;">
       <button
         [disabled]="loading"

@@ -30,17 +30,18 @@ from apps.registration.urls import urlpatterns as registers_urlpatterns
 from apps.categories.views import CategoryViewSet
 from apps.organisations.views import OrganisationViewSet, UserOrganisationViewSet
 from apps.locations.views import UserLocationViewSet, OrganisationLocationViewSet
-from apps.groups.views import LectureGroupViewSet
+from apps.groups.views import LectureGroupViewSet, JoinLectureGroupView
 from apps.students.views import StudentProfileViewSet
 from apps.employees.views import EmployeeProfileViewSet
 from apps.instructors.views import InstructorProfileViewSet
 from apps.drives.views import DriveViewSet
-from apps.lectures.views import LectureViewSet
+from apps.lectures.views import LectureViewSet, LectureTopicViewSet
 from apps.payments.views import BillingViewSet, StripePayView, StripePaymentsListView
 
 router = DefaultRouter()
 router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'lecture-groups', LectureGroupViewSet, basename='group')
+router.register(r'lecture-topics', LectureTopicViewSet, basename='topic')
 router.register(r'lectures', LectureViewSet, basename='lecture')
 router.register(r'drives', DriveViewSet, basename='drive')
 router.register(r'profiles/employees', EmployeeProfileViewSet, basename='employee')
@@ -66,6 +67,7 @@ urlpatterns = [
     path('api/v1/actions/logout-all/', LogoutAllView.as_view(), name='logout-all'),
     path('api/v1/actions/password/reset/', ResetPasswordView.as_view(), name='reset-password'),
     path('api/v1/actions/password/new/<uuid:token>', NewPasswordView.as_view(), name='reset-password'),
+    path('api/v1/join-lecture-group/', JoinLectureGroupView.as_view(), name='join-lecture-group'),
     path('api/v1/stripe-pay/', StripePayView.as_view(), name='stripe'),
     path('api/v1/stripe-payments/', StripePaymentsListView.as_view(), name='stripe-payments'),
     path('api/v1/actions/', include(registers_urlpatterns)),

@@ -14,7 +14,7 @@ from apps.employees.models import EmployeeProfile
 from apps.instructors.models import InstructorProfile
 from apps.vehicles.models import Vehicle
 from apps.drives.models import Drive
-from apps.lectures.models import Lecture, LectureAttendance
+from apps.lectures.models import Lecture, LectureAttendance, LectureTopic
 from ...utils.fake import fake
 from ....settings import TIME_ZONE
 from ....models import User, ResetToken
@@ -282,6 +282,20 @@ class BaseTestCase(DjangoTestCase):
         )
 
     @classmethod
+    def create_lecture_topic(cls, name=None, category=None):
+        if name is None:
+            name = cls.fake.text(max_nb_chars=20)
+
+        if category is None:
+            category = cls.create_category()
+
+        return cls._create_model_instance(
+            LectureTopic,
+            name=name,
+            category=category
+        )
+
+    @classmethod
     def _create_location(cls, **additional_data):
         address = cls.fake.address().split('\n')
         return cls._create_model_instance(
@@ -318,7 +332,7 @@ class BaseTestCase(DjangoTestCase):
             comment='Billing ' + str(cls.fake.pyint(0, 9999)),
             organisation=organisation,
             student=student,
-            amount=cls.fake.pyint(0, 9999),
+            amount=cls.fake.pyint(0, 99999),
             drive_hours=cls.fake.pyint(0, 999),
             due_date=cls.fake.date_time(tzinfo=tz.gettz(TIME_ZONE)),
             _unvalidated_fields=['payment_intent_id']

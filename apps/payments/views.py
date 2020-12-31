@@ -12,6 +12,8 @@ from main.views import GuardedModelViewSet
 from apps.permissions.utils import create_allowed_organisations_subquery, create_owned_organisations_subquery
 from .models import Billing
 from .serializers import BillingSerializer
+from ..groups.models import StudentLectureGroup, LectureGroup
+from ..students.models import StudentProfile
 
 
 def get_queryset_helper(obj, perm_codename):
@@ -56,6 +58,14 @@ class StripePayView(APIView):
                 billing = Billing.objects.get(payment_intent_id=payment_intent_id)
                 billing.paid = True
                 billing.save()
+
+                # If billing is related to lecture group then add student to group
+                if 'lecture_group_id' in response.metadata:
+                    student_profile = StudentProfile.objects.get(user_id=self.request.user.id)
+                    lecture_group = LectureGroup.objects.get(id=response.metadata['lecture_group_id'])
+
+                    StudentLectureGroup.objects.create(student=student_profile,
+                                                       group=lecture_group)
 
             return Response(response)
 

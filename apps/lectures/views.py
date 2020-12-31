@@ -1,9 +1,9 @@
 from django.db.models import Q
 from main.views import GuardedModelViewSet
 from apps.permissions.utils import create_allowed_organisations_subquery, create_owned_organisations_subquery
-from .filters import LectureFilter
-from .serializers import LectureSerializer
-from .models import Lecture
+from .filters import LectureFilter, LectureTopicFilter
+from .serializers import LectureSerializer, LectureTopicSerializer
+from .models import Lecture, LectureTopic
 
 
 class LectureViewSet(GuardedModelViewSet):
@@ -23,3 +23,13 @@ class LectureViewSet(GuardedModelViewSet):
             )
 
         return queryset.prefetch_related('attendants')
+
+
+class LectureTopicViewSet(GuardedModelViewSet):
+    model = LectureTopic
+    queryset = LectureTopic.objects.none()
+    serializer_class = LectureTopicSerializer
+    filter_class = LectureTopicFilter
+
+    def get_queryset(self):
+        return self.model.objects.all()

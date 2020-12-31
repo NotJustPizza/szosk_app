@@ -5,7 +5,7 @@ import {RequestsService} from '../requests/requests.service';
 import {PlatformLocation} from '@angular/common';
 import {Category} from '../../models/categories/category';
 import {Drive} from '../../models/drives/drive';
-import {LectureGroup} from '../../models/drives/lecture.group';
+import {LectureGroup} from '../../models/student-groups/lecture-group';
 import {Employee} from '../../models/users/employee';
 import {WorkingHours} from '../../models/users/working-hours';
 import {UserOrganisation} from '../../models/users/user-organisation-model';
@@ -292,28 +292,6 @@ export class DrivesService {
       is_finalized: drive.isFinalized
     };
     return this.requestsService.postRequestAuthenticated(url, body);
-  }
-
-  public getActiveUserLectureGroupsFromActiveOrganisation() {
-    const organisationId = this.usersService.getActiveOrganisation();
-    const userId = this.usersService.getActiveUser().value.id;
-    const url = `${this.backendUrl}/api/v1/lecture-groups?organisation=${organisationId}&student=${userId}`;
-    return this.requestsService.getRequestAuthenticated(url);
-  }
-
-  public getLectureGroupsFromResponse(response) {
-    const lectureGroups: LectureGroup[] = [];
-    for (const lectureGroup of response) {
-      lectureGroups.push(new LectureGroup(
-        lectureGroup.uuid,
-        lectureGroup.name,
-        lectureGroup.organisation,
-        lectureGroup.category,
-        lectureGroup.students,
-        lectureGroup.is_active,
-      ));
-    }
-    return lectureGroups;
   }
 
   public getInstructorPossibleCategories(instructor: Employee, categories: string[]) {

@@ -13,6 +13,15 @@ def datetime_tomorrow() -> datetime:
     return now + timedelta(days=1)
 
 
+def datetime_next_year() -> datetime:
+    if USE_TZ:
+        now = datetime.now(tz.gettz(TIME_ZONE))
+    else:
+        now = datetime.now()
+
+    return now + timedelta(days=365)
+
+
 def number_to_pesel(n):
     return str(n).zfill(11)
 

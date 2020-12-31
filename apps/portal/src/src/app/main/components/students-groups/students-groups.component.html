@@ -37,10 +37,7 @@
                             padding-left: 7%;
                           "
                         >
-                          Nazwa
-                        </th>
-                        <th style="background-color: white; padding-left: 12%;">
-                          Zaplanowane / zrealizowane
+                          Nazwa grupy (kategoria)
                         </th>
                       </tr>
                     </thead>
@@ -57,11 +54,10 @@
                     data-toggle="collapse"
                     [attr.data-target]="'#groupCollapse' + i"
                   >
-                    <h2 class="mb-0 col-sm-8">
+                    <h2 class="mb-0 col-sm-7">
                       <button class="btn btn-link" type="button">
-                        {{ group.name }}
+                        {{ group.name }} (<span>{{ categoriesService.getCategoryName(group.categoryId, categories) }}</span>)
                       </button>
-                      <span style="padding-left: 20%;">4/6</span>
                     </h2>
                     <div class="col-sm-4 padding-top-10">
                       <a
@@ -76,6 +72,7 @@
                           ngbTooltip="Edytuj"
                         ></i>
                       </a>
+                      <!--
                       <i
                         *ngIf="currentUser.canSee(STAFF_PERMISSIONS)"
                         (click)="deleteGroup(group.id, $event)"
@@ -83,19 +80,22 @@
                         placement="top"
                         ngbTooltip="Usuń"
                       ></i>
-                      <button
-                        (click)="openModal(group, $event)"
+                      -->
+                      <button *ngIf="currentUser.canSee(STUDENT_PERMISSIONS) && canJoinGroup(group.id)"
+                        (click)="joinGroup(group.id)"
                         class="btn btn-primary btn-sm"
                         data-toggle="modal"
                       >
-                        Podgląd
+                        Zapisz się
                       </button>
-                        <button (click)="manageStudentGroups(group.students)" class="btn btn-primary btn-sm">
+                      <h4 *ngIf="currentUser.canSee(STUDENT_PERMISSIONS) && !isGroupMember(group.id) && hasPendingJoinGroupBilling(group.id)">Dokończ płatność, aby dołączyć</h4>
+                      <h4 *ngIf="currentUser.canSee(STUDENT_PERMISSIONS) && isGroupMember(group.id)">Należysz do tej grupy</h4>
+                        <button *ngIf="currentUser.canSee(STAFF_PERMISSIONS)" (click)="manageGroup(group.id)" class="btn btn-primary btn-sm">
                           Zarządzaj zajęciami
                         </button>
                     </div>
                   </div>
-                  <div
+                  <div *ngIf="currentUser.canSee(STAFF_PERMISSIONS) || isGroupMember(group.id)"
                     id="{{ 'groupCollapse' + i }}"
                     [className]="collapseGroups ? 'collapse show' : 'collapse'"
                   >
@@ -104,15 +104,16 @@
                         <div class="col-sm-8">
                           Kursanci:
                           <ng-select
-                            (change)="onChangeStudents(group)"
-                            [(ngModel)]="group.students"
-                            [items]="allStudents"
+                            disabled
+                            [(ngModel)]="group.studentIds"
+                            [items]="studentUsersSelect"
                             [multiple]="true"
-                            bindLabel="name"
+                            bindLabel="fullName"
+                            bindValue="id"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
                             [closeOnSelect]="false"
-                            notFoundText="Nie przypisano jeszcze kursantów"
+                            notFoundText="Nie znaleziono takiego kursanta"
                           >
                             <ng-template
                               ng-label-tmp
@@ -123,7 +124,7 @@
                                 [className]="item.color ? 'colorStudent' : ''"
                               >
                                 <span class="ng-value-label">{{
-                                  item.name
+                                  item.fullName
                                 }}</span>
                                 <span
                                   class="ng-value-icon right"

@@ -1,5 +1,5 @@
 export class StudentPresence {
-  id: number;
+  id: string;
   name: string;
   isPresent: boolean;
 }
