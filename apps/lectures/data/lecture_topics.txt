@@ -30,6 +30,9 @@ A|Jazda sportowa
 A|Plac manewrowy - przygotowanie do egzaminu
 A|Trasa egzaminacyjna - przygotowanie do egzaminu
 A|Egzamin wewnętrzny
+AM|Egzamin wewnętrzny
+A1|Egzamin wewnętrzny
+A2|Egzamin wewnętrzny
 B|Budowa, obsługa i eksploatacja samochodu osobowego
 B|Ogólne zasady poruszania się samochodem po drodze: zachowanie ostrożności i właściwej postawy w stosunku do innych uczestników ruchu drogowego
 B|Zasady zachowania bezpiecznych odległości między pojazdami
@@ -63,6 +66,7 @@ B|Awaria na drodze (diagnostyka, zmiana koła, uzupełnienie płynów eksploatac
 B|Plac manewrowy - przygotowanie do egzaminu
 B|Trasy egzaminacyjne - przygotowanie do egzaminu
 B|Egzamin wewnętrzny
+B1|Egzamin wewnętrzny
 BE|Zasady i ograniczenia dotyczące uprawnień wynikających z posiadania prawa jazdy kategorii B oraz prawa jazdy kategorii B+E
 BE|Pojazd samochodowy z przyczepą - zasady poruszania się po drodze
 BE|Przewożenie towarów - załadunek, rozmieszczenie, mocowanie ładunku
@@ -107,6 +111,8 @@ C|Czynności kontrolne na drodze
 C|Plac manewrowy - przygotowanie do egzaminu
 C|Trasy egzaminacyjne - przygotowanie do egzaminu
 C|Egzamin wewnętrzny
+C1|Egzamin wewnętrzny
+C1E|Egzamin wewnętrzny
 CE|Obsługa i eksploatacja samochodu ciężarowego z przyczepą lub naczepą
 CE|Zasady poruszania się po drodze samochodem ciężarowym o dopuszczalnej masie całkowitej powyżej 7,5 t: zachowanie ostrożności i właściwej postawy w stosunku do innych uczestników ruchu drogowego, zasady zachowania bezpiecznych odległości między pojazdami
 CE|Środki wpływające na percepcję i szybkość reakcji (alkohol, narkotyki, leki), wpływ zmęczenia i stanu emocjonalnego na zachowanie kierowcy
@@ -159,3 +165,7 @@ D|Czynności kontrolne na drodze
 D|Plac manewrowy - przygotowanie do egzaminu
 D|Trasy egzaminacyjne - przygotowanie do egzaminu
 D|Egzamin wewnętrzny
+D1|Egzamin wewnętrzny
+D1E|Egzamin wewnętrzny
+DE|Egzamin wewnętrzny
+T|Egzamin wewnętrzny
