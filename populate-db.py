@@ -22,7 +22,6 @@ superusers = students + instructors + employees
 organisations = 4
 lecture_groups = 3
 global_categories = 10
-categories_per_organisation = 8
 categories_per_instructor = 2
 
 v = ViewSetTestCase()
@@ -30,16 +29,14 @@ v = ViewSetTestCase()
 # Populate lecture topics from file
 populate_lecture_topics()
 
-for i in range(global_categories):
-    v.create_category()
+categories = Category.objects.all()
 
 for i in range(organisations):
     organisation = v.create_organisation()
     v.create_organisation_location(organisation=organisation)
     categories = Category.objects.all()
-    for o in range(categories_per_organisation):
-        v.create_organisation_category(organisation=organisation, category=categories[o])
-        v.create_vehicle(organisation=organisation, category=categories[o])
+    for category in categories:
+        v.create_organisation_category(organisation=organisation, category=category)
 
 first_organisation = Organisation.objects.first()
 first_organisation_categories = first_organisation.categories.all()
