@@ -86,7 +86,7 @@ class ResetPasswordView(APIView):
                     'Password reset request for SZOSK',
                     'In order to reset your password please visit: https://portal.szosk.pl/#/noweHaslo',
                     EMAIL_ADMIN_FROM,
-                    user.email,
+                    [user.email],
                     fail_silently=False
                 )
 
