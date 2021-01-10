@@ -28,7 +28,7 @@ import {StripeModule} from 'stripe-angular';
     ReactiveFormsModule,
     RouterModule,
     AuthModule,
-    StripeModule.forRoot('pk_test_TYooMQauvdEDq54NiTphI7jx')
+    StripeModule.forRoot('pk_test_51HinxjFHRYXkYNxCS9iRby3zVFZ3InYZUD6Ym14bRZ8jt4awP0D7gn54dvmmFdREeaKRrDlpaIVMyjpb4GR7lyOt00Y0Es9sOg')
   ],
   declarations: [
     AppComponent
