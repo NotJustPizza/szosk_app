@@ -1,3 +1,4 @@
+from django.core.mail import send_mail
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -8,6 +9,7 @@ from drf_yasg2.utils import swagger_auto_schema
 from .. import serializers
 from ..auth import custom_login
 from ..models import User, ResetToken
+from ..settings import EMAIL_ADMIN_FROM
 
 
 class LoginView(KnoxLoginView):
@@ -77,14 +79,19 @@ class ResetPasswordView(APIView):
                 user = None
 
             if user is not None:
-                # Create new token and send it
-                # TODO: Token sending
                 token = ResetToken(user=user)
                 token.save()
 
+                send_mail(
+                    'Password reset request for SZOSK',
+                    'In order to reset your password please visit: https://portal.szosk.pl/#/noweHaslo',
+                    EMAIL_ADMIN_FROM,
+                    user.email,
+                    fail_silently=False
+                )
+
                 return Response(
-                    # TODO: Remove token once we implement mailing
-                    {'message': 'Reset token sent.', 'token': token.token},
+                    {'message': 'Reset token sent.'},
                     status.HTTP_201_CREATED
                 )
 
