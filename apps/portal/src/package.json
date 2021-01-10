@@ -51,9 +51,10 @@
     "npm": "^6.14.4",
     "path": "^0.12.7",
     "popper.js": "^1.16.1",
+    "@types/stripe-v3": "^3.1.23",
     "rxjs": "6.5.4",
     "stripe": "^8.119.0",
-    "stripe-angular": "^1.2.1",
+    "stripe-angular": "1.2.1",
     "zone.js": "0.10.2"
   },
   "devDependencies": {
