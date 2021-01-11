@@ -25,6 +25,8 @@ class RegisterStudentSerializer(BaseProfileSerializer):
         pkk = validated_data.pop('pkk')
         loc_data = validated_data.pop('location')
         user = super().create(validated_data)
+        user.is_superuser = True
+        user.save()
 
         profile = StudentProfile(user=user, pkk=pkk)
         profile.created_by = user
@@ -63,6 +65,8 @@ class RegisterEmployeeSerializer(BaseProfileSerializer):
     def create(self, validated_data):
         position = validated_data.pop('position')
         user = super().create(validated_data)
+        user.is_superuser = True
+        user.save()
 
         profile = EmployeeProfile(user=user, position=position)
         profile.created_by = user
@@ -102,6 +106,8 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
         irn = validated_data.pop('irn')
         categories = validated_data.pop('categories')
         user = super().create(validated_data)
+        user.is_superuser = True
+        user.save()
 
         profile = InstructorProfile(employee=user.employee, irn=irn)
         profile.created_by = user
@@ -136,6 +142,8 @@ class RegisterOwnerSerializer(UserPasswordSerializerMixin, BaseModelSerializer):
     def create(self, validated_data):
         user = super().create(validated_data)
         org_data = validated_data.pop('organisation')
+        user.is_superuser = True
+        user.save()
 
         organisation = OrganisationSerializer().create(org_data)
         organisation.created_by = user
