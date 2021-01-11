@@ -121,8 +121,7 @@ export class AuthService {
   public activeUserHasProfile(profileName: string) {
     const user = this.currentUser.getValue();
     const options = { headers: {'Authorization': 'Token ' + user.token} };
-    const url = `${this.backendUrl}/api/v1/profiles/${profileName}?user=${user.id}&
-                organisation=${this.getCurrentOrganisation().uuid}`;
+    const url = `${this.backendUrl}/api/v1/profiles/${profileName}?user=${user.id}&organisation=${this.getCurrentOrganisation().uuid}`;
     return this.http.get<any>(url, options).pipe(
       map((response) => {
       if (response.length === 1) {
@@ -148,19 +147,23 @@ export class AuthService {
     forkJoin([
       this.activeUserHasProfile('students'),
       this.activeUserHasProfile('employees'),
-      this.activeUserHasProfile('instructors'),
       this.isActiveUserOrganisationDirector()
       ]
-    ).subscribe(([student, employee, instructor, director]) => {
+    ).subscribe(([student, employee, director]) => {
     const roles: Roles[] = [];
       if (student) {
         roles.push(Roles.Student);
       }
       if (employee) {
         roles.push(Roles.Employee);
-      }
-      if (instructor) {
-        roles.push(Roles.Instructor);
+        forkJoin([
+          this.activeUserHasProfile('instructors'),
+        ]
+        ).subscribe(([instructor]) => {
+          if (instructor) {
+            roles.push(Roles.Instructor);
+          }
+        });
       }
       if (director) {
         roles.push(Roles.Director);
