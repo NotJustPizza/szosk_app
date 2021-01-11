@@ -68,7 +68,6 @@ export class RegisterComponent  extends BaseRegister {
   initForm() {
     this.registerForm = this.formBuilder.group({
       password: ['', [Validators.required, Validators.minLength(8)]],
-      privacyPolicyCheckbox: [false, Validators.requiredTrue],
     });
   }
 
