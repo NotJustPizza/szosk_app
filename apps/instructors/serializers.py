@@ -20,6 +20,11 @@ class InstructorProfileSerializer(BaseModelSerializer):
 
         instructor.categories.add(*categories)
 
+        # Required to pass rules
+        user = validated_data['user']
+        user.is_superuser = True
+        user.save()
+
         return instructor
 
     @transaction.atomic

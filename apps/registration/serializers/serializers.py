@@ -65,6 +65,8 @@ class RegisterEmployeeSerializer(BaseProfileSerializer):
     def create(self, validated_data):
         position = validated_data.pop('position')
         user = super().create(validated_data)
+
+        # Required to pass rules
         user.is_superuser = True
         user.save()
 
@@ -106,6 +108,8 @@ class RegisterInstructorSerializer(RegisterEmployeeSerializer):
         irn = validated_data.pop('irn')
         categories = validated_data.pop('categories')
         user = super().create(validated_data)
+
+        # Required to pass rules
         user.is_superuser = True
         user.save()
 
@@ -142,6 +146,8 @@ class RegisterOwnerSerializer(UserPasswordSerializerMixin, BaseModelSerializer):
     def create(self, validated_data):
         user = super().create(validated_data)
         org_data = validated_data.pop('organisation')
+
+        # Required to pass rules
         user.is_superuser = True
         user.save()
 
