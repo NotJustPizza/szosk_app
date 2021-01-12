@@ -20,11 +20,6 @@ class InstructorProfileSerializer(BaseModelSerializer):
 
         instructor.categories.add(*categories)
 
-        # Required to pass rules
-        user = validated_data['user']
-        user.is_superuser = True
-        user.save()
-
         return instructor
 
     @transaction.atomic
@@ -32,7 +27,7 @@ class InstructorProfileSerializer(BaseModelSerializer):
         categories = validated_data.pop('categories')
         super().update(instance, validated_data)
 
-        instance.categories.all().delete()
+        instance.categories.remove(*instance.categories.all())
         instance.categories.add(*categories)
 
         return instance
