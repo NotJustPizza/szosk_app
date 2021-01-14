@@ -17,6 +17,7 @@ export class AuthGuard implements CanActivate {
     const currentUser = this.authService.currentUser.value;
 
     if (!currentUser || this.authService.isTokenExpired(currentUser.expiry) || this.authService.isSessionEnded()) {
+	  localStorage.removeItem('currentUser');
       this.authService.saveUser(null);
       this.router.navigate([`/${APP_ROUTES.login}`], {
         queryParams: { returnUrl: state.url },
