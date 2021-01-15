@@ -16,3 +16,7 @@ export class LectureGroup {
     this.isActive = isActive;
   }
 }
+
+export class LectureGroupRow extends LectureGroup {
+  isRowCollapsed = false;
+}
