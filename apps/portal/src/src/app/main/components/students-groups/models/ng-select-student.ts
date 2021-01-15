@@ -1,13 +1,13 @@
-import { Student } from "./student";
+import { User } from "../../../../shared/models/users/user-model";
 
 export class NgSelectStudent {
-  id: number;
+  id: string;
   name: string;
   color: boolean;
 
-  constructor(student: Student) {
+  constructor(student: User) {
     this.id = student.id;
-    this.name = `${student.firstName} ${student.lastName}`;
+    this.name = `${student.name} ${student.surname}`;
     this.color = false;
   }
 }
