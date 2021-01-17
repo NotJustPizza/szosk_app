@@ -15,6 +15,7 @@ pdfMake.vfs = pdfFonts.pdfMake.vfs;
 })
 export class ExtendedTableComponent implements OnInit {
   @Input() showPDF: boolean;
+  @Input() showExcel: boolean;
   @Input() data: ExtendedTable;
   @Input() title: string;
   public currentUser: User;
@@ -29,11 +30,15 @@ export class ExtendedTableComponent implements OnInit {
     return val instanceof TableButton;
   }
 
-  public downloadAsPDF() {
+  private getDataToExport() {
     let rows = this.parseRows(this.data.rows);
     const headers = this.popActionColumn([this.data.headers]);
     rows.unshift(headers[0]);
+    return rows;
+  }
 
+  public downloadAsPDF() {
+    const rows = this.getDataToExport();
     var docDefinition = {
       content: [
         {
@@ -44,6 +49,9 @@ export class ExtendedTableComponent implements OnInit {
           },
         },
       ],
+      defaultStyle: {
+        fontSize: 10,
+      }
     };
     pdfMake.tableLayouts = {
       exampleLayout: {
@@ -71,6 +79,23 @@ export class ExtendedTableComponent implements OnInit {
     pdfMake.createPdf(docDefinition).download();
   }
 
+  public downloadAsExcel() {
+    const rows = this.getDataToExport();
+    let CsvString = "";
+    rows.forEach(function (RowItem, RowIndex) {
+      RowItem.forEach(function (ColItem, ColIndex) {
+        CsvString += ColItem + ",";
+      });
+      CsvString += "\r\n";
+    });
+    CsvString = "data:application/csv," + encodeURIComponent(CsvString);
+    let x = document.createElement("A");
+    x.setAttribute("href", CsvString);
+    x.setAttribute("download", "excel.csv");
+    document.body.appendChild(x);
+    x.click();
+  }
+
   private parseRows(rows) {
     const result = [];
     for (let row of rows) {
@@ -79,6 +104,9 @@ export class ExtendedTableComponent implements OnInit {
         if (this.isButton(column)) {
           newColumn.push(column.text);
           continue;
+        }
+        if(typeof column == "string") {
+          column = column.replace(",", "");
         }
         newColumn.push(column);
       }
