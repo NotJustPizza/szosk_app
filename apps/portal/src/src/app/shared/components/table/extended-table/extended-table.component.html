@@ -1,4 +1,5 @@
 <button *ngIf="showPDF" class="btn btn-primary" style="top: -55px; float: right;" (click)="downloadAsPDF()">PDF</button>
+<button *ngIf="showExcel" class="btn btn-primary" style="top: -55px; float: right;" (click)="downloadAsExcel()">Excel</button>
 <app-table-title [title]="title" [data]="data"></app-table-title>
 <div class="table-responsive">
   <table class="table align-items-center table-flush">
