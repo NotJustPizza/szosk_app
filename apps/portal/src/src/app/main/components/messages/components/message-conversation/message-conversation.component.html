@@ -1,0 +1,58 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ message.title }}</h5>
+  <button
+    type="button"
+    class="close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  >
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <div
+    style="
+      background-color: rgb(148, 173, 241);
+      overflow: auto;
+      border-radius: 20px;
+      overflow: hidden;
+      padding: 20px;
+      margin-bottom: 10px;
+    "
+    *ngFor="let conversation of conversations"
+  >
+    <div class="media align-items-center">
+      <span class="avatar avatar-sm rounded-circle">
+        <img
+          alt="Image placeholder"
+          src="static\assets\img\brand\favicon.png"
+        />
+      </span>
+      <div class="media-body ml-2 d-none d-lg-block">
+        <span class="mb-0 text-sm font-weight-bold">{{conversation.createdBy}}</span>
+      </div>
+    </div>
+    <div>
+      {{conversation.content}}
+    </div>
+    <span
+      class="mb-0 text-sm font-weight-bold"
+      style="font-size: 11px !important; float: right"
+      >{{conversation.createDate}}</span
+    >
+  </div>
+  <div class="form-group">
+    <textarea class="form-control" placeholder="Treść" [(ngModel)]="body"></textarea>
+  </div>
+</div>
+<div class="modal-footer">
+  <button
+    (click)="activeModal.dismiss()"
+    type="button"
+    class="btn btn-secondary"
+    data-dismiss="modal"
+  >
+    Zamknij
+  </button>
+  <button (click)="send()" type="button" class="btn btn-primary">Wyślij</button>
+</div>
