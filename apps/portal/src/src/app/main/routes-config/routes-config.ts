@@ -18,6 +18,7 @@ export enum APP_ROUTES {
   vehicles = 'pojazdy',
   addVehicle = 'pojazdy/dodaj',
   editVehicle = 'pojazdy/edytuj',
+  messages = 'wiadomosci',
   drives = 'jazdy',
   addDrive = 'jazdy/dodaj',
   editDrive = 'jazdy/edycja',
@@ -191,5 +192,10 @@ export const ROUTES_PERMISSIONS = [
     route: APP_ROUTES.editStudentsGroup,
     name: 'Edytuj grupę',
     roles: STAFF_PERMISSIONS
+  },
+  {
+    route: APP_ROUTES.messages,
+    name: 'Wiadomości',
+    roles: ANY_ROLE_PERMISSIONS
   },
 ];

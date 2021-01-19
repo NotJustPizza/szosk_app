@@ -38,6 +38,9 @@ import {AddEditPaymentComponent} from './components/payments/add-edit-payment/ad
 import {StudentDashboardComponent} from './components/dashboard/components/student-dashboard/student-dashboard.component';
 import {InstructorDashboardComponent} from "./components/dashboard/components/instructor-dashboard/instructor-dashboard.component";
 import {OwnerEmployeeDashboardComponent} from "./components/dashboard/components/owner-employee-dashboard/owner-employee-dashboard.component";
+import { MessagesComponent } from './components/messages/messages.component';
+import { CreateNewMessageComponent } from './components/messages/components/create-new-message/create-new-message.component';
+import { MessageConversationComponent } from './components/messages/components/message-conversation/message-conversation.component';
 
 @NgModule({
     imports: [
@@ -74,6 +77,7 @@ import {OwnerEmployeeDashboardComponent} from "./components/dashboard/components
     PaymentsComponent,
     MyPaymentsComponent,
     VehiclesComponent,
+    MessagesComponent,
     AddEditVehicleComponent,
     DriveListComponent,
     DriveRequestPreviewComponent,
@@ -81,7 +85,9 @@ import {OwnerEmployeeDashboardComponent} from "./components/dashboard/components
     StudentsGroupsComponent,
     AddEditGroupComponent,
     PresenceComponent,
-    AddEditLectureComponent
+    AddEditLectureComponent,
+    CreateNewMessageComponent,
+    MessageConversationComponent
   ],
 })
 export class MainModule { }

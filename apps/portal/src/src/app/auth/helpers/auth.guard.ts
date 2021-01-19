@@ -7,7 +7,6 @@ import {
 } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { APP_ROUTES, ROUTES_PERMISSIONS } from 'src/app/main/routes-config/routes-config';
-import { isNumber } from 'util';
 
 @Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate {
@@ -17,7 +16,7 @@ export class AuthGuard implements CanActivate {
     const currentUser = this.authService.currentUser.value;
 
     if (!currentUser || this.authService.isTokenExpired(currentUser.expiry) || this.authService.isSessionEnded()) {
-	  localStorage.removeItem('currentUser');
+      localStorage.removeItem('currentUser');
       this.authService.saveUser(null);
       this.router.navigate([`/${APP_ROUTES.login}`], {
         queryParams: { returnUrl: state.url },
