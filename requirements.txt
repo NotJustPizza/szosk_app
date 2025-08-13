@@ -17,7 +17,7 @@ faker-vehicle==0.2.0
 phonenumbers==8.12.14
 testfixtures==6.15.0
 stripe==2.55.1
-Django==3.1.4
+Django==4.2.22
 django-querycount==0.7.0
 django-filter==2.4.0
 django-environ==0.4.5
